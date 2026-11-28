@@ -180,7 +180,7 @@ function CartItemRow({
       <div className="mb-1 flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded bg-gray-200 text-xs font-semibold text-gray-600 tabular-nums">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center text-xs font-semibold text-gray-400 tabular-nums">
               {index}
             </span>
             <h4 className="truncate text-[15px] font-semibold text-gray-900">{item.nama}</h4>
@@ -211,7 +211,7 @@ function CartItemRow({
             type="button"
             onClick={() => onEditDiscount(item)}
             className={cn(
-              'rounded p-1.5 transition-colors',
+              'flex h-9 w-9 items-center justify-center rounded-lg transition-colors sm:h-8 sm:w-8',
               item.diskon > 0
                 ? 'bg-green-50 text-green-600 hover:bg-green-100'
                 : 'text-gray-400 hover:bg-primary/10 hover:text-primary'
@@ -224,7 +224,7 @@ function CartItemRow({
           <button
             type="button"
             onClick={() => onRemoveItem(item.id)}
-            className="rounded p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500 sm:h-8 sm:w-8"
             title="Hapus item"
             aria-label={`Hapus ${item.nama}`}
           >
@@ -234,13 +234,13 @@ function CartItemRow({
       </div>
 
       {/* Unit & Quantity */}
-      <div className="ml-8 flex items-center gap-2">
+      <div className="ml-8 flex flex-wrap items-center gap-x-2 gap-y-2">
         {/* Unit Selector */}
         <div className="relative" ref={dropdownRef}>
           <button
             type="button"
             className={cn(
-              'flex items-center gap-1 rounded-md px-2 py-1.5 text-sm font-medium text-gray-700 transition-colors',
+              'flex min-h-9 items-center gap-1 rounded-md px-2.5 py-1.5 text-sm font-medium text-gray-700 transition-colors sm:min-h-0',
               hasMultipleUnits ? 'cursor-pointer bg-gray-100 hover:bg-gray-200' : 'cursor-default bg-gray-100'
             )}
             onClick={() => hasMultipleUnits && setIsUnitDropdownOpen(!isUnitDropdownOpen)}
@@ -308,7 +308,7 @@ function CartItemRow({
         <div className="relative" ref={levelDropdownRef}>
           <button
             type="button"
-            className="flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-200"
+            className="flex min-h-9 items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-200 sm:min-h-0"
             style={
               itemLevel
                 ? { backgroundColor: `${itemLevel.warna}1a`, color: itemLevel.warna }
@@ -384,7 +384,7 @@ function CartItemRow({
           <button
             type="button"
             onClick={() => onUpdateQuantity(item.id, item.jumlah - 1)}
-            className="p-2 text-gray-600 transition-colors hover:bg-gray-100 active:bg-gray-200"
+            className="flex h-10 w-10 items-center justify-center text-gray-600 transition-colors hover:bg-gray-100 active:bg-gray-200 sm:h-9 sm:w-9"
             aria-label="Kurangi jumlah"
           >
             <Minus className="h-4 w-4" />
@@ -410,7 +410,7 @@ function CartItemRow({
             type="button"
             onClick={() => onUpdateQuantity(item.id, item.jumlah + 1)}
             disabled={remainingQty !== undefined && remainingQty <= 0}
-            className="p-2 text-gray-600 transition-colors hover:bg-gray-100 active:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-30"
+            className="flex h-10 w-10 items-center justify-center text-gray-600 transition-colors hover:bg-gray-100 active:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-30 sm:h-9 sm:w-9"
             aria-label="Tambah jumlah"
           >
             <Plus className="h-4 w-4" />
@@ -418,9 +418,13 @@ function CartItemRow({
         </div>
 
         {/* Price */}
-        <div className="min-w-0 flex-1 text-right">
-          <p className="text-xs text-gray-500 tabular-nums">@{formatRupiah(item.hargaJual)}</p>
-          <p className="text-base font-bold text-gray-900 tabular-nums">{formatRupiah(item.subtotal)}</p>
+        <div className="ml-auto min-w-0 pl-2 text-right">
+          <p className="whitespace-nowrap text-[11px] leading-tight text-gray-500 tabular-nums">
+            @{formatRupiah(item.hargaJual)} /{item.satuan}
+          </p>
+          <p className="whitespace-nowrap text-[15px] font-bold leading-tight text-gray-900 tabular-nums">
+            {formatRupiah(item.subtotal)}
+          </p>
         </div>
       </div>
 

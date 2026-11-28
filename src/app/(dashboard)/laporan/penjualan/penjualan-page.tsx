@@ -70,8 +70,8 @@ export function PenjualanPage() {
           </div>
 
           {/* Custom Date Range */}
-          <div className="flex items-center gap-2 flex-1">
-            <div className="relative flex-1 max-w-[180px]">
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <div className="relative flex-1 min-w-0 sm:max-w-[180px]">
               <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="date"
@@ -80,7 +80,7 @@ export function PenjualanPage() {
                   setStartDate(e.target.value);
                   setUseCustomDate(true);
                 }}
-                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="w-full min-w-0 pl-10 pr-2 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
               />
             </div>
             <span className="text-gray-400">-</span>
@@ -91,7 +91,7 @@ export function PenjualanPage() {
                 setEndDate(e.target.value);
                 setUseCustomDate(true);
               }}
-              className="flex-1 max-w-[180px] px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="flex-1 min-w-0 px-2 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:max-w-[180px] sm:px-3"
             />
           </div>
 

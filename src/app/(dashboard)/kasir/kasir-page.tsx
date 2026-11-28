@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
-import { Package, ShoppingCart, Store } from 'lucide-react';
+import { Package, ShoppingCart, Store, ChevronUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { PriceLevelSelector } from '@/components/kasir/price-level-selector';
 import { ProductSearch } from '@/components/kasir/product-search';
@@ -842,7 +842,7 @@ export function KasirPage() {
   const showCart = isCartOpen;
 
   return (
-    <div className="flex h-[calc(100dvh-5.5rem)] flex-col">
+    <div className="flex h-[calc(100dvh-6rem)] flex-col sm:h-[calc(100dvh-7rem)]">
       {/* Toolbar atas: tingkat harga + akses keranjang */}
       <div className="mb-2 flex shrink-0 items-start gap-3">
         <div className="min-w-0 flex-1">
@@ -889,7 +889,9 @@ export function KasirPage() {
       />
 
       {/* Area kerja: daftar produk + keranjang */}
-      <div className="flex min-h-0 flex-1 gap-4">
+      <div
+        className={`flex min-h-0 flex-1 gap-4 ${!showCart && cartItems.length > 0 ? 'pb-16 lg:pb-0' : ''}`}
+      >
         <div className="flex min-w-0 flex-1 flex-col">
           <ProductSearch
             onSelectProduct={handleAddProduct}
@@ -937,18 +939,19 @@ export function KasirPage() {
 
       {/* Bar bawah mobile: buka keranjang saat tertutup dan sudah ada item */}
       {!showCart && cartItems.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-gray-200 bg-white p-3 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] lg:hidden">
+        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-gray-200 bg-white p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgba(0,0,0,0.06)] lg:hidden">
           <button
             type="button"
             onClick={() => setIsCartOpen(true)}
-            className="flex w-full items-center justify-between rounded-lg bg-primary px-4 py-3 text-white"
+            className="flex h-12 w-full items-center justify-between rounded-lg bg-primary px-4 text-white active:bg-primary/90"
           >
             <span className="flex items-center gap-2 text-sm font-semibold">
               <ShoppingCart className="h-4 w-4" />
               Keranjang ({cartItems.length})
             </span>
-            <span className="text-sm font-bold tabular-nums">
+            <span className="flex items-center gap-1.5 text-sm font-bold tabular-nums">
               {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(total)}
+              <ChevronUp className="h-4 w-4" />
             </span>
           </button>
         </div>

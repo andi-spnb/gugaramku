@@ -59,7 +59,7 @@ export default function DashboardLayout({
         <Header onMenuClick={() => setIsMobileMenuOpen(true)} />
 
         {/* Page Content */}
-        <main className="py-6">
+        <main className="py-4 sm:py-6">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {children}
           </div>

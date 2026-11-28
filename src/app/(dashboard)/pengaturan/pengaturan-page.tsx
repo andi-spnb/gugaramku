@@ -1,9 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import {
-  Settings,
   Store,
   Printer,
   CreditCard,
@@ -13,6 +12,8 @@ import {
   Plus,
   Trash2,
   Receipt,
+  Upload,
+  CheckCircle2,
 } from 'lucide-react';
 import { useSettings, useUpdateSettings } from '@/hooks/use-api';
 import { toast } from 'sonner';
@@ -47,6 +48,11 @@ export function PengaturanPage() {
   const [rekeningBank, setRekeningBank] = useState<RekeningBank[]>([]);
   const [qrisImage, setQrisImage] = useState<string | null>(null);
 
+  // Upload QRIS
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isUploadingQris, setIsUploadingQris] = useState(false);
+  const [confirmDeleteRek, setConfirmDeleteRek] = useState<string | null>(null);
+
   // New rekening form
   const [showAddRekening, setShowAddRekening] = useState(false);
   const [newBank, setNewBank] = useState('BCA');
@@ -56,6 +62,40 @@ export function PengaturanPage() {
   // Fetch settings
   const { data: settings, isLoading } = useSettings();
   const updateMutation = useUpdateSettings();
+
+  // Ada perubahan yang belum disimpan?
+  const isDirty = Boolean(
+    settings &&
+      (namaToko !== (settings.namaToko || '') ||
+        alamat !== (settings.alamat || '') ||
+        telepon !== (settings.telepon || '') ||
+        email !== (settings.email || '') ||
+        footerStruk !== (settings.footerStruk || '') ||
+        printerSize !== (settings.printerSize || '58mm') ||
+        autoLogoutMenit !== (settings.autoLogoutMenit || 30) ||
+        (qrisImage || '') !== (settings.qrisImage || '') ||
+        JSON.stringify(rekeningBank) !== JSON.stringify(settings.rekeningBank || []))
+  );
+
+  const handleUploadQris = async (file: File) => {
+    setIsUploadingQris(true);
+    try {
+      const body = new FormData();
+      body.append('file', file);
+      const res = await fetch('/api/upload', { method: 'POST', body });
+      const json = await res.json();
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.error?.message || 'Gagal mengunggah gambar');
+      }
+      setQrisImage(json.data.url);
+      toast.success('Gambar QRIS siap, tekan Simpan Pengaturan');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Gagal mengunggah gambar');
+    } finally {
+      setIsUploadingQris(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
 
   // Populate form when data loaded
   useEffect(() => {
@@ -97,15 +137,24 @@ export function PengaturanPage() {
   };
 
   const handleAddRekening = () => {
-    if (!newNoRekening.trim() || !newAtasNama.trim()) {
-      toast.error('Lengkapi data rekening');
+    const noRek = newNoRekening.replace(/[^0-9]/g, '');
+    if (!noRek || !newAtasNama.trim()) {
+      toast.error('Lengkapi nomor rekening dan atas nama');
+      return;
+    }
+    if (noRek.length < 6) {
+      toast.error('Nomor rekening minimal 6 digit');
+      return;
+    }
+    if (rekeningBank.some((r) => r.noRekening === noRek)) {
+      toast.error('Nomor rekening sudah terdaftar');
       return;
     }
 
     const newRekening: RekeningBank = {
       id: `rek-${Date.now()}`,
       bank: newBank,
-      noRekening: newNoRekening,
+      noRekening: noRek,
       atasNama: newAtasNama,
     };
 
@@ -142,30 +191,40 @@ export function PengaturanPage() {
           <h1 className="text-2xl font-semibold text-gray-900">Pengaturan</h1>
           <p className="text-sm text-gray-500 mt-1">Kelola pengaturan toko dan aplikasi</p>
         </div>
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={updateMutation.isPending}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium disabled:opacity-50"
-        >
-          {updateMutation.isPending ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Save className="h-4 w-4" />
+        <div className="flex items-center gap-3">
+          {isDirty && !updateMutation.isPending && (
+            <span className="hidden items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 sm:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+              Belum disimpan
+            </span>
           )}
-          Simpan Pengaturan
-        </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={updateMutation.isPending}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary/90 disabled:opacity-50"
+          >
+            {updateMutation.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : isDirty ? (
+              <Save className="h-4 w-4" />
+            ) : (
+              <CheckCircle2 className="h-4 w-4" />
+            )}
+            Simpan Pengaturan
+          </button>
+        </div>
       </div>
 
       {/* Tabs */}
       <div className="border-b border-gray-200">
-        <nav className="flex gap-4">
+        <nav className="scrollbar-thin -mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:gap-4 sm:px-0">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`pb-3 px-1 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+              className={`flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-2 pb-3 text-xs font-medium transition-colors sm:px-1 sm:text-sm ${
                 activeTab === tab.id
                   ? 'border-primary text-primary'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
@@ -179,7 +238,7 @@ export function PengaturanPage() {
       </div>
 
       {/* Tab Content */}
-      <div className="bg-white rounded-xl border border-gray-200">
+      <div className="rounded-xl border border-gray-200 bg-white pb-4">
         {/* Profil Toko Tab */}
         {activeTab === 'toko' && (
           <div className="p-6 space-y-6">
@@ -355,7 +414,7 @@ export function PengaturanPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddRekening(true)}
-                  className="inline-flex items-center gap-1 text-sm text-primary hover:text-primary/80"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/5 px-3 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
                 >
                   <Plus className="h-4 w-4" />
                   Tambah Rekening
@@ -364,7 +423,7 @@ export function PengaturanPage() {
 
               {rekeningBank.length === 0 ? (
                 <div className="bg-gray-50 rounded-lg p-6 text-center">
-                  <CreditCard className="h-10 w-10 text-gray-300 mx-auto mb-2" />
+                  <CreditCard className="mx-auto mb-2 h-10 w-10 text-gray-400" />
                   <p className="text-sm text-gray-500">Belum ada rekening bank</p>
                 </div>
               ) : (
@@ -379,13 +438,36 @@ export function PengaturanPage() {
                         <p className="text-sm text-gray-600">{rek.noRekening}</p>
                         <p className="text-xs text-gray-400">a.n. {rek.atasNama}</p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteRekening(rek.id)}
-                        className="p-2 text-red-500 hover:bg-red-50 rounded-lg"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      {confirmDeleteRek === rek.id ? (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handleDeleteRekening(rek.id);
+                              setConfirmDeleteRek(null);
+                            }}
+                            className="rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600"
+                          >
+                            Hapus
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteRek(null)}
+                            className="rounded-lg px-2 py-1.5 text-xs text-gray-500 hover:bg-gray-100"
+                          >
+                            Batal
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteRek(rek.id)}
+                          className="flex h-10 w-10 items-center justify-center rounded-lg text-red-500 hover:bg-red-50"
+                          aria-label={`Hapus rekening ${rek.bank}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -415,7 +497,8 @@ export function PengaturanPage() {
                       <input
                         type="text"
                         value={newNoRekening}
-                        onChange={(e) => setNewNoRekening(e.target.value)}
+                        inputMode="numeric"
+                        onChange={(e) => setNewNoRekening(e.target.value.replace(/[^0-9]/g, ''))}
                         placeholder="1234567890"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
                       />
@@ -453,36 +536,60 @@ export function PengaturanPage() {
 
             {/* QRIS */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                QRIS
-              </label>
-              <div className="flex items-start gap-4">
-                <div className="w-32 h-32 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 overflow-hidden relative">
+              <label className="block text-sm font-medium text-gray-700 mb-2">Gambar QRIS</label>
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                <div className="relative flex h-44 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 sm:h-40 sm:w-40">
                   {qrisImage ? (
-                    <Image
-                      src={qrisImage}
-                      alt="QRIS"
-                      fill
-                      className="object-contain"
-                      unoptimized
-                    />
+                    <Image src={qrisImage} alt="QRIS" fill className="object-contain p-2" unoptimized />
                   ) : (
-                    <QrCode className="h-10 w-10 text-gray-300" />
+                    <div className="text-center">
+                      <QrCode className="mx-auto h-10 w-10 text-gray-400" />
+                      <p className="mt-1 text-[11px] text-gray-400">Belum ada gambar</p>
+                    </div>
                   )}
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm text-gray-600 mb-2">
-                    Upload gambar QRIS untuk ditampilkan saat pembayaran
+                  <p className="text-sm text-gray-600">
+                    Foto atau screenshot QRIS toko. Gambar ini muncul di layar kasir saat
+                    pelanggan memilih bayar QRIS.
                   </p>
                   <input
-                    type="text"
-                    value={qrisImage || ''}
-                    onChange={(e) => setQrisImage(e.target.value || null)}
-                    placeholder="URL gambar QRIS"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void handleUploadQris(file);
+                    }}
                   />
-                  <p className="text-xs text-gray-400 mt-1">
-                    Masukkan URL gambar atau upload ke hosting gambar terlebih dahulu
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={isUploadingQris}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-primary/40 bg-primary/5 px-4 text-sm font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-50"
+                    >
+                      {isUploadingQris ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Upload className="h-4 w-4" />
+                      )}
+                      {qrisImage ? 'Ganti gambar' : 'Pilih gambar QRIS'}
+                    </button>
+                    {qrisImage && (
+                      <button
+                        type="button"
+                        onClick={() => setQrisImage(null)}
+                        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                        Hapus
+                      </button>
+                    )}
+                  </div>
+                  <p className="mt-2 text-xs text-gray-400">
+                    Format PNG, JPG, atau WEBP. Maksimal 2 MB. Jangan lupa tekan Simpan Pengaturan.
                   </p>
                 </div>
               </div>

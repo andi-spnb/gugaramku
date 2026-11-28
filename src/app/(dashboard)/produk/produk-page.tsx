@@ -85,56 +85,64 @@ export function ProdukPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg border border-gray-200 p-4">
-        <div className="flex flex-col sm:flex-row gap-4">
+      <div className="rounded-lg border border-gray-200 bg-white p-3 sm:p-4">
+        <div className="space-y-3">
           {/* Search */}
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
             <input
-              type="text"
+              type="search"
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
               placeholder="Cari nama produk atau barcode..."
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
-          {/* Category Filter */}
-          <div className="relative">
-            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-            <select
-              value={kategoriFilter}
-              onChange={(e) => {
-                setKategoriFilter(e.target.value);
-                setPage(1);
-              }}
-              className="pl-10 pr-8 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-white min-w-[180px]"
-            >
-              <option value="">Semua Kategori</option>
-              {kategoris?.map((kat) => (
-                <option key={kat.id} value={kat.id}>
-                  {kat.nama}
-                </option>
-              ))}
-            </select>
+          <div className="flex items-center gap-2">
+            {/* Category Filter */}
+            <div className="relative min-w-0 flex-1">
+              <Filter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <select
+                value={kategoriFilter}
+                onChange={(e) => {
+                  setKategoriFilter(e.target.value);
+                  setPage(1);
+                }}
+                className="w-full appearance-none rounded-lg border border-gray-300 bg-white py-2.5 pl-9 pr-8 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              >
+                <option value="">Semua Kategori</option>
+                {kategoris?.map((kat) => (
+                  <option key={kat.id} value={kat.id}>
+                    {kat.nama}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Show Inactive Toggle */}
+            <label className="flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-gray-300 px-3 text-xs text-gray-600">
+              <input
+                type="checkbox"
+                checked={showInactive}
+                onChange={(e) => {
+                  setShowInactive(e.target.checked);
+                  setPage(1);
+                }}
+                className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary/20"
+              />
+              Nonaktif
+            </label>
           </div>
 
-          {/* Show Inactive Toggle */}
-          <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={showInactive}
-              onChange={(e) => {
-                setShowInactive(e.target.checked);
-                setPage(1);
-              }}
-              className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary/20"
-            />
-            Tampilkan nonaktif
-          </label>
+          {!isLoading && data?.meta && (
+            <p className="text-xs text-gray-500">
+              {data.meta.total} produk{search ? ` cocok dengan "${search}"` : ' terdaftar'}
+            </p>
+          )}
         </div>
       </div>
 

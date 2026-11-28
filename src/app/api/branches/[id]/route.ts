@@ -220,8 +220,9 @@ export async function DELETE(
       }, { status: 404 });
     }
 
-    // Check if branch has transactions
-    if (existingBranch._count.transaksi > 0) {
+    // Cabang yang masih punya transaksi atau karyawan tidak pernah dihapus permanen:
+    // riwayat penjualan, kas, dan akun karyawan harus tetap utuh. Dinonaktifkan saja.
+    if (existingBranch._count.transaksi > 0 || existingBranch._count.users > 0) {
       // Soft delete - just deactivate
       await prisma.cabang.update({
         where: { id: id },
@@ -243,9 +244,16 @@ export async function DELETE(
       });
     }
 
-    // Hard delete if no transactions
-    await prisma.cabang.delete({
-      where: { id: id },
+    // Hapus permanen hanya untuk cabang kosong. Baris turunan (kas, stok, mutasi)
+    // dibersihkan lebih dulu di dalam transaksi supaya tidak melanggar foreign key.
+    await prisma.$transaction(async (tx) => {
+      await tx.kasMutasi.deleteMany({ where: { cabangId: id } });
+      await tx.kas.deleteMany({ where: { cabangId: id } });
+      await tx.stokMutasi.deleteMany({ where: { cabangId: id } });
+      await tx.stok.deleteMany({ where: { cabangId: id } });
+      await tx.shift.deleteMany({ where: { cabangId: id } });
+      await tx.retur.deleteMany({ where: { cabangId: id } });
+      await tx.cabang.delete({ where: { id: id } });
     });
 
     await logActivity({

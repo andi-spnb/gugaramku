@@ -190,9 +190,9 @@ export function ReturPage() {
 
       {/* Filters */}
       <div className="bg-white rounded-lg border border-gray-200 p-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2">
-            <div className="relative">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+            <div className="relative min-w-0">
               <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="date"
@@ -201,10 +201,10 @@ export function ReturPage() {
                   setStartDate(e.target.value);
                   setPage(1);
                 }}
-                className="pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="w-full min-w-0 pl-10 pr-2 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:w-auto"
               />
             </div>
-            <span className="text-gray-400">-</span>
+            <span className="hidden text-gray-400 sm:block">-</span>
             <input
               type="date"
               value={endDate}
@@ -212,7 +212,7 @@ export function ReturPage() {
                 setEndDate(e.target.value);
                 setPage(1);
               }}
-              className="px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="w-full min-w-0 px-2 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:w-auto sm:px-3"
             />
           </div>
           {(startDate || endDate) && (

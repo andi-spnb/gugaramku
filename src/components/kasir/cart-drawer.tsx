@@ -230,7 +230,7 @@ export function CartDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="flex shrink-0 items-center justify-center gap-1.5 border-t border-gray-100 px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/5 lg:hidden"
+            className="flex min-h-12 shrink-0 items-center justify-center gap-1.5 border-t border-gray-100 bg-primary/5 px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 lg:hidden"
           >
             <Plus className="h-4 w-4" />
             Tambah produk
@@ -271,21 +271,23 @@ export function CartTriggerButton({ itemCount, total, onClick }: CartTriggerButt
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30"
+      className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 sm:px-3.5"
       aria-label={`Buka keranjang, ${itemCount} item`}
     >
-      <ShoppingCart className="h-4 w-4" />
-      <span>Keranjang</span>
-      <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs tabular-nums">
+      <ShoppingCart className="h-4 w-4 shrink-0" />
+      <span className="hidden sm:inline">Keranjang</span>
+      <span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-primary">
         {itemCount}
       </span>
-      <span className="hidden text-xs font-bold tabular-nums sm:inline">
-        {new Intl.NumberFormat('id-ID', {
-          style: 'currency',
-          currency: 'IDR',
-          maximumFractionDigits: 0,
-        }).format(total)}
-      </span>
+      {total > 0 && (
+        <span className="whitespace-nowrap text-xs font-bold tabular-nums">
+          {new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            maximumFractionDigits: 0,
+          }).format(total)}
+        </span>
+      )}
     </button>
   );
 }

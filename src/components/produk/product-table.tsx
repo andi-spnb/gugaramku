@@ -1,6 +1,6 @@
 'use client';
 
-import { MoreHorizontal, Pencil, Trash2, Eye, EyeOff } from 'lucide-react';
+import { MoreHorizontal, Pencil, Trash2, Eye, EyeOff, ChevronRight, Package } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { formatRupiah } from '@/lib/utils';
 import type { ProdukWithDetails } from '@/types';
@@ -13,165 +13,275 @@ interface ProductTableProps {
 
 export function ProductTable({ products, onEdit, onDelete }: ProductTableProps) {
   return (
-    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead>
-            <tr className="bg-gray-50 border-b border-gray-200">
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Produk
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Kategori
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Satuan
-              </th>
-              <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Harga Modal
-              </th>
-              <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                H1 (Eceran)
-              </th>
-              <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Stok
-              </th>
-              <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Status
-              </th>
-              <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Aksi
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
-            {products.map((product) => (
-              <ProductRow
-                key={product.id}
-                product={product}
-                onEdit={onEdit}
-                onDelete={onDelete}
-              />
-            ))}
-          </tbody>
-        </table>
+    <>
+      {/* ===== MOBILE: kartu, seluruh baris bisa ditekan untuk edit ===== */}
+      <div className="space-y-2 md:hidden">
+        {products.map((product) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
+        ))}
+      </div>
+
+      {/* ===== DESKTOP: tabel, baris bisa diklik ===== */}
+      <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-white md:block">
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-gray-200 bg-gray-50">
+                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                  Produk
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                  Kategori
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                  Satuan
+                </th>
+                <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">
+                  Harga Modal
+                </th>
+                <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">
+                  H1 (Eceran)
+                </th>
+                <th className="px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-gray-500">
+                  Stok
+                </th>
+                <th className="px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-gray-500">
+                  Status
+                </th>
+                <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">
+                  Aksi
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200">
+              {products.map((product) => (
+                <ProductRow
+                  key={product.id}
+                  product={product}
+                  onEdit={onEdit}
+                  onDelete={onDelete}
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** Satuan default untuk tampilan harga: utamakan default yang harganya terisi. */
+function resolveDefaultSatuan(product: ProdukWithDetails) {
+  const list = product.produkSatuan || [];
+  const flagged = list.filter((s) => s.isDefault);
+  const withPrice = flagged.find((s) => Number(s.harga1) > 0);
+  return withPrice || flagged[0] || list.find((s) => Number(s.harga1) > 0) || list[0];
+}
+
+function TotalStokBadge({
+  total,
+  satuanDasar,
+  compact = false,
+}: {
+  total: number;
+  satuanDasar: string;
+  compact?: boolean;
+}) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-full font-medium ${
+        compact ? 'px-2 py-0.5 text-[11px]' : 'px-2 py-1 text-xs'
+      } ${
+        total <= 0
+          ? 'bg-red-100 text-red-700'
+          : total <= 10
+            ? 'bg-amber-100 text-amber-700'
+            : 'bg-green-100 text-green-700'
+      }`}
+    >
+      {total} {satuanDasar}
+    </span>
+  );
+}
+
+/* ============================= MOBILE CARD ============================= */
+
+function ProductCard({
+  product,
+  onEdit,
+  onDelete,
+}: {
+  product: ProdukWithDetails;
+  onEdit: (product: ProdukWithDetails) => void;
+  onDelete: (product: ProdukWithDetails) => void;
+}) {
+  const defaultSatuan = resolveDefaultSatuan(product);
+  const totalStok = product.stok?.reduce((sum, s) => sum + Number(s.jumlah), 0) || 0;
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={() => onEdit(product)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onEdit(product);
+        }
+      }}
+      className={`flex w-full items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm transition-colors active:bg-gray-50 ${
+        !product.isActive ? 'opacity-60' : ''
+      }`}
+    >
+      <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-gray-100">
+        <span className="text-xs font-semibold text-gray-500">
+          {product.nama.substring(0, 2).toUpperCase()}
+        </span>
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-2">
+          <p className="truncate text-sm font-semibold text-gray-900">{product.nama}</p>
+          <span className="flex-shrink-0 text-sm font-bold tabular-nums text-gray-900">
+            {defaultSatuan ? formatRupiah(Number(defaultSatuan.harga1)) : '-'}
+          </span>
+        </div>
+
+        <div className="mt-0.5 flex items-center justify-between gap-2">
+          <p className="truncate text-xs text-gray-500">
+            {product.kategori?.nama || 'Tanpa kategori'}
+            {defaultSatuan ? ` · per ${defaultSatuan.namaSatuan}` : ''}
+          </p>
+          <TotalStokBadge total={totalStok} satuanDasar={product.satuanDasar} compact />
+        </div>
+
+        <div className="mt-1 flex items-center gap-2">
+          {product.barcode && (
+            <span className="truncate font-mono text-[11px] text-gray-400">{product.barcode}</span>
+          )}
+          {!product.isActive && (
+            <span className="inline-flex items-center gap-1 text-[11px] text-gray-400">
+              <EyeOff className="h-3 w-3" /> Nonaktif
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="flex flex-shrink-0 flex-col items-center gap-1">
+        <button
+          type="button"
+          aria-label={`Hapus ${product.nama}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(product);
+          }}
+          className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 transition-colors active:bg-red-50 active:text-red-600"
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
+        <ChevronRight className="h-4 w-4 text-gray-300" />
       </div>
     </div>
   );
 }
 
-interface ProductRowProps {
+/* ============================= DESKTOP ROW ============================= */
+
+function ProductRow({
+  product,
+  onEdit,
+  onDelete,
+}: {
   product: ProdukWithDetails;
   onEdit: (product: ProdukWithDetails) => void;
   onDelete: (product: ProdukWithDetails) => void;
-}
-
-function ProductRow({ product, onEdit, onDelete }: ProductRowProps) {
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Close menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setMenuOpen(false);
       }
     };
-
-    if (menuOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
+    if (menuOpen) document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [menuOpen]);
 
-  const defaultSatuan = product.produkSatuan?.find((s) => s.isDefault) || product.produkSatuan?.[0];
-  const totalStok = product.stok?.reduce((sum, s) => sum + s.jumlah, 0) || 0;
+  const defaultSatuan = resolveDefaultSatuan(product);
+  const totalStok = product.stok?.reduce((sum, s) => sum + Number(s.jumlah), 0) || 0;
 
   return (
-    <tr className={`hover:bg-gray-50 ${!product.isActive ? 'opacity-60' : ''}`}>
-      {/* Product Info */}
+    <tr
+      onClick={() => onEdit(product)}
+      className={`cursor-pointer transition-colors hover:bg-primary/5 ${
+        !product.isActive ? 'opacity-60' : ''
+      }`}
+      title="Klik untuk edit produk"
+    >
       <td className="px-4 py-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
+          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-gray-100">
             <span className="text-xs font-medium text-gray-500">
               {product.nama.substring(0, 2).toUpperCase()}
             </span>
           </div>
           <div className="min-w-0">
-            <p className="font-medium text-gray-900 truncate">{product.nama}</p>
+            <p className="truncate font-medium text-gray-900">{product.nama}</p>
             {product.barcode && (
-              <p className="text-xs text-gray-500 font-mono">{product.barcode}</p>
+              <p className="font-mono text-xs text-gray-500">{product.barcode}</p>
             )}
           </div>
         </div>
       </td>
 
-      {/* Category */}
       <td className="px-4 py-3">
-        <span className="text-sm text-gray-600">
-          {product.kategori?.nama || '-'}
-        </span>
+        <span className="text-sm text-gray-600">{product.kategori?.nama || '-'}</span>
       </td>
 
-      {/* Units */}
       <td className="px-4 py-3">
         <div className="flex flex-wrap gap-1">
           {product.produkSatuan?.map((satuan) => (
             <span
               key={satuan.id}
-              className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-                satuan.isDefault
-                  ? 'bg-primary/10 text-primary'
-                  : 'bg-gray-100 text-gray-600'
+              className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-medium ${
+                satuan.isDefault ? 'bg-primary/10 text-primary' : 'bg-gray-100 text-gray-600'
               }`}
             >
               {satuan.namaSatuan.toUpperCase()}
               {satuan.konversi > 1 && (
-                <span className="ml-1 text-gray-400">({satuan.konversi})</span>
+                <span className="ml-1 text-gray-400">({Number(satuan.konversi)})</span>
               )}
             </span>
           ))}
         </div>
       </td>
 
-      {/* Modal Price */}
       <td className="px-4 py-3 text-right">
-        <span className="text-sm text-gray-600 tabular-nums">
-          {formatRupiah(product.hargaModal)}
+        <span className="text-sm tabular-nums text-gray-600">
+          {formatRupiah(Number(product.hargaModal))}
         </span>
       </td>
 
-      {/* Sell Price (H1) */}
       <td className="px-4 py-3 text-right">
-        <span className="text-sm font-medium text-gray-900 tabular-nums">
-          {defaultSatuan ? formatRupiah(defaultSatuan.harga1) : '-'}
+        <span className="text-sm font-medium tabular-nums text-gray-900">
+          {defaultSatuan ? formatRupiah(Number(defaultSatuan.harga1)) : '-'}
         </span>
         {defaultSatuan && (
-          <span className="text-xs text-gray-500 ml-1">
-            /{defaultSatuan.namaSatuan}
-          </span>
+          <span className="ml-1 text-xs text-gray-500">/{defaultSatuan.namaSatuan}</span>
         )}
       </td>
 
-      {/* Stock */}
       <td className="px-4 py-3 text-center">
-        <span
-          className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-            totalStok <= 0
-              ? 'bg-red-100 text-red-700'
-              : totalStok <= 10
-              ? 'bg-amber-100 text-amber-700'
-              : 'bg-green-100 text-green-700'
-          }`}
-        >
-          {totalStok} {product.satuanDasar}
-        </span>
+        <TotalStokBadge total={totalStok} satuanDasar={product.satuanDasar} />
       </td>
 
-      {/* Status */}
       <td className="px-4 py-3 text-center">
         {product.isActive ? (
           <span className="inline-flex items-center gap-1 text-xs text-green-600">
@@ -186,26 +296,26 @@ function ProductRow({ product, onEdit, onDelete }: ProductRowProps) {
         )}
       </td>
 
-      {/* Actions */}
-      <td className="px-4 py-3 text-right">
-        <div className="relative" ref={menuRef}>
+      <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
+        <div className="relative inline-block" ref={menuRef}>
           <button
             type="button"
             onClick={() => setMenuOpen(!menuOpen)}
-            className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors"
+            className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-gray-100"
+            aria-label={`Aksi untuk ${product.nama}`}
           >
             <MoreHorizontal className="h-5 w-5 text-gray-400" />
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 mt-1 w-40 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-10">
+            <div className="absolute right-0 z-20 mt-1 w-40 rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
               <button
                 type="button"
                 onClick={() => {
                   onEdit(product);
                   setMenuOpen(false);
                 }}
-                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                className="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
               >
                 <Pencil className="h-4 w-4" />
                 Edit
@@ -216,7 +326,7 @@ function ProductRow({ product, onEdit, onDelete }: ProductRowProps) {
                   onDelete(product);
                   setMenuOpen(false);
                 }}
-                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+                className="flex w-full items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
               >
                 <Trash2 className="h-4 w-4" />
                 Hapus

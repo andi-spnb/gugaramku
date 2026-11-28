@@ -94,7 +94,7 @@ export function ProductSearch({
                   }
                 }
               }}
-              placeholder="Cari nama produk atau scan barcode..."
+              placeholder="Cari produk atau scan barcode"
               className="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
             {isLoading && (
@@ -160,9 +160,14 @@ export function ProductSearch({
             </div>
             <ul className="divide-y divide-gray-100">
               {products.map((produk) => {
+                const flagged = (produk.produkSatuan || []).filter((s) => s.isDefault);
                 const defaultSatuan =
-                  produk.produkSatuan?.find((s) => s.isDefault) || produk.produkSatuan?.[0];
-                const harga = defaultSatuan ? getPriceByLevel(defaultSatuan, tingkatHarga) : 0;
+                  flagged.find((s) => Number(s.harga1) > 0) ||
+                  flagged[0] ||
+                  produk.produkSatuan?.find((s) => Number(s.harga1) > 0) ||
+                  produk.produkSatuan?.[0];
+                const harga = defaultSatuan ? Number(getPriceByLevel(defaultSatuan, tingkatHarga)) : 0;
+                const hargaKosong = !defaultSatuan || harga <= 0;
                 const satuanNama = defaultSatuan?.namaSatuan || produk.satuanDasar;
 
                 const stockRow = cabangId
@@ -185,49 +190,57 @@ export function ProductSearch({
                       disabled={isOut}
                       title={isOut ? 'Stok habis' : `Tambah ${produk.nama}`}
                       className={cn(
-                        'group flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors',
+                        'group flex w-full items-center gap-3 px-3 py-3 text-left transition-colors sm:px-4 sm:py-2.5',
                         isOut
                           ? 'cursor-not-allowed bg-gray-50 opacity-60'
-                          : 'hover:bg-primary/5 active:bg-primary/10'
+                          : 'active:bg-primary/10 sm:hover:bg-primary/5'
                       )}
                     >
                       {/* Nama + barcode + info satuan */}
                       <div className="min-w-0 flex-1">
                         <p
                           className={cn(
-                            'truncate text-sm font-semibold',
-                            isOut ? 'text-gray-500' : 'text-gray-900 group-hover:text-primary'
+                            'line-clamp-2 text-sm font-semibold leading-snug sm:truncate',
+                            isOut ? 'text-gray-500' : 'text-gray-900 sm:group-hover:text-primary'
                           )}
                         >
                           {produk.nama}
                         </p>
-                        <p className="truncate text-xs text-gray-400">
+                        <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-gray-400">
+                          <span className="sm:hidden">
+                            {formatRupiah(harga)}
+                            <span className="text-gray-400"> /{satuanNama}</span>
+                          </span>
                           {produk.barcode ? (
-                            <span className="font-mono">{produk.barcode}</span>
+                            <span className="hidden font-mono sm:inline">{produk.barcode}</span>
                           ) : (
-                            <span>Tanpa barcode</span>
+                            <span className="hidden sm:inline">Tanpa barcode</span>
                           )}
                           {produk.produkSatuan && produk.produkSatuan.length > 1 && (
-                            <span> · +{produk.produkSatuan.length - 1} satuan</span>
+                            <span>· {produk.produkSatuan.length} satuan</span>
                           )}
                         </p>
                       </div>
 
                       {/* Harga */}
-                      <div className="w-28 shrink-0 text-right">
+                      <div className="hidden w-28 shrink-0 text-right sm:block">
                         <p
                           className={cn(
                             'text-sm font-bold tabular-nums',
-                            isOut ? 'text-gray-500' : 'text-primary'
+                            hargaKosong
+                              ? 'text-red-500'
+                              : isOut
+                                ? 'text-gray-500'
+                                : 'text-primary'
                           )}
                         >
-                          {formatRupiah(harga)}
+                          {hargaKosong ? 'Belum diset' : formatRupiah(harga)}
                         </p>
                         <p className="text-[11px] text-gray-400">per {satuanNama}</p>
                       </div>
 
                       {/* Stok */}
-                      <div className="w-20 shrink-0 text-right">
+                      <div className="w-12 shrink-0 pr-1 text-right sm:w-20 sm:pr-0">
                         {stokSatuan === undefined ? (
                           <span className="text-xs text-gray-300">-</span>
                         ) : (
@@ -249,13 +262,13 @@ export function ProductSearch({
                       {/* Tombol tambah */}
                       <span
                         className={cn(
-                          'flex h-7 w-7 shrink-0 items-center justify-center rounded-md border',
+                          'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border sm:h-7 sm:w-7 sm:rounded-md',
                           isOut
                             ? 'border-gray-200 text-gray-300'
-                            : 'border-primary/30 text-primary group-hover:bg-primary group-hover:text-white'
+                            : 'border-primary/30 text-primary sm:group-hover:bg-primary sm:group-hover:text-white'
                         )}
                       >
-                        <Plus className="h-4 w-4" />
+                        <Plus className="h-5 w-5 sm:h-4 sm:w-4" />
                       </span>
                     </button>
                   </li>

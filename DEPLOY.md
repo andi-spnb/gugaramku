@@ -277,3 +277,48 @@ pm2 reload gugaramku-web
 | Login loop ke /login | `AUTH_URL` tidak sama dengan domain yang diakses; cookie secure butuh HTTPS |
 | Nginx 502 | `pm2 status` — app mati atau port salah; cek `pm2 logs` |
 | SSL gagal renew | `sudo certbot renew --dry-run`; pastikan cron certbot jalan |
+
+## 13. Panel Superadmin (pemilik server)
+
+URL: `https://gugaramku.spnbdigital.id/superadmin`
+Tidak ditautkan di sidebar aplikasi dan memakai autentikasi sendiri
+(cookie HMAC, terpisah dari sesi pengguna).
+
+### Yang bisa dipantau
+- Status proses aplikasi (PM2): online/stopped, CPU, RAM, jumlah restart, PID
+- Load server 1/5/15 menit, uptime host, jumlah core
+- Pemakaian memori dan disk (terpakai / kapasitas)
+- Status nginx, PostgreSQL, dan koneksi database
+- Jumlah pengguna, cabang, produk, transaksi, log aktivitas
+- Log aplikasi, log error, dan riwayat aksi admin
+
+### Tindakan yang tersedia
+| Aksi | Efek |
+|---|---|
+| Restart aplikasi | pm2 restart (pengguna terputus ±5 detik) |
+| Reload aplikasi | pm2 reload, tanpa memutus koneksi |
+| Restart nginx | `nginx -t` dulu, lalu systemctl restart |
+| Backup database | pg_dump ke `/root/backups`, simpan 7 terakhir |
+| Optimalkan database | VACUUM ANALYZE |
+| Kosongkan log aplikasi | pm2 flush |
+
+Semua aksi dicatat di `/root/gugaramku/logs/superadmin-audit.log`.
+
+### Mengganti email atau password
+```bash
+cd /root/gugaramku
+node scripts/superadmin-pass.mjs                  # password acak baru
+node scripts/superadmin-pass.mjs 'PasswordBaru'   # password pilihan sendiri
+node scripts/superadmin-pass.mjs 'PasswordBaru' --email owner@domain.id
+pm2 restart gugaramku-web --update-env
+```
+
+Kredensial disimpan di `.env` sebagai `SUPERADMIN_EMAIL` dan
+`SUPERADMIN_PASSWORD_HASH` (bcrypt). Karakter `$` pada hash WAJIB ditulis
+`\$` karena dotenv-expand memakannya; script di atas sudah menangani ini.
+
+### Batas keamanan
+- Maksimal 5 percobaan login gagal per 15 menit per IP.
+- Sesi 8 jam, cookie httpOnly + secure.
+- Semua endpoint `/api/superadmin/*` menolak tanpa cookie valid.
+- Hanya perintah tetap (allowlist), tanpa shell dan tanpa input pengguna.

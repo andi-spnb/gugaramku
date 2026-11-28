@@ -142,7 +142,7 @@ export function StokPage() {
           <button
             type="button"
             onClick={() => setActiveTab('stock')}
-            className={`pb-3 text-sm font-medium border-b-2 transition-colors ${
+            className={`flex min-h-11 items-center pb-3 text-sm font-medium border-b-2 transition-colors ${
               activeTab === 'stock'
                 ? 'border-primary text-primary'
                 : 'border-transparent text-gray-500 hover:text-gray-700'
@@ -153,7 +153,7 @@ export function StokPage() {
           <button
             type="button"
             onClick={() => setActiveTab('mutations')}
-            className={`pb-3 text-sm font-medium border-b-2 transition-colors ${
+            className={`flex min-h-11 items-center pb-3 text-sm font-medium border-b-2 transition-colors ${
               activeTab === 'mutations'
                 ? 'border-primary text-primary'
                 : 'border-transparent text-gray-500 hover:text-gray-700'

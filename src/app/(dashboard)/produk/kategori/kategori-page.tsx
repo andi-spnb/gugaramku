@@ -217,7 +217,7 @@ export function KategoriPage() {
                           type="button"
                           onClick={() => handleMoveUp(index)}
                           disabled={index === 0 || reorderMutation.isPending}
-                          className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded disabled:opacity-30 disabled:cursor-not-allowed"
+                          className="flex h-9 w-9 items-center justify-center rounded text-gray-400 hover:bg-gray-100 hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-30"
                           title="Pindah ke atas"
                         >
                           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -228,7 +228,7 @@ export function KategoriPage() {
                           type="button"
                           onClick={() => handleMoveDown(index)}
                           disabled={index === kategoris.length - 1 || reorderMutation.isPending}
-                          className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded disabled:opacity-30 disabled:cursor-not-allowed"
+                          className="flex h-9 w-9 items-center justify-center rounded text-gray-400 hover:bg-gray-100 hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-30"
                           title="Pindah ke bawah"
                         >
                           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -242,7 +242,7 @@ export function KategoriPage() {
                         <button
                           type="button"
                           onClick={() => handleEditCategory(kategori)}
-                          className="p-1.5 text-gray-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"
+                          className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-primary/10 hover:text-primary"
                           title="Edit"
                         >
                           <Pencil className="h-4 w-4" />
@@ -250,7 +250,7 @@ export function KategoriPage() {
                         <button
                           type="button"
                           onClick={() => handleDeleteCategory(kategori)}
-                          className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                          className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500"
                           title="Hapus"
                         >
                           <Trash2 className="h-4 w-4" />

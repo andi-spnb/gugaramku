@@ -39,6 +39,7 @@ export function CabangPage() {
   const [dialogMode, setDialogMode] = useState<DialogMode>(null);
   const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   // Form state
   const [formKode, setFormKode] = useState('');
@@ -86,9 +87,15 @@ export function CabangPage() {
     }
   };
 
+  const isValidKode = (kode: string) => /^[A-Z0-9]{2,10}$/.test(kode.trim().toUpperCase());
+
   const handleSubmitCreate = async () => {
     if (!formKode.trim()) {
       toast.error('Kode cabang harus diisi');
+      return;
+    }
+    if (!isValidKode(formKode)) {
+      toast.error('Kode cabang 2 sampai 10 karakter, huruf atau angka tanpa spasi');
       return;
     }
     if (!formNama.trim()) {
@@ -114,6 +121,10 @@ export function CabangPage() {
     if (!selectedBranch) return;
     if (!formKode.trim()) {
       toast.error('Kode cabang harus diisi');
+      return;
+    }
+    if (!isValidKode(formKode)) {
+      toast.error('Kode cabang 2 sampai 10 karakter, huruf atau angka tanpa spasi');
       return;
     }
     if (!formNama.trim()) {
@@ -150,16 +161,15 @@ export function CabangPage() {
   };
 
   const handleDelete = async (branch: Branch) => {
-    if (branch.transactionCount > 0) {
-      toast.error('Cabang dengan transaksi tidak dapat dihapus. Gunakan nonaktifkan.');
-      setMenuOpenId(null);
-      return;
-    }
-
     try {
       await deleteMutation.mutateAsync(branch.id);
-      toast.success('Cabang berhasil dihapus');
+      toast.success(
+        branch.transactionCount > 0 || branch.userCount > 0
+          ? 'Cabang dinonaktifkan. Riwayat transaksi dan karyawan tetap tersimpan.'
+          : 'Cabang berhasil dihapus'
+      );
       setMenuOpenId(null);
+      setConfirmDeleteId(null);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Gagal menghapus cabang');
     }
@@ -248,7 +258,7 @@ export function CabangPage() {
                 <button
                   type="button"
                   onClick={() => setMenuOpenId(menuOpenId === branch.id ? null : branch.id)}
-                  className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg"
+                  className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600"
                 >
                   <MoreVertical className="h-4 w-4" />
                 </button>
@@ -263,7 +273,7 @@ export function CabangPage() {
                       <button
                         type="button"
                         onClick={() => handleOpenEdit(branch)}
-                        className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                        className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm text-gray-700 hover:bg-gray-50"
                       >
                         <Edit className="h-4 w-4" />
                         Edit
@@ -271,7 +281,7 @@ export function CabangPage() {
                       <button
                         type="button"
                         onClick={() => handleToggleActive(branch)}
-                        className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                        className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm text-gray-700 hover:bg-gray-50"
                       >
                         {branch.isActive ? (
                           <>
@@ -285,11 +295,36 @@ export function CabangPage() {
                           </>
                         )}
                       </button>
-                      {branch.transactionCount === 0 && (
+                      {confirmDeleteId === branch.id ? (
+                        <div className="border-t border-gray-100 px-3 py-2">
+                          <p className="mb-2 text-xs text-gray-500">
+                            {branch.transactionCount > 0 || branch.userCount > 0
+                              ? 'Cabang ini punya transaksi atau karyawan, jadi hanya akan dinonaktifkan.'
+                              : 'Cabang ini akan dihapus permanen.'}
+                          </p>
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(branch)}
+                              disabled={isPending}
+                              className="min-h-10 flex-1 rounded-lg bg-red-500 px-3 text-xs font-semibold text-white hover:bg-red-600 disabled:opacity-50"
+                            >
+                              Ya, hapus
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="min-h-10 rounded-lg px-3 text-xs text-gray-600 hover:bg-gray-100"
+                            >
+                              Batal
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
                         <button
                           type="button"
-                          onClick={() => handleDelete(branch)}
-                          className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
+                          onClick={() => setConfirmDeleteId(branch.id)}
+                          className="flex min-h-11 w-full items-center gap-2 border-t border-gray-100 px-4 text-left text-sm text-red-600 hover:bg-red-50"
                         >
                           <Trash2 className="h-4 w-4" />
                           Hapus
@@ -371,9 +406,9 @@ export function CabangPage() {
 
       {/* Create/Edit Dialog */}
       {dialogMode && (
-        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
           <div className="fixed inset-0 bg-black/50" onClick={handleCloseDialog} />
-          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md">
+          <div className="relative flex max-h-[92dvh] w-full max-w-md flex-col rounded-t-2xl bg-white shadow-xl sm:max-h-[90dvh] sm:rounded-xl">
             <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
               <h3 className="text-lg font-semibold text-gray-900">
                 {dialogMode === 'create' ? 'Tambah Cabang' : 'Edit Cabang'}
@@ -382,12 +417,13 @@ export function CabangPage() {
                 type="button"
                 onClick={handleCloseDialog}
                 disabled={isPending}
-                className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100"
+                aria-label="Tutup"
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="px-6 py-4 space-y-4">
+            <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4 pb-6 sm:px-6">
               {/* Kode */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -401,7 +437,9 @@ export function CabangPage() {
                   maxLength={10}
                   className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary font-mono uppercase"
                 />
-                <p className="text-xs text-gray-400 mt-1">Kode unik untuk identifikasi cabang</p>
+                <p className="text-xs text-gray-400 mt-1">
+                  Kode unik untuk identifikasi cabang, 2 sampai 10 huruf atau angka. Contoh: PST, CBG01
+                </p>
               </div>
 
               {/* Nama */}
@@ -446,7 +484,7 @@ export function CabangPage() {
                 />
               </div>
             </div>
-            <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-xl">
+            <div className="flex shrink-0 justify-end gap-3 border-t border-gray-200 bg-gray-50 px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:rounded-b-xl sm:px-6 sm:py-4">
               <button
                 type="button"
                 onClick={handleCloseDialog}

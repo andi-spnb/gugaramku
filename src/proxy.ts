@@ -41,6 +41,12 @@ export default auth((req) => {
     (route) => nextUrl.pathname === route || nextUrl.pathname.startsWith(`${route}/`)
   );
 
+  // Panel superadmin punya autentikasi sendiri (cookie HMAC),
+  // jadi tidak boleh ikut aturan sesi NextAuth pengguna.
+  if (nextUrl.pathname === '/superadmin' || nextUrl.pathname.startsWith('/superadmin/')) {
+    return NextResponse.next();
+  }
+
   // Redirect ke login jika belum login dan bukan public route
   if (!isLoggedIn && !isPublicRoute) {
     const loginUrl = new URL('/login', nextUrl.origin);

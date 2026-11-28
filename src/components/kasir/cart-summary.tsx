@@ -38,7 +38,7 @@ export function CartSummary({
           type="button"
           onClick={onShowHeld}
           className={cn(
-            'flex w-full items-center justify-between gap-2 border-b px-4 py-2 text-xs font-medium transition-colors',
+            'flex min-h-10 w-full items-center justify-between gap-2 border-b px-4 py-2 text-xs font-medium transition-colors',
             heldCount > 0
               ? 'border-amber-100 bg-amber-50 text-amber-700 hover:bg-amber-100'
               : 'border-gray-100 bg-gray-50 text-gray-500 hover:bg-gray-100'
@@ -66,18 +66,20 @@ export function CartSummary({
             onClick={onEditTotalDiscount}
             disabled={isCartEmpty}
             className={cn(
-              'flex items-center gap-1.5 text-sm transition-colors',
+              'flex min-h-10 items-center gap-1.5 text-sm transition-colors',
               diskon > 0 ? 'text-green-600 hover:text-green-700' : 'text-gray-600 hover:text-primary',
               isCartEmpty && 'cursor-not-allowed opacity-50'
             )}
           >
             <Tag className="h-3.5 w-3.5" />
-            <span>{diskon > 0 ? 'Diskon Total' : 'Tambah Diskon'}</span>
+            <span className="underline decoration-dotted underline-offset-2">
+              {diskon > 0 ? 'Diskon Total' : 'Tambah Diskon'}
+            </span>
           </button>
           {diskon > 0 ? (
             <span className="font-semibold text-green-600 tabular-nums">-{formatRupiah(diskon)}</span>
           ) : (
-            <span className="text-xs text-gray-400">Klik untuk tambah</span>
+            <span className="hidden text-xs text-gray-400 sm:inline">Opsional</span>
           )}
         </div>
       </div>
@@ -107,11 +109,11 @@ export function CartSummary({
             type="button"
             onClick={onHold}
             disabled={isCartEmpty}
-            className="flex items-center justify-center gap-1.5 rounded-lg bg-amber-100 px-3 py-2.5 text-sm font-medium text-amber-700 transition-colors hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-amber-100 px-3 py-2.5 text-sm font-semibold text-amber-800 transition-colors hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-50"
             title="Tahan transaksi untuk dilanjutkan nanti"
           >
             <Clock className="h-4 w-4" />
-            <span>Hold</span>
+            <span>Tahan</span>
           </button>
         )}
 

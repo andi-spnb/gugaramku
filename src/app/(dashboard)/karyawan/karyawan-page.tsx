@@ -376,7 +376,7 @@ export function KaryawanPage() {
                         <button
                           type="button"
                           onClick={() => setMenuOpenId(menuOpenId === user.id ? null : user.id)}
-                          className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg"
+                          className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600"
                         >
                           <MoreVertical className="h-4 w-4" />
                         </button>
@@ -470,7 +470,7 @@ export function KaryawanPage() {
                 type="button"
                 onClick={handleCloseDialog}
                 disabled={isPending}
-                className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100"
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600"
               >
                 <X className="h-5 w-5" />
               </button>
