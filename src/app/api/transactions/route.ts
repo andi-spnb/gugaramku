@@ -519,12 +519,13 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
 
-    const kasirId = searchParams.get('kasirId');
+    const kasirIdParam = searchParams.get('kasirId');
+    const search = (searchParams.get('search') || '').trim();
     const tanggalMulai = searchParams.get('tanggalMulai');
     const tanggalAkhir = searchParams.get('tanggalAkhir');
     const status = searchParams.get('status');
-    const page = parseInt(searchParams.get('page') || '1');
-    const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 100);
+    const page = Math.max(parseInt(searchParams.get('page') || '1') || 1, 1);
+    const limit = Math.min(Math.max(parseInt(searchParams.get('limit') || '20') || 20, 1), 100);
 
     // Build where clause
     const where: Record<string, unknown> = {};
@@ -538,17 +539,34 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(response, { status: 400 });
     }
     where.cabangId = authResult.user.cabangId;
-    if (kasirId) where.kasirId = kasirId;
+
+    // KASIR hanya melihat transaksinya sendiri (tidak pernah digabung antar kasir).
+    // OWNER & ADMIN_CABANG boleh melihat semua transaksi cabang, dengan filter kasir opsional.
+    const canSeeAll = authResult.user.role === 'OWNER' || authResult.user.role === 'ADMIN_CABANG';
+    if (!canSeeAll) {
+      where.kasirId = authResult.user.id;
+    } else if (kasirIdParam) {
+      where.kasirId = kasirIdParam;
+    }
+
     if (status) where.status = status;
 
-    if (tanggalMulai || tanggalAkhir) {
-      where.tanggal = {};
-      if (tanggalMulai) {
-        (where.tanggal as Record<string, unknown>).gte = new Date(tanggalMulai);
+    if (search) {
+      where.nomor = { contains: search, mode: 'insensitive' };
+    }
+
+    const startDate = tanggalMulai ? new Date(tanggalMulai) : null;
+    const endDate = tanggalAkhir ? new Date(tanggalAkhir) : null;
+    if ((startDate && !Number.isNaN(startDate.getTime())) || (endDate && !Number.isNaN(endDate.getTime()))) {
+      const tanggal: Record<string, Date> = {};
+      if (startDate && !Number.isNaN(startDate.getTime())) tanggal.gte = startDate;
+      if (endDate && !Number.isNaN(endDate.getTime())) {
+        // Inklusif sampai akhir hari
+        const end = new Date(endDate);
+        end.setHours(23, 59, 59, 999);
+        tanggal.lte = end;
       }
-      if (tanggalAkhir) {
-        (where.tanggal as Record<string, unknown>).lte = new Date(tanggalAkhir);
-      }
+      where.tanggal = tanggal;
     }
 
     const total = await prisma.transaksi.count({ where });
@@ -578,9 +596,49 @@ export async function GET(request: NextRequest) {
       take: limit,
     });
 
-    const response: ApiResponse<typeof transactions> = {
+    // Ringkasan dihitung server dari SELURUH hasil filter (bukan hanya halaman ini).
+    const aggregate = await prisma.transaksi.aggregate({
+      where,
+      _count: { _all: true },
+      _sum: { total: true },
+    });
+
+    // Rincian per kasir agar transaksi tiap akun tidak tercampur secara visual.
+    const perKasirRaw = await prisma.transaksi.groupBy({
+      by: ['kasirId'],
+      where,
+      _count: { _all: true },
+      _sum: { total: true },
+      orderBy: { _count: { kasirId: 'desc' } },
+    });
+    const kasirIds = perKasirRaw.map((g) => g.kasirId);
+    const kasirUsers = kasirIds.length
+      ? await prisma.user.findMany({
+          where: { id: { in: kasirIds } },
+          select: { id: true, nama: true, email: true, role: true },
+        })
+      : [];
+    const kasirMap = new Map(kasirUsers.map((u) => [u.id, u]));
+
+    const summary = {
+      totalTransaksi: aggregate._count._all,
+      totalPenjualan: Number(aggregate._sum.total ?? 0),
+      perKasir: perKasirRaw.map((g) => ({
+        kasirId: g.kasirId,
+        nama: kasirMap.get(g.kasirId)?.nama ?? 'Tidak diketahui',
+        email: kasirMap.get(g.kasirId)?.email ?? null,
+        role: kasirMap.get(g.kasirId)?.role ?? null,
+        jumlahTransaksi: g._count._all,
+        total: Number(g._sum.total ?? 0),
+      })),
+      scope: canSeeAll ? 'SEMUA' : 'SENDIRI',
+      currentUserId: authResult.user.id,
+    };
+
+    const response = {
       success: true,
       data: transactions,
+      summary,
       meta: {
         page,
         limit,

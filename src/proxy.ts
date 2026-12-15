@@ -9,6 +9,7 @@ const roleRoutes: Record<string, string[]> = {
   OWNER: ['*'], // Akses semua
   ADMIN_CABANG: [
     '/kasir',
+    '/riwayat',
     '/produk',
     '/pelanggan',
     '/kas',
@@ -20,6 +21,7 @@ const roleRoutes: Record<string, string[]> = {
   ],
   KASIR: [
     '/kasir',
+    '/riwayat',
     '/produk',
     '/pelanggan',
     '/retur',

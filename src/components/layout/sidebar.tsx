@@ -24,6 +24,7 @@ import {
   X,
   LogOut,
   Loader2,
+  Receipt,
 } from 'lucide-react';
 import { useCurrentUser, UserRole } from '@/hooks/use-auth';
 
@@ -45,6 +46,12 @@ const navigation: NavItem[] = [
     title: 'Kasir',
     href: '/kasir',
     icon: ShoppingCart,
+    roles: ['OWNER', 'ADMIN_CABANG', 'KASIR'],
+  },
+  {
+    title: 'Riwayat',
+    href: '/riwayat',
+    icon: Receipt,
     roles: ['OWNER', 'ADMIN_CABANG', 'KASIR'],
   },
   {

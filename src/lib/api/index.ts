@@ -274,6 +274,7 @@ export async function deleteHeldTransaction(
 export interface GetTransactionsParams {
   cabangId?: string;
   kasirId?: string;
+  search?: string;
   tanggalMulai?: string;
   tanggalAkhir?: string;
   status?: string;
@@ -288,6 +289,7 @@ export async function getTransactions(
 
   if (params.cabangId) searchParams.set('cabangId', params.cabangId);
   if (params.kasirId) searchParams.set('kasirId', params.kasirId);
+  if (params.search) searchParams.set('search', params.search);
   if (params.tanggalMulai) searchParams.set('tanggalMulai', params.tanggalMulai);
   if (params.tanggalAkhir) searchParams.set('tanggalAkhir', params.tanggalAkhir);
   if (params.status) searchParams.set('status', params.status);
