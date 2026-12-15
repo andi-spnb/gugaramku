@@ -5,9 +5,12 @@ import { Plus, FolderOpen, Loader2, GripVertical, Pencil, Trash2, Package } from
 import { useCategories, useCreateCategory, useUpdateCategory, useDeleteCategory, useReorderCategories } from '@/hooks/use-api';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { toast } from 'sonner';
+import { useIsAdmin } from '@/hooks/use-auth';
 import type { Kategori } from '@/types';
 
 export function KategoriPage() {
+  // KASIR hanya boleh melihat kategori; tambah/edit/hapus/urutkan khusus OWNER & ADMIN_CABANG
+  const canManage = useIsAdmin();
   // Dialog states
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Kategori | null>(null);
@@ -136,14 +139,16 @@ export function KategoriPage() {
             Kelola kategori untuk mengelompokkan produk
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleAddCategory}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium"
-        >
-          <Plus className="h-5 w-5" />
-          Tambah Kategori
-        </button>
+        {canManage && (
+          <button
+            type="button"
+            onClick={handleAddCategory}
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium"
+          >
+            <Plus className="h-5 w-5" />
+            Tambah Kategori
+          </button>
+        )}
       </div>
 
       {/* Content */}
@@ -161,15 +166,21 @@ export function KategoriPage() {
         <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
           <FolderOpen className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">Belum ada kategori</p>
-          <p className="text-sm text-gray-400 mt-1">Tambahkan kategori untuk mengelompokkan produk</p>
-          <button
-            type="button"
-            onClick={handleAddCategory}
-            className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium"
-          >
-            <Plus className="h-4 w-4" />
-            Tambah Kategori
-          </button>
+          <p className="text-sm text-gray-400 mt-1">
+            {canManage
+              ? 'Tambahkan kategori untuk mengelompokkan produk'
+              : 'Kategori belum dibuat oleh admin'}
+          </p>
+          {canManage && (
+            <button
+              type="button"
+              onClick={handleAddCategory}
+              className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium"
+            >
+              <Plus className="h-4 w-4" />
+              Tambah Kategori
+            </button>
+          )}
         </div>
       ) : (
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
@@ -213,6 +224,8 @@ export function KategoriPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-center gap-1">
+                        {canManage && (
+                        <>
                         <button
                           type="button"
                           onClick={() => handleMoveUp(index)}
@@ -235,9 +248,13 @@ export function KategoriPage() {
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                           </svg>
                         </button>
+                        </>
+                        )}
+                        {!canManage && <span className="text-xs text-gray-400">-</span>}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-right">
+                      {canManage ? (
                       <div className="flex items-center justify-end gap-1">
                         <button
                           type="button"
@@ -256,6 +273,9 @@ export function KategoriPage() {
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
+                      ) : (
+                        <span className="text-xs text-gray-400">-</span>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -266,7 +286,7 @@ export function KategoriPage() {
       )}
 
       {/* Form Dialog */}
-      {isFormOpen && (
+      {canManage && isFormOpen && (
         <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto">
           <div className="fixed inset-0 bg-black/50" onClick={() => !isFormLoading && setIsFormOpen(false)} />
           <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md">
@@ -326,6 +346,7 @@ export function KategoriPage() {
       )}
 
       {/* Delete Confirmation */}
+      {canManage && (
       <ConfirmDialog
         open={!!deletingCategory}
         onClose={() => setDeletingCategory(null)}
@@ -337,6 +358,7 @@ export function KategoriPage() {
         variant="danger"
         isLoading={deleteMutation.isPending}
       />
+      )}
     </div>
   );
 }

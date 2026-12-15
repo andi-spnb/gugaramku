@@ -71,7 +71,7 @@ export function ReturPage() {
 
   const { data: searchResults, isLoading: isSearching } = useSearchTransactionForRetur(
     searchQuery,
-    { enabled: searchQuery.length >= 3 }
+    { enabled: isDialogOpen }
   );
 
   const createReturMutation = useCreateRetur();
@@ -373,7 +373,9 @@ export function ReturPage() {
                         autoFocus
                       />
                     </div>
-                    <p className="text-xs text-gray-400 mt-1">Minimal 3 karakter</p>
+                    <p className="text-xs text-gray-400 mt-1">
+                      Menampilkan transaksi terakhir yang masih bisa diretur, atau ketik nomor transaksi.
+                    </p>
                   </div>
 
                   {/* Search Results */}
@@ -383,6 +385,9 @@ export function ReturPage() {
                     </div>
                   ) : searchResults && searchResults.length > 0 ? (
                     <div className="space-y-2">
+                      <p className="text-xs font-medium text-gray-500 uppercase">
+                        {searchQuery.length >= 3 ? 'Hasil Pencarian' : 'Transaksi Terakhir'}
+                      </p>
                       {searchResults.map((trx) => (
                         <button
                           key={trx.id}
@@ -427,7 +432,12 @@ export function ReturPage() {
                       <Receipt className="h-12 w-12 text-gray-300 mx-auto mb-3" />
                       <p className="text-gray-500">Transaksi tidak ditemukan</p>
                     </div>
-                  ) : null}
+                  ) : (
+                    <div className="text-center py-8">
+                      <Receipt className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+                      <p className="text-gray-500">Belum ada transaksi yang bisa diretur</p>
+                    </div>
+                  )}
                 </>
               ) : (
                 <>

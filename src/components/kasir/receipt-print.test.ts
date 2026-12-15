@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import type { ReceiptData, ReceiptStoreSettings } from './receipt-dialog';
+import { createReceiptPrintJob, createReceiptPrintItems, validateDiscoveredPrinter, validateReceiptPrintJob } from './receipt-print';
+
+const receipt: ReceiptData = {
+  nomor: 'TRX-001',
+  tanggal: new Date('2026-12-03T10:00:00.000Z'),
+  items: [
+    { namaBarang: 'Kopi Susu', jumlah: 2, satuan: 'gelas', hargaJual: 12000, diskon: 2000, subtotal: 22000 },
+    { namaBarang: 'Roti', jumlah: 1, satuan: 'pcs', hargaJual: 8000, diskon: 0, subtotal: 8000 },
+  ],
+  subtotal: 32000,
+  diskon: 2000,
+  total: 30000,
+  metodeBayar: 'TUNAI',
+  jumlahBayar: 50000,
+  kembalian: 20000,
+  kasirNama: 'Ayu',
+};
+const settings: ReceiptStoreSettings = {
+  namaToko: 'Warung Pagi', alamat: 'Jl. Merdeka', telepon: '0812', footerStruk: 'Terima kasih!',
+  printerSize: '58mm',
+};
+
+describe('receipt print job', () => {
+  it('creates receipt content with totals, payment, cut, and safe defaults', () => {
+    const job = createReceiptPrintJob(receipt, settings);
+    expect(JSON.stringify(job.items).includes('Rp 30.000')).toBe(true);
+    expect(job.paper).toBe('58mm');
+    expect(job.items.at(-1)).toEqual({ type: 'cut', mode: 'partial', feedBefore: 3 });
+    const defaults = createReceiptPrintJob(receipt, null);
+    expect(defaults.paper).toBe('58mm');
+    expect(JSON.stringify(defaults.items).includes('TK.HAMZAH')).toBe(true);
+    expect(createReceiptPrintJob(receipt, { ...settings, printerSize: '80mm' }).paper).toBe('80mm');
+  });
+
+  it('sanitizes line breaks and rejects malformed dates and oversized text', () => {
+    const item = { ...receipt.items[0], namaBarang: 'Teh\nManis' };
+    const job = createReceiptPrintJob({ ...receipt, items: [item] }, null);
+    expect(JSON.stringify(job.items)).not.toContain('\\n');
+    expect(() => validateReceiptPrintJob({ ...receipt, tanggal: new Date(Number.NaN) }, settings)).toThrow(/tanggal/i);
+    expect(() => validateReceiptPrintJob({ ...receipt, nomor: 'x'.repeat(1001) }, settings)).toThrow(/teks/i);
+  });
+
+  it('accepts only well-formed discovered printer records', () => {
+    expect(validateDiscoveredPrinter({ id: 'usb:1:2', name: 'Epson', transport: 'usb', adapter: 'escpos' })).toBe(true);
+    expect(validateDiscoveredPrinter({ id: 'bad', name: 'unknown', transport: 'serial', adapter: 'unknown' })).toBe(false);
+    expect(validateDiscoveredPrinter(null)).toBe(false);
+  });
+
+  it('rejects invalid numbers and excessive item counts before native dispatch', () => {
+    expect(() => validateReceiptPrintJob({ ...receipt, total: Number.NaN }, settings)).toThrow(/angka/i);
+    expect(() => validateReceiptPrintJob({ ...receipt, items: Array(301).fill(receipt.items[0]) }, settings)).toThrow(/300/);
+  });
+
+  it('removes unsafe ESC control characters from item names', () => {
+    const item = { ...receipt.items[0], namaBarang: `Teh${String.fromCharCode(0, 27)}[31m` };
+    const items = createReceiptPrintItems({ ...receipt, items: [item] }, null);
+    expect(JSON.stringify(items).includes(String.fromCharCode(0))).toBe(false);
+    expect(JSON.stringify(items).includes(String.fromCharCode(27))).toBe(false);
+  });
+});

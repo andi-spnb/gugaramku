@@ -702,7 +702,8 @@ export function useSearchTransactionForRetur(search: string, options?: { enabled
       }
       return response.data || [];
     },
-    enabled: options?.enabled ?? (search.length >= 3),
+    // Tanpa kata kunci tetap aktif: server menampilkan transaksi terakhir.
+    enabled: options?.enabled ?? true,
     staleTime: 30 * 1000,
   });
 }

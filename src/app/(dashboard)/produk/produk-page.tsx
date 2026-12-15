@@ -7,9 +7,12 @@ import { ProductTable } from '@/components/produk/product-table';
 import { ProductFormDialog } from '@/components/produk/product-form-dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { toast } from 'sonner';
+import { useIsAdmin } from '@/hooks/use-auth';
 import type { ProdukWithDetails } from '@/types';
 
 export function ProdukPage() {
+  // KASIR hanya boleh melihat data produk (tidak boleh tambah/edit/hapus)
+  const canManage = useIsAdmin();
   const [search, setSearch] = useState('');
   const [kategoriFilter, setKategoriFilter] = useState<string>('');
   const [showInactive, setShowInactive] = useState(false);
@@ -74,14 +77,16 @@ export function ProdukPage() {
             Kelola data produk, satuan, dan harga
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleAddProduct}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium"
-        >
-          <Plus className="h-5 w-5" />
-          Tambah Produk
-        </button>
+        {canManage && (
+          <button
+            type="button"
+            onClick={handleAddProduct}
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium"
+          >
+            <Plus className="h-5 w-5" />
+            Tambah Produk
+          </button>
+        )}
       </div>
 
       {/* Filters */}
@@ -162,9 +167,13 @@ export function ProdukPage() {
           <Package className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">Belum ada produk</p>
           <p className="text-sm text-gray-400 mt-1">
-            {search ? 'Coba kata kunci lain' : 'Tambahkan produk pertama Anda'}
+            {search
+              ? 'Coba kata kunci lain'
+              : canManage
+                ? 'Tambahkan produk pertama Anda'
+                : 'Belum ada produk pada cabang ini'}
           </p>
-          {!search && (
+          {!search && canManage && (
             <button
               type="button"
               onClick={handleAddProduct}
@@ -181,6 +190,7 @@ export function ProdukPage() {
             products={data.products}
             onEdit={handleEditProduct}
             onDelete={handleDeleteProduct}
+            readOnly={!canManage}
           />
 
           {/* Pagination */}
@@ -216,6 +226,7 @@ export function ProdukPage() {
       )}
 
       {/* Product Form Dialog */}
+      {canManage && (
       <ProductFormDialog
         open={isFormOpen}
         onClose={() => {
@@ -225,19 +236,22 @@ export function ProdukPage() {
         onSuccess={handleFormSuccess}
         product={editingProduct}
       />
+      )}
 
       {/* Delete Confirmation */}
-      <ConfirmDialog
-        open={!!deletingProduct}
-        onClose={() => setDeletingProduct(null)}
-        onConfirm={confirmDelete}
-        title="Hapus Produk?"
-        description={`Anda akan menghapus produk "${deletingProduct?.nama}". ${deletingProduct?.isActive ? 'Jika produk memiliki riwayat transaksi, produk akan dinonaktifkan.' : ''}`}
-        confirmText="Ya, Hapus"
-        cancelText="Batal"
-        variant="danger"
-        isLoading={deleteProductMutation.isPending}
-      />
+      {canManage && (
+        <ConfirmDialog
+          open={!!deletingProduct}
+          onClose={() => setDeletingProduct(null)}
+          onConfirm={confirmDelete}
+          title="Hapus Produk?"
+          description={`Anda akan menghapus produk "${deletingProduct?.nama}". ${deletingProduct?.isActive ? 'Jika produk memiliki riwayat transaksi, produk akan dinonaktifkan.' : ''}`}
+          confirmText="Ya, Hapus"
+          cancelText="Batal"
+          variant="danger"
+          isLoading={deleteProductMutation.isPending}
+        />
+      )}
     </div>
   );
 }

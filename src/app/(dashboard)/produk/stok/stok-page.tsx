@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Search, Filter, Package, Loader2, Plus, Minus, ClipboardList, AlertTriangle, PackageX } from 'lucide-react';
 import { useStock, useCategories, useCreateAdjustment, useStockMutations } from '@/hooks/use-api';
+import { useIsAdmin } from '@/hooks/use-auth';
 import { toast } from 'sonner';
 import { formatRupiah } from '@/lib/utils';
 import type { StockItem } from '@/lib/api';
@@ -21,6 +22,8 @@ const ADJUSTMENT_TYPES: { value: AdjustmentType; label: string; icon: typeof Plu
 ];
 
 export function StokPage() {
+  // KASIR hanya boleh melihat stok; penyesuaian stok khusus OWNER & ADMIN_CABANG
+  const canManage = useIsAdmin();
   const [activeTab, setActiveTab] = useState<TabType>('stock');
   const [search, setSearch] = useState('');
   const [kategoriFilter, setKategoriFilter] = useState('');
@@ -240,7 +243,9 @@ export function StokPage() {
                       <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Stok</th>
                       <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Minimum</th>
                       <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Status</th>
-                      <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                      {canManage && (
+                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                      )}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
@@ -263,6 +268,7 @@ export function StokPage() {
                           {item.stokMinimum} {item.satuanDasar}
                         </td>
                         <td className="px-4 py-3 text-center">{getStatusBadge(item.status)}</td>
+                        {canManage && (
                         <td className="px-4 py-3 text-right">
                           <div className="flex items-center justify-end gap-1">
                             <button
@@ -291,6 +297,7 @@ export function StokPage() {
                             </button>
                           </div>
                         </td>
+                        )}
                       </tr>
                     ))}
                   </tbody>
@@ -387,7 +394,7 @@ export function StokPage() {
       )}
 
       {/* Adjustment Dialog */}
-      {isAdjustmentOpen && selectedProduct && (
+      {canManage && isAdjustmentOpen && selectedProduct && (
         <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto">
           <div className="fixed inset-0 bg-black/50" onClick={() => !adjustmentMutation.isPending && setIsAdjustmentOpen(false)} />
           <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md">

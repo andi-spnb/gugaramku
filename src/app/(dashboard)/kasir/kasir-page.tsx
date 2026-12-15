@@ -584,6 +584,8 @@ export function KasirPage() {
           hargaModal: item.hargaModal,
           hargaJual: item.hargaJual,
           diskon: item.diskon,
+          // Level harga asli item ini, dipertahankan bila transaksi di-hold.
+          tingkatHarga: item.tingkatHarga ?? tingkatHarga,
           isQuickSale: item.produkId.startsWith('qs-'),
         })),
       };
@@ -744,6 +746,8 @@ export function KasirPage() {
           hargaModal: item.hargaModal,
           hargaJual: item.hargaJual,
           diskon: item.diskon,
+          // Level harga asli item ini; penting agar resume mengembalikan harga sama.
+          tingkatHarga: item.tingkatHarga ?? tingkatHarga,
           isQuickSale: item.produkId.startsWith('qs-'),
         })),
       });
@@ -778,6 +782,9 @@ export function KasirPage() {
   const handleResumeTransaction = useCallback(
     (trx: TransaksiWithDetails) => {
       const restoredItems: CartItem[] = trx.detailTransaksi.map((d) => {
+        // Tingkat harga item: pakai yang tersimpan saat hold (transaksi lama
+        // tanpa field ini fallback ke tingkat harga transaksi).
+        const itemLevel = d.tingkatHarga ?? trx.tingkatHarga;
         // Satuan lain tidak ikut tersimpan di transaksi tertahan, jadi satuan utama
         // tetap bisa dipakai tapi dropdown satuan dinonaktifkan (1 satuan).
         const unit: CartItemUnit | null =
@@ -786,6 +793,9 @@ export function KasirPage() {
                 id: d.produkSatuanId,
                 namaSatuan: d.satuan,
                 konversi: Number(d.konversi),
+                // hargaJual tersimpan sudah sesuai level saat item di-hold.
+                // Level lain diisi harga level terkait bila tersedia; UI
+                // memakai hargaJual untuk item ini.
                 harga1: Number(d.hargaJual),
                 harga2: Number(d.hargaJual),
                 harga3: Number(d.hargaJual),
@@ -807,6 +817,7 @@ export function KasirPage() {
           subtotal: Number(d.subtotal),
           stokTersedia: -1, // stok diketahui ulang saat transaksi baru dibuat di server
           availableUnits: unit ? [unit] : [],
+          tingkatHarga: itemLevel,
         };
       });
 

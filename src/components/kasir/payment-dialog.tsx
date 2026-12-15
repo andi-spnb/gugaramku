@@ -148,15 +148,18 @@ export function PaymentDialog({ open, onClose, total, onConfirm, settings }: Pay
                 </label>
                 <input
                   type="text"
-                  inputMode="numeric"
+                  inputMode="none"
+                  enterKeyHint="done"
+                  autoComplete="off"
+                  readOnly
+                  onFocus={(e) => e.currentTarget.blur()}
                   value={jumlahBayar ? formatRupiah(jumlahBayarNum, { showSymbol: false }) : ''}
                   onChange={(e) => setJumlahBayar(e.target.value.replace(/\D/g, '').slice(0, 12))}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && isValid && !isProcessing) handleSubmit();
                   }}
-                  className="w-full rounded-lg border border-gray-300 px-4 py-3 text-center text-2xl font-bold tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full cursor-default rounded-lg border border-gray-300 px-4 py-3 text-center text-2xl font-bold tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                   placeholder="0"
-                  autoFocus
                 />
               </div>
 

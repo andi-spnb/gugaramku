@@ -9,9 +9,11 @@ interface ProductTableProps {
   products: ProdukWithDetails[];
   onEdit: (product: ProdukWithDetails) => void;
   onDelete: (product: ProdukWithDetails) => void;
+  /** Role tanpa hak ubah (KASIR): baris tidak bisa diklik, aksi hapus disembunyikan. */
+  readOnly?: boolean;
 }
 
-export function ProductTable({ products, onEdit, onDelete }: ProductTableProps) {
+export function ProductTable({ products, onEdit, onDelete, readOnly = false }: ProductTableProps) {
   return (
     <>
       {/* ===== MOBILE: kartu, seluruh baris bisa ditekan untuk edit ===== */}
@@ -22,6 +24,7 @@ export function ProductTable({ products, onEdit, onDelete }: ProductTableProps) 
             product={product}
             onEdit={onEdit}
             onDelete={onDelete}
+            readOnly={readOnly}
           />
         ))}
       </div>
@@ -65,6 +68,7 @@ export function ProductTable({ products, onEdit, onDelete }: ProductTableProps) 
                   product={product}
                   onEdit={onEdit}
                   onDelete={onDelete}
+                  readOnly={readOnly}
                 />
               ))}
             </tbody>
@@ -115,28 +119,34 @@ function ProductCard({
   product,
   onEdit,
   onDelete,
+  readOnly = false,
 }: {
   product: ProdukWithDetails;
   onEdit: (product: ProdukWithDetails) => void;
   onDelete: (product: ProdukWithDetails) => void;
+  readOnly?: boolean;
 }) {
   const defaultSatuan = resolveDefaultSatuan(product);
   const totalStok = product.stok?.reduce((sum, s) => sum + Number(s.jumlah), 0) || 0;
 
   return (
     <div
-      role="button"
-      tabIndex={0}
-      onClick={() => onEdit(product)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onEdit(product);
-        }
-      }}
-      className={`flex w-full items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm transition-colors active:bg-gray-50 ${
-        !product.isActive ? 'opacity-60' : ''
-      }`}
+      role={readOnly ? undefined : 'button'}
+      tabIndex={readOnly ? undefined : 0}
+      onClick={readOnly ? undefined : () => onEdit(product)}
+      onKeyDown={
+        readOnly
+          ? undefined
+          : (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onEdit(product);
+              }
+            }
+      }
+      className={`flex w-full items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm transition-colors ${
+        readOnly ? '' : 'active:bg-gray-50'
+      } ${!product.isActive ? 'opacity-60' : ''}`}
     >
       <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-gray-100">
         <span className="text-xs font-semibold text-gray-500">
@@ -173,18 +183,20 @@ function ProductCard({
       </div>
 
       <div className="flex flex-shrink-0 flex-col items-center gap-1">
-        <button
-          type="button"
-          aria-label={`Hapus ${product.nama}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete(product);
-          }}
-          className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 transition-colors active:bg-red-50 active:text-red-600"
-        >
-          <Trash2 className="h-4 w-4" />
-        </button>
-        <ChevronRight className="h-4 w-4 text-gray-300" />
+        {!readOnly && (
+          <button
+            type="button"
+            aria-label={`Hapus ${product.nama}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(product);
+            }}
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 transition-colors active:bg-red-50 active:text-red-600"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
+        )}
+        {!readOnly && <ChevronRight className="h-4 w-4 text-gray-300" />}
       </div>
     </div>
   );
@@ -196,10 +208,12 @@ function ProductRow({
   product,
   onEdit,
   onDelete,
+  readOnly = false,
 }: {
   product: ProdukWithDetails;
   onEdit: (product: ProdukWithDetails) => void;
   onDelete: (product: ProdukWithDetails) => void;
+  readOnly?: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -219,11 +233,11 @@ function ProductRow({
 
   return (
     <tr
-      onClick={() => onEdit(product)}
-      className={`cursor-pointer transition-colors hover:bg-primary/5 ${
-        !product.isActive ? 'opacity-60' : ''
-      }`}
-      title="Klik untuk edit produk"
+      onClick={readOnly ? undefined : () => onEdit(product)}
+      className={`transition-colors ${
+        readOnly ? '' : 'cursor-pointer hover:bg-primary/5'
+      } ${!product.isActive ? 'opacity-60' : ''}`}
+      title={readOnly ? undefined : 'Klik untuk edit produk'}
     >
       <td className="px-4 py-3">
         <div className="flex items-center gap-3">
@@ -297,6 +311,9 @@ function ProductRow({
       </td>
 
       <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
+        {readOnly ? (
+          <span className="text-xs text-gray-400">-</span>
+        ) : (
         <div className="relative inline-block" ref={menuRef}>
           <button
             type="button"
@@ -334,6 +351,7 @@ function ProductRow({
             </div>
           )}
         </div>
+        )}
       </td>
     </tr>
   );

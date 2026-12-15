@@ -238,6 +238,14 @@ const transactionItemSchema = z
     hargaModal: nonNegativeNumber,
     hargaJual: nonNegativeNumber,
     diskon: nonNegativeNumber,
+    // Tingkat harga per item (1-4). Transaksi lama tanpa field ini tetap lolos
+    // dan memakai tingkat harga header sebagai fallback di server/UI.
+    tingkatHarga: z
+      .number({ error: 'Tingkat harga harus berupa angka' })
+      .int()
+      .min(1, 'Tingkat harga 1-4')
+      .max(4, 'Tingkat harga 1-4')
+      .optional(),
     isQuickSale: z.boolean(),
   })
   .superRefine((item, ctx) => {

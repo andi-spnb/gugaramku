@@ -1,8 +1,10 @@
 'use client';
 
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { X, Printer, CheckCircle2 } from 'lucide-react';
 import { formatRupiah } from '@/lib/utils';
+import { validateDiscoveredPrinter } from './receipt-print';
+import type { DiscoveredPrinter } from '@delicity/capacitor-thermal-printer';
 
 export interface ReceiptStoreSettings {
   namaToko: string;
@@ -51,6 +53,116 @@ const METODE_LABEL: Record<string, string> = {
 
 export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogProps) {
   const printRef = useRef<HTMLDivElement>(null);
+  const [nativeAvailable, setNativeAvailable] = useState(false);
+  const [printerState, setPrinterState] = useState('Memeriksa dukungan aplikasi...');
+  const [isPrintingNative, setIsPrintingNative] = useState(false);
+  const [discoveredPrinters, setDiscoveredPrinters] = useState<Array<Pick<DiscoveredPrinter, 'id' | 'name' | 'transport' | 'adapter'>>>([]);
+  const [isDiscovering, setIsDiscovering] = useState(false);
+
+  const refreshPrinterState = async () => {
+    try {
+      const { ThermalPrinter } = await import('@delicity/capacitor-thermal-printer');
+      const [{ profile }, { profiles }] = await Promise.all([
+        ThermalPrinter.getDefaultPrinter(),
+        ThermalPrinter.getSavedPrinters(),
+      ]);
+      setDiscoveredPrinters(profiles.map(({ id, name, transport, adapter }) => ({ id, name, transport, adapter })));
+      setPrinterState(profile ? `Printer aktif: ${profile.name} (${profile.transport})` : 'Belum ada printer tersimpan.');
+    } catch (error) {
+      setPrinterState(error instanceof Error ? `Status printer: ${error.message}` : 'Status printer belum tersedia.');
+    }
+  };
+
+  const handleDiscoverPrinters = async () => {
+    if (isDiscovering) return;
+    setIsDiscovering(true);
+    setPrinterState('Memindai USB, Bluetooth, BLE, dan printer jaringan...');
+    try {
+      const { ThermalPrinter } = await import('@delicity/capacitor-thermal-printer');
+
+      // Diagnostik: Bluetooth adapter hidup?
+      let btOn = false;
+      try {
+        const { enabled } = await ThermalPrinter.isBluetoothEnabled();
+        btOn = enabled;
+      } catch { btOn = false; }
+
+      // Diagnostik: status izin sebelum & sesudah diminta.
+      const permsBefore = await ThermalPrinter.checkPermissions();
+      const perms = await ThermalPrinter.requestPermissions();
+      const btGranted = perms.bluetoothScan === 'granted' && perms.bluetoothConnect === 'granted';
+
+      const discoverResult = await ThermalPrinter.discoverPrinters({ timeoutMs: 12000, includePaired: true, emitPartialResults: false });
+      const { printers } = discoverResult;
+      const failedSources = (discoverResult as unknown as { failedSources?: string[] }).failedSources;
+      const validPrinters = printers.filter(validateDiscoveredPrinter);
+      setDiscoveredPrinters(validPrinters);
+
+      if (!btOn) {
+        setPrinterState('Bluetooth MATI. Nyalakan Bluetooth di perangkat, pastikan printer sudah pairing di pengaturan Android, lalu tekan Cari Printer lagi.');
+      } else if (!btGranted) {
+        setPrinterState(`Izin Bluetooth belum diberikan (scan: ${perms.bluetoothScan}, connect: ${perms.bluetoothConnect}). Buka Pengaturan aplikasi > Izin, izinkan Bluetooth dan Lokasi, lalu coba lagi.`);
+      } else if (validPrinters.length) {
+        setPrinterState(`Ditemukan ${validPrinters.length} printer. Pilih untuk uji koneksi.`);
+      } else {
+        const failed = (failedSources ?? []).filter((s) => s !== 'epson' && s !== 'star' && s !== 'brother' && s !== 'zebra');
+        const hint = failed.length ? ` Sumber gagal: ${failed.join(', ')}.` : '';
+        setPrinterState(`Tidak ada printer ditemukan.${hint} Pastikan: (1) printer sudah DI-PAIRING di Pengaturan Android > Bluetooth, (2) nama printer mengandung kata print/thermal/POS, (3) printer dalam mode discoverable.${` [izin: scan=${permsBefore.bluetoothScan}, loc=${permsBefore.location}]`}`);
+      }
+    } catch (error) {
+      setPrinterState(`Pemindaian gagal: ${error instanceof Error ? error.message : 'akses printer tidak tersedia.'}`);
+    } finally {
+      setIsDiscovering(false);
+    }
+  };
+
+  const handleSelectPrinter = async (printerId: string) => {
+    try {
+      const { ThermalPrinter } = await import('@delicity/capacitor-thermal-printer');
+      await ThermalPrinter.connectPrinter({ printerId, timeoutMs: 12000 });
+      const { profile } = await ThermalPrinter.setDefaultPrinter({ printerId });
+      setPrinterState(`Printer tersimpan: ${profile.name}. Cetak struk uji sebelum digunakan.`);
+      await refreshPrinterState();
+    } catch (error) {
+      setPrinterState(`Printer tidak dapat dihubungkan: ${error instanceof Error ? error.message : 'perangkat tidak kompatibel.'}`);
+    }
+  };
+
+  useEffect(() => {
+    let alive = true;
+    if (!open) return;
+    void import('@capacitor/core').then(({ Capacitor }) => {
+      if (!alive) return;
+      const available = Capacitor.isNativePlatform();
+      setNativeAvailable(available);
+      setPrinterState(available ? 'Membaca printer tersimpan...' : 'Cetak thermal native hanya tersedia di aplikasi Android.');
+      if (!available) return;
+      return refreshPrinterState();
+    }).catch(() => {
+      if (alive) setPrinterState('Fitur printer native belum tersedia di aplikasi ini.');
+    });
+    return () => { alive = false; };
+  }, [open]);
+
+  const handleNativePrint = async () => {
+    if (!data || isPrintingNative) return;
+    setIsPrintingNative(true);
+    try {
+      if (!nativeAvailable) throw new Error('Cetak thermal native hanya tersedia di aplikasi Android. Gunakan Cetak Browser / PDF.');
+      const { ThermalPrinter } = await import('@delicity/capacitor-thermal-printer');
+      const { createReceiptPrintJob } = await import('./receipt-print');
+      const job = createReceiptPrintJob(data, settings);
+      const { profile } = await ThermalPrinter.getDefaultPrinter();
+      if (!profile) throw new Error('Belum ada printer tersimpan. Opsi hubungkan dan pilih printer sedang disiapkan.');
+      await ThermalPrinter.printText({ printerId: profile.id, items: job.items, paperWidthMm: job.paper === '80mm' ? 80 : 58, encoding: 'CP858', timeoutMs: 20000 });
+      setPrinterState(`Terkirim ke ${profile.name}. Pastikan hasil cetak fisik sesuai.`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Printer native tidak tersedia.';
+      setPrinterState(`Cetak gagal: ${message}`);
+    } finally {
+      setIsPrintingNative(false);
+    }
+  };
 
   useEffect(() => {
     if (open) {
@@ -231,21 +343,63 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
         </div>
 
         {/* Actions (hidden on print) */}
-        <div className="print:hidden flex gap-3 border-t border-gray-200 bg-gray-50 px-5 py-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
-          >
-            Tutup
-          </button>
+        <div className="print:hidden flex flex-col gap-3 border-t border-gray-200 bg-gray-50 px-5 py-4">
+          <p className="text-xs text-gray-600" role="status">{printerState}</p>
+          {nativeAvailable && (
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={handleDiscoverPrinters}
+                disabled={isDiscovering || isPrintingNative}
+                className="flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+              >
+                {isDiscovering ? 'Memindai...' : 'Cari Printer'}
+              </button>
+              {discoveredPrinters.length > 0 && (
+                <select
+                  aria-label="Pilih printer thermal"
+                  defaultValue=""
+                  onChange={(event) => { if (event.target.value) void handleSelectPrinter(event.target.value); }}
+                  className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-2 py-2 text-sm text-gray-700"
+                >
+                  <option value="" disabled>Pilih printer</option>
+                  {discoveredPrinters.map((printer) => (
+                    <option key={printer.id} value={printer.id}>
+                      {printer.name} · {printer.transport} · {printer.adapter}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          )}
+          {nativeAvailable && discoveredPrinters.length > 0 && (
+            <p className="text-xs text-amber-700">Printer USB, Bluetooth SPP, BLE, dan Epson punya protokol berbeda. Hanya pilih perangkat yang model/protokolnya sesuai.</p>
+          )}
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+            >
+              Tutup
+            </button>
+            <button
+              type="button"
+              onClick={handleNativePrint}
+              disabled={isPrintingNative || !nativeAvailable}
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Printer className="h-4 w-4" />
+              {isPrintingNative ? 'Mengirim...' : 'Cetak Printer'}
+            </button>
+          </div>
           <button
             type="button"
             onClick={handlePrint}
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary/90"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
           >
             <Printer className="h-4 w-4" />
-            Cetak Struk
+            Cetak Browser / PDF
           </button>
         </div>
       </div>

@@ -146,6 +146,11 @@ export async function POST(request: NextRequest) {
         return validationError(`Satuan untuk "${item.namaBarang}" tidak ditemukan`);
       }
 
+      // Harga resmi dari DB sesuai tingkat harga ASLI item (bukan tingkat global),
+      // agar transaksi hasil resume hold tetap memakai level harga saat item ditambahkan.
+      const itemTingkat = Number(item.tingkatHarga ?? tingkat) || 1;
+      const hargaField = (itemTingkat === 2 ? 'harga2' : itemTingkat === 3 ? 'harga3' : itemTingkat === 4 ? 'harga4' : 'harga1') as
+        'harga1' | 'harga2' | 'harga3' | 'harga4';
       const hargaJual = Number(satuan[hargaField]);
       const hargaModal = Number(satuan.produk.hargaModal);
       const konversi = Number(satuan.konversi) || 1;
@@ -170,7 +175,7 @@ export async function POST(request: NextRequest) {
         subtotal: itemSubtotal,
         laba: (hargaJual - hargaModal * konversi) * item.jumlah - item.diskon,
         isQuickSale: false,
-        tingkatHarga: tingkat,
+        tingkatHarga: itemTingkat,
         qtyInBaseUnit: item.jumlah * konversi,
       });
     }

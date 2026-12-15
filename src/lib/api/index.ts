@@ -223,6 +223,8 @@ export interface CreateTransactionParams {
     hargaModal: number;
     hargaJual: number;
     diskon: number;
+    /** Tingkat harga asli item ini; undefined = transaksi lama, fallback ke header. */
+    tingkatHarga?: number;
     isQuickSale: boolean;
   }>;
 }

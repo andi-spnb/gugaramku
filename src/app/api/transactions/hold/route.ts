@@ -51,7 +51,9 @@ export async function POST(request: NextRequest) {
         konversi: item.konversi,
         hargaModal: item.hargaModal,
         hargaJual: item.hargaJual,
-        tingkatHarga: body.tingkatHarga,
+        // Simpan tingkat harga asli per item agar resume mengembalikan harga
+        // yang sama, bukan harga tingkat global yang sedang dipilih.
+        tingkatHarga: item.tingkatHarga ?? body.tingkatHarga,
         diskon: item.diskon,
         subtotal: itemSubtotal,
         // Quick sale: modal dari client per satuan jual (UI kirim 0).

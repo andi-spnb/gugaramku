@@ -1,9 +1,11 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import '@/styles/globals.css';
 import { Toaster } from 'sonner';
 import { QueryProvider } from '@/components/providers/query-provider';
 import { SessionProvider } from '@/components/providers/session-provider';
+import { InstallPrompt } from '@/components/pwa/install-prompt';
+import { ServiceWorkerRegister } from '@/components/pwa/service-worker-register';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -27,6 +29,13 @@ export const metadata: Metadata = {
   authors: [{ name: 'TK.HAMZAH Team' }],
   creator: 'TK.HAMZAH',
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
+  manifest: '/manifest.webmanifest',
+  applicationName: 'TK.HAMZAH',
+  appleWebApp: {
+    capable: true,
+    title: 'TK.HAMZAH',
+    statusBarStyle: 'default',
+  },
   openGraph: {
     type: 'website',
     locale: 'id_ID',
@@ -40,7 +49,16 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: '/favicon.ico',
+    apple: '/icons/icon-192.png',
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#0f766e',
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export default function RootLayout({
@@ -56,6 +74,8 @@ export default function RootLayout({
             {children}
           </QueryProvider>
         </SessionProvider>
+        <InstallPrompt />
+        <ServiceWorkerRegister />
         <Toaster 
           position="top-center"
           offset={16}
