@@ -114,6 +114,35 @@ export async function PUT(
       }
     }
 
+    // Role setelah update (dipakai untuk validasi wajib-cabang)
+    const nextRole = role ?? existingUser.role;
+    const nextCabangId = cabangId !== undefined ? cabangId || null : existingUser.cabangId;
+
+    if ((nextRole === 'KASIR' || nextRole === 'ADMIN_CABANG') && !nextCabangId) {
+      return NextResponse.json({
+        success: false,
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Cabang wajib dipilih untuk role Kasir atau Admin Cabang.',
+          details: [{ field: 'cabangId', message: 'Cabang wajib dipilih' }],
+        },
+      }, { status: 400 });
+    }
+
+    if (cabangId) {
+      const cabang = await prisma.cabang.findUnique({ where: { id: cabangId } });
+      if (!cabang || !cabang.isActive) {
+        return NextResponse.json({
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Cabang tidak ditemukan atau tidak aktif.',
+            details: [{ field: 'cabangId', message: 'Cabang tidak valid' }],
+          },
+        }, { status: 400 });
+      }
+    }
+
     // Build update data
     const updateData: Record<string, unknown> = {};
 

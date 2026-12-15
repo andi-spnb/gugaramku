@@ -337,6 +337,7 @@ export function useTransactions(params: GetTransactionsParams = {}) {
         transactions: response.data || [],
         meta: response.meta,
         summary: (response as unknown as { summary?: unknown }).summary,
+        message: response.message,
       };
     },
   });

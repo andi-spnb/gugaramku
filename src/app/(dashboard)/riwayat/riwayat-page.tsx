@@ -72,6 +72,7 @@ export function RiwayatPage() {
 
   const transactions = data?.transactions ?? [];
   const meta = data?.meta;
+  const infoMessage = data?.message;
   const summary = data?.summary as
     | {
         totalTransaksi: number;
@@ -309,9 +310,11 @@ export function RiwayatPage() {
           <Receipt className="mx-auto mb-3 h-12 w-12 text-gray-300" />
           <p className="text-gray-500">Belum ada transaksi</p>
           <p className="mt-1 text-sm text-gray-400">
-            {search || startDate || endDate || statusFilter || kasirFilter
-              ? 'Coba ubah filter atau rentang tanggal'
-              : 'Transaksi yang Anda proses akan tampil di sini'}
+            {infoMessage
+              ? infoMessage
+              : search || startDate || endDate || statusFilter || kasirFilter
+                ? 'Coba ubah filter atau rentang tanggal'
+                : 'Transaksi yang Anda proses akan tampil di sini'}
           </p>
         </div>
       ) : (

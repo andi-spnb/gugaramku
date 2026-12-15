@@ -160,15 +160,33 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.cabangNama = user.cabangNama as string | null;
         token.cabangKode = user.cabangKode as string | null;
       }
-      if (trigger === 'update' && token.id) {
+      // Refresh ringan dari DB: nama/email/role/cabang bisa diubah Owner saat user
+      // masih login. Tanpa ini, akun yang baru ditempatkan ke cabang tetap dianggap
+      // tanpa cabang sampai logout (transaksi & riwayat gagal).
+      const REFRESH_MS = 60_000;
+      const lastChecked = (token.checkedAt as number | undefined) ?? 0;
+      if (token.id && (trigger === 'update' || Date.now() - lastChecked > REFRESH_MS)) {
         const current = await prisma.user.findUnique({
           where: { id: token.id as string },
-          select: { nama: true, email: true },
+          select: {
+            nama: true,
+            email: true,
+            role: true,
+            isActive: true,
+            cabangId: true,
+            cabang: { select: { nama: true, kode: true } },
+          },
         });
         if (current) {
           token.name = current.nama;
           token.email = current.email;
+          token.role = current.role;
+          token.isActive = current.isActive;
+          token.cabangId = current.cabangId;
+          token.cabangNama = current.cabang?.nama ?? null;
+          token.cabangKode = current.cabang?.kode ?? null;
         }
+        token.checkedAt = Date.now();
       }
       return token;
     },

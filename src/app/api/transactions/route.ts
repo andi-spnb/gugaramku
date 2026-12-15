@@ -59,7 +59,10 @@ export async function POST(request: NextRequest) {
     const kasirId = sessionUser.id;
 
     if (!cabangId) {
-      return validationError('Cabang user tidak ditemukan');
+      return validationError(
+        'Akun ini belum ditempatkan pada cabang mana pun, jadi transaksi tidak bisa disimpan. ' +
+          'Minta Owner mengisi cabang akun Anda di menu Karyawan.'
+      );
     }
 
     const rawBody: unknown = await request.json();
@@ -530,13 +533,24 @@ export async function GET(request: NextRequest) {
     // Build where clause
     const where: Record<string, unknown> = {};
 
-    // Scope ke cabang user untuk keamanan (tanpa fallback ke param klien)
+    // Scope ke cabang user untuk keamanan (tanpa fallback ke param klien).
+    // Akun tanpa cabang tidak dianggap error: kembalikan daftar kosong + pesan
+    // agar halaman riwayat menampilkan penjelasan, bukan "gagal memuat".
     if (!authResult.user.cabangId) {
-      const response: ApiResponse<null> = {
-        success: false,
-        error: { code: 'NO_CABANG', message: 'Akun Anda tidak terhubung ke cabang mana pun.' },
-      };
-      return NextResponse.json(response, { status: 400 });
+      return NextResponse.json({
+        success: true,
+        data: [],
+        summary: {
+          totalTransaksi: 0,
+          totalPenjualan: 0,
+          perKasir: [],
+          scope: 'SENDIRI',
+          currentUserId: authResult.user.id,
+        },
+        meta: { page: 1, limit: 20, total: 0, totalPages: 0 },
+        message:
+          'Akun ini belum ditempatkan pada cabang mana pun. Minta Owner mengisi cabang akun Anda di menu Karyawan.',
+      });
     }
     where.cabangId = authResult.user.cabangId;
 

@@ -18,6 +18,7 @@ import {
   Edit,
   CheckCircle,
   XCircle,
+  Building2,
 } from 'lucide-react';
 import {
   useUsers,
@@ -25,7 +26,9 @@ import {
   useUpdateUser,
   useDeleteUser,
   useResetUserPassword,
+  useBranches,
 } from '@/hooks/use-api';
+import { useCurrentUser } from '@/hooks/use-auth';
 import { toast } from 'sonner';
 import type { User as UserType } from '@/lib/api';
 import { TableSkeleton } from '@/components/ui/skeleton';
@@ -40,6 +43,8 @@ const ROLE_OPTIONS = [
 type DialogMode = 'create' | 'edit' | 'reset-password' | null;
 
 export function KaryawanPage() {
+  const { user: currentUser } = useCurrentUser();
+
   // Filter state
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
@@ -59,6 +64,7 @@ export function KaryawanPage() {
   const [formPassword, setFormPassword] = useState('');
   const [formPin, setFormPin] = useState('');
   const [formRole, setFormRole] = useState<'OWNER' | 'ADMIN_CABANG' | 'KASIR'>('KASIR');
+  const [formCabangId, setFormCabangId] = useState('');
   const [newPassword, setNewPassword] = useState('');
 
   // Fetch data
@@ -70,6 +76,10 @@ export function KaryawanPage() {
     limit: LIMIT,
   });
 
+  // Daftar cabang untuk penempatan akun (wajib untuk KASIR & ADMIN_CABANG)
+  const { data: branchesData } = useBranches({ isActive: true, limit: 100 });
+  const branches = branchesData?.branches ?? [];
+
   // Mutations
   const createMutation = useCreateUser();
   const updateMutation = useUpdateUser();
@@ -78,7 +88,9 @@ export function KaryawanPage() {
 
   const isPending = createMutation.isPending || updateMutation.isPending || deleteMutation.isPending || resetPasswordMutation.isPending;
 
-  // Handlers
+  // Role yang wajib punya cabang: transaksi & stok disimpan per cabang.
+  const roleNeedsCabang = formRole === 'KASIR' || formRole === 'ADMIN_CABANG';
+
   const handleOpenCreate = () => {
     setDialogMode('create');
     setSelectedUser(null);
@@ -87,6 +99,8 @@ export function KaryawanPage() {
     setFormPassword('');
     setFormPin('');
     setFormRole('KASIR');
+    // Default ke cabang akun owner yang sedang login (jika ada)
+    setFormCabangId(currentUser?.cabangId || '');
     setShowPassword(false);
   };
 
@@ -97,6 +111,7 @@ export function KaryawanPage() {
     setFormEmail(user.email);
     setFormPin('');
     setFormRole(user.role);
+    setFormCabangId(user.cabang?.id || '');
     setMenuOpenId(null);
   };
 
@@ -128,6 +143,10 @@ export function KaryawanPage() {
       toast.error('Password minimal 6 karakter');
       return;
     }
+    if (roleNeedsCabang && !formCabangId) {
+      toast.error('Pilih cabang untuk akun ini. Akun kasir tanpa cabang tidak bisa membuat transaksi.');
+      return;
+    }
 
     try {
       await createMutation.mutateAsync({
@@ -136,6 +155,7 @@ export function KaryawanPage() {
         password: formPassword,
         pin: formPin || undefined,
         role: formRole,
+        cabangId: formCabangId || undefined,
       });
       toast.success('Karyawan berhasil ditambahkan');
       handleCloseDialog();
@@ -150,6 +170,10 @@ export function KaryawanPage() {
       toast.error('Nama harus diisi');
       return;
     }
+    if (roleNeedsCabang && !formCabangId) {
+      toast.error('Pilih cabang untuk akun ini. Akun kasir tanpa cabang tidak bisa membuat transaksi.');
+      return;
+    }
 
     try {
       await updateMutation.mutateAsync({
@@ -158,6 +182,7 @@ export function KaryawanPage() {
         email: formEmail,
         pin: formPin || undefined,
         role: formRole,
+        cabangId: formCabangId || null,
       });
       toast.success('Karyawan berhasil diperbarui');
       handleCloseDialog();
@@ -311,6 +336,9 @@ export function KaryawanPage() {
                   Role
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Cabang
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Status
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -346,6 +374,16 @@ export function KaryawanPage() {
                         <RoleIcon className="h-3.5 w-3.5" />
                         {roleInfo.label}
                       </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      {user.cabang ? (
+                        <span className="text-sm text-gray-900">{user.cabang.nama}</span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-xs text-amber-600 bg-amber-50 px-2 py-1 rounded-full">
+                          <XCircle className="h-3.5 w-3.5" />
+                          Tanpa cabang
+                        </span>
+                      )}
                     </td>
                     <td className="px-6 py-4">
                       {user.isActive ? (
@@ -573,6 +611,33 @@ export function KaryawanPage() {
                   })}
                 </div>
               </div>
+
+              {/* Cabang */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Cabang {roleNeedsCabang && <span className="text-red-500">*</span>}
+                </label>
+                <div className="relative">
+                  <Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <select
+                    value={formCabangId}
+                    onChange={(e) => setFormCabangId(e.target.value)}
+                    className="w-full appearance-none rounded-lg border border-gray-300 bg-white py-2.5 pl-9 pr-8 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  >
+                    <option value="">Pilih cabang...</option>
+                    {branches.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.nama} ({b.kode})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <p className="text-xs text-gray-400 mt-1">
+                  {roleNeedsCabang
+                    ? 'Wajib. Transaksi & stok akun ini tercatat pada cabang yang dipilih.'
+                    : 'Opsional untuk Owner.'}
+                </p>
+              </div>
             </div>
             <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-xl">
               <button
@@ -641,11 +706,11 @@ export function KaryawanPage() {
               <button
                 type="button"
                 onClick={handleResetPassword}
-                disabled={isPending || newPassword.length < 6}
+                disabled={isPending}
                 className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors disabled:opacity-50"
               >
                 {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-                Reset Password
+                Reset
               </button>
             </div>
           </div>

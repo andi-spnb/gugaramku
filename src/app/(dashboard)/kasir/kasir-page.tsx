@@ -852,6 +852,25 @@ export function KasirPage() {
   // Tampilan keranjang berganti di antara daftar produk dan keranjang (split view)
   const showCart = isCartOpen;
 
+  // Akun tanpa cabang tidak bisa menyimpan transaksi (stok & nomor transaksi per cabang).
+  // Tampilkan peringatan sebelum kasir mengetik pesanan, bukan gagal saat bayar.
+  if (user && !CABANG_ID) {
+    return (
+      <div className="flex h-[calc(100dvh-6rem)] items-center justify-center sm:h-[calc(100dvh-7rem)]">
+        <div className="mx-auto max-w-sm rounded-xl border border-amber-200 bg-amber-50 p-5 text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100">
+            <Store className="h-6 w-6 text-amber-600" />
+          </div>
+          <p className="font-semibold text-amber-900">Akun belum punya cabang</p>
+          <p className="mt-1 text-sm text-amber-800">
+            Akun kasir ini belum ditempatkan pada cabang, jadi transaksi tidak bisa disimpan.
+            Minta Owner mengisi cabang akun Anda di menu <b>Karyawan</b>, lalu login ulang.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-[calc(100dvh-6rem)] flex-col sm:h-[calc(100dvh-7rem)]">
       {/* Toolbar atas: tingkat harga + akses keranjang */}

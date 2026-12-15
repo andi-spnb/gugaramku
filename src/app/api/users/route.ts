@@ -136,6 +136,34 @@ export async function POST(request: NextRequest) {
       }, { status: 400 });
     }
 
+    // KASIR & ADMIN_CABANG wajib punya cabang: transaksi dan stok disimpan per cabang,
+    // akun tanpa cabang akan gagal saat membuat transaksi ("Cabang user tidak ditemukan").
+    if ((role === 'KASIR' || role === 'ADMIN_CABANG') && !cabangId) {
+      return NextResponse.json({
+        success: false,
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Cabang wajib dipilih untuk role Kasir atau Admin Cabang.',
+          details: [{ field: 'cabangId', message: 'Cabang wajib dipilih' }],
+        },
+      }, { status: 400 });
+    }
+
+    // Pastikan cabang yang dipilih benar-benar ada dan aktif
+    if (cabangId) {
+      const cabang = await prisma.cabang.findUnique({ where: { id: cabangId } });
+      if (!cabang || !cabang.isActive) {
+        return NextResponse.json({
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Cabang tidak ditemukan atau tidak aktif.',
+            details: [{ field: 'cabangId', message: 'Cabang tidak valid' }],
+          },
+        }, { status: 400 });
+      }
+    }
+
     // Hash password dan PIN sebelum disimpan
     const hashedPassword = await bcrypt.hash(password, 10);
     const hashedPin = pin ? await bcrypt.hash(pin, 10) : null;
