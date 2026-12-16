@@ -83,6 +83,10 @@ export function KasPage() {
     }
   };
 
+  const saldoSaatIni = Number(kasBalance?.saldo || 0);
+  const saldoSetelah = saldoSaatIni + (dialogType === 'masuk' ? nominal : -nominal);
+  const saldoKurang = dialogType === 'keluar' && nominal > 0 && saldoSetelah < 0;
+
   const handleSubmit = async () => {
     if (!kategori) {
       toast.error('Pilih kategori');
@@ -91,6 +95,11 @@ export function KasPage() {
 
     if (!nominal || nominal <= 0) {
       toast.error('Nominal harus lebih dari 0');
+      return;
+    }
+
+    if (saldoKurang) {
+      toast.error(`Saldo kas tidak cukup. Saldo saat ini ${formatRupiah(saldoSaatIni)}`);
       return;
     }
 
@@ -485,15 +494,21 @@ export function KasPage() {
                     <span className="text-gray-500">Saldo setelah</span>
                     <span
                       className={`font-bold ${
-                        dialogType === 'masuk' ? 'text-green-600' : 'text-red-600'
+                        saldoKurang
+                          ? 'text-red-600'
+                          : dialogType === 'masuk'
+                            ? 'text-green-600'
+                            : 'text-red-600'
                       }`}
                     >
-                      {formatRupiah(
-                        (kasBalance?.saldo || 0) +
-                          (dialogType === 'masuk' ? nominal : -nominal)
-                      )}
+                      {formatRupiah(saldoSetelah)}
                     </span>
                   </div>
+                )}
+                {saldoKurang && (
+                  <p className="mt-2 rounded-lg bg-red-50 p-2 text-xs text-red-700">
+                    Saldo kas tidak cukup untuk pengeluaran ini. Saldo saat ini {formatRupiah(saldoSaatIni)}.
+                  </p>
                 )}
               </div>
             </div>
@@ -511,7 +526,7 @@ export function KasPage() {
               <button
                 type="button"
                 onClick={handleSubmit}
-                disabled={isPending || !kategori || nominal <= 0}
+                disabled={isPending || !kategori || nominal <= 0 || saldoKurang}
                 className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors disabled:opacity-50 ${
                   dialogType === 'masuk'
                     ? 'bg-green-600 hover:bg-green-700'
