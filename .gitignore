@@ -10,7 +10,7 @@ test-results/
 
 # Next.js
 .next/
-out/
+/out/
 build/
 
 # Production
@@ -55,7 +55,7 @@ public/uploads/*
 !public/uploads/.gitkeep
 
 # Logs
-logs/
+/logs/
 *.log
 
 # Test artifacts
