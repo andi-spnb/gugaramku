@@ -1,7 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, Filter, Package, Loader2, Plus, Minus, ClipboardList, AlertTriangle, PackageX } from 'lucide-react';
+import {
+  Search,
+  Filter,
+  Package,
+  Loader2,
+  Plus,
+  Minus,
+  ClipboardList,
+  AlertTriangle,
+  PackageX,
+  ChevronRight,
+  History,
+  X,
+} from 'lucide-react';
 import { useStock, useCategories, useCreateAdjustment, useStockMutations } from '@/hooks/use-api';
 import { useIsAdmin } from '@/hooks/use-auth';
 import { toast } from 'sonner';
@@ -21,6 +34,179 @@ const ADJUSTMENT_TYPES: { value: AdjustmentType; label: string; icon: typeof Plu
   { value: 'EXPIRED', label: 'Kadaluarsa', icon: AlertTriangle },
 ];
 
+/** Badge status stok: Habis / Menipis / Normal. */
+function StockStatusBadge({ status }: { status: string }) {
+  if (status === 'empty') {
+    return <span className="rounded-full bg-red-100 px-2 py-1 text-xs font-medium text-red-700">Habis</span>;
+  }
+  if (status === 'low') {
+    return <span className="rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-700">Menipis</span>;
+  }
+  return <span className="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-700">Normal</span>;
+}
+
+const MUTATION_STYLE: Record<string, string> = {
+  MASUK: 'bg-green-100 text-green-700',
+  KELUAR: 'bg-red-100 text-red-700',
+  ADJUSTMENT_PLUS: 'bg-blue-100 text-blue-700',
+  ADJUSTMENT_MINUS: 'bg-orange-100 text-orange-700',
+  OPNAME: 'bg-purple-100 text-purple-700',
+  RUSAK: 'bg-red-100 text-red-700',
+  EXPIRED: 'bg-amber-100 text-amber-700',
+};
+
+const MUTATION_LABEL: Record<string, string> = {
+  MASUK: 'Masuk',
+  KELUAR: 'Keluar',
+  ADJUSTMENT_PLUS: 'Tambah',
+  ADJUSTMENT_MINUS: 'Kurang',
+  OPNAME: 'Opname',
+  RUSAK: 'Rusak',
+  EXPIRED: 'Expired',
+};
+
+/** Badge tipe mutasi stok. */
+function MutationTypeBadge({ tipe }: { tipe: string }) {
+  return (
+    <span className={`rounded-full px-2 py-1 text-xs font-medium ${MUTATION_STYLE[tipe] || 'bg-gray-100 text-gray-700'}`}>
+      {MUTATION_LABEL[tipe] || tipe}
+    </span>
+  );
+}
+
+interface StockDetailProps {
+  item: StockItem;
+  canManage: boolean;
+  onClose: () => void;
+  onAdjust: (item: StockItem, type: AdjustmentType) => void;
+}
+
+/**
+ * Detail satu baris stok: ringkasan stok + riwayat mutasi produk itu saja.
+ * Dipisah sebagai komponen sendiri supaya useStockMutations hanya berjalan saat dialog terbuka.
+ */
+function StockDetailDialog({ item, canManage, onClose, onAdjust }: StockDetailProps) {
+  const { data, isLoading } = useStockMutations({ produkId: item.produkId, limit: 20 });
+  const mutations = data?.mutations ?? [];
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+      <div className="fixed inset-0 bg-black/50" onClick={onClose} />
+      <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:rounded-xl">
+        <div className="flex items-start justify-between gap-3 border-b border-gray-200 px-5 py-4">
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-gray-900">{item.namaProduk}</p>
+            <p className="mt-0.5 text-xs text-gray-500">
+              {item.barcode ? `Barcode ${item.barcode}` : 'Tanpa barcode'}
+              {item.kategori ? ` · ${item.kategori}` : ''}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup"
+            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="space-y-4 overflow-y-auto px-5 py-4">
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-lg bg-gray-50 p-2.5">
+              <p className="text-xs text-gray-500">Stok</p>
+              <p className="font-bold text-gray-900">
+                {item.jumlah} <span className="text-xs font-normal text-gray-500">{item.satuanDasar}</span>
+              </p>
+            </div>
+            <div className="rounded-lg bg-gray-50 p-2.5">
+              <p className="text-xs text-gray-500">Minimum</p>
+              <p className="font-medium text-gray-900">
+                {item.stokMinimum} <span className="text-xs font-normal text-gray-500">{item.satuanDasar}</span>
+              </p>
+            </div>
+            <div className="rounded-lg bg-gray-50 p-2.5">
+              <p className="text-xs text-gray-500">Status</p>
+              <div className="mt-0.5"><StockStatusBadge status={item.status} /></div>
+            </div>
+          </div>
+
+          {canManage && (
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => onAdjust(item, 'ADJUSTMENT_PLUS')}
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-green-200 bg-green-50 px-3 text-sm font-medium text-green-700 hover:bg-green-100"
+              >
+                <Plus className="h-4 w-4" /> Tambah
+              </button>
+              <button
+                type="button"
+                onClick={() => onAdjust(item, 'ADJUSTMENT_MINUS')}
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 text-sm font-medium text-red-700 hover:bg-red-100"
+              >
+                <Minus className="h-4 w-4" /> Kurang
+              </button>
+              <button
+                type="button"
+                onClick={() => onAdjust(item, 'OPNAME')}
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-purple-200 bg-purple-50 px-3 text-sm font-medium text-purple-700 hover:bg-purple-100"
+              >
+                <ClipboardList className="h-4 w-4" /> Opname
+              </button>
+            </div>
+          )}
+
+          <div>
+            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <History className="h-3.5 w-3.5" />
+              Mutasi terakhir ({mutations.length})
+            </p>
+            {isLoading ? (
+              <div className="flex justify-center py-6">
+                <Loader2 className="h-5 w-5 animate-spin text-primary" />
+              </div>
+            ) : !mutations.length ? (
+              <p className="rounded-lg border border-gray-200 p-4 text-center text-sm text-gray-500">
+                Belum ada mutasi stok untuk produk ini
+              </p>
+            ) : (
+              <div className="divide-y divide-gray-100 rounded-lg border border-gray-200">
+                {mutations.map((m) => (
+                  <div key={m.id} className="flex items-start justify-between gap-3 p-2.5">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <MutationTypeBadge tipe={m.tipe} />
+                        <span className={`text-sm font-semibold ${m.jumlah >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                          {m.jumlah >= 0 ? '+' : ''}{m.jumlah} {m.satuanDasar}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 truncate text-xs text-gray-500">
+                        {new Date(m.createdAt).toLocaleString('id-ID', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: '2-digit',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                        {m.namaUser ? ` · ${m.namaUser}` : ''}
+                      </p>
+                      {m.keterangan && <p className="mt-0.5 truncate text-xs text-gray-400">{m.keterangan}</p>}
+                    </div>
+                    <span className="flex-shrink-0 text-xs text-gray-500">
+                      sisa {m.jumlahSesudah}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function StokPage() {
   // KASIR hanya boleh melihat stok; penyesuaian stok khusus OWNER & ADMIN_CABANG
   const canManage = useIsAdmin();
@@ -36,6 +222,8 @@ export function StokPage() {
   // Adjustment dialog
   const [isAdjustmentOpen, setIsAdjustmentOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<StockItem | null>(null);
+  // Baris stok yang sedang dibuka detailnya (klik baris/kartu)
+  const [detailItem, setDetailItem] = useState<StockItem | null>(null);
   const [adjustmentType, setAdjustmentType] = useState<AdjustmentType>('ADJUSTMENT_PLUS');
   const [adjustmentQty, setAdjustmentQty] = useState<number>(0);
   const [adjustmentNote, setAdjustmentNote] = useState('');
@@ -58,6 +246,7 @@ export function StokPage() {
   const adjustmentMutation = useCreateAdjustment();
 
   const handleOpenAdjustment = (item: StockItem, type: AdjustmentType = 'ADJUSTMENT_PLUS') => {
+    setDetailItem(null);
     setSelectedProduct(item);
     setAdjustmentType(type);
     setAdjustmentQty(type === 'OPNAME' ? item.jumlah : 0);
@@ -92,43 +281,6 @@ export function StokPage() {
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Gagal menyimpan adjustment');
     }
-  };
-
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'empty':
-        return <span className="px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-700">Habis</span>;
-      case 'low':
-        return <span className="px-2 py-1 text-xs font-medium rounded-full bg-amber-100 text-amber-700">Menipis</span>;
-      default:
-        return <span className="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-700">Normal</span>;
-    }
-  };
-
-  const getMutationTypeBadge = (tipe: string) => {
-    const colors: Record<string, string> = {
-      MASUK: 'bg-green-100 text-green-700',
-      KELUAR: 'bg-red-100 text-red-700',
-      ADJUSTMENT_PLUS: 'bg-blue-100 text-blue-700',
-      ADJUSTMENT_MINUS: 'bg-orange-100 text-orange-700',
-      OPNAME: 'bg-purple-100 text-purple-700',
-      RUSAK: 'bg-red-100 text-red-700',
-      EXPIRED: 'bg-amber-100 text-amber-700',
-    };
-    const labels: Record<string, string> = {
-      MASUK: 'Masuk',
-      KELUAR: 'Keluar',
-      ADJUSTMENT_PLUS: 'Tambah',
-      ADJUSTMENT_MINUS: 'Kurang',
-      OPNAME: 'Opname',
-      RUSAK: 'Rusak',
-      EXPIRED: 'Expired',
-    };
-    return (
-      <span className={`px-2 py-1 text-xs font-medium rounded-full ${colors[tipe] || 'bg-gray-100 text-gray-700'}`}>
-        {labels[tipe] || tipe}
-      </span>
-    );
   };
 
   return (
@@ -233,7 +385,36 @@ export function StokPage() {
               <p className="text-gray-500">Tidak ada data stok</p>
             </div>
           ) : (
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <>
+              {/* Mobile: kartu, seluruh kartu bisa ditekan */}
+              <div className="space-y-2 md:hidden">
+                {stockData.items.map((item) => (
+                  <button
+                    key={item.produkId}
+                    type="button"
+                    onClick={() => setDetailItem(item)}
+                    className="flex w-full min-h-[44px] items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm active:bg-gray-50"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-gray-900">{item.namaProduk}</p>
+                      <p className="mt-0.5 truncate text-xs text-gray-500">
+                        {item.kategori || 'Tanpa kategori'}
+                        {item.barcode ? ` · ${item.barcode}` : ''}
+                      </p>
+                      <div className="mt-1 flex items-center gap-2">
+                        <span className="text-xs text-gray-500">
+                          Stok <b className="text-gray-900">{item.jumlah}</b> {item.satuanDasar}
+                        </span>
+                        <StockStatusBadge status={item.status} />
+                      </div>
+                    </div>
+                    <ChevronRight className="h-4 w-4 flex-shrink-0 text-gray-300" />
+                  </button>
+                ))}
+              </div>
+
+              {/* Desktop: tabel */}
+              <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-white md:block">
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
@@ -250,13 +431,21 @@ export function StokPage() {
                   </thead>
                   <tbody className="divide-y divide-gray-200">
                     {stockData.items.map((item) => (
-                      <tr key={item.produkId} className="hover:bg-gray-50">
+                      <tr
+                        key={item.produkId}
+                        onClick={() => setDetailItem(item)}
+                        className="cursor-pointer hover:bg-gray-50"
+                        title="Tekan untuk melihat detail stok"
+                      >
                         <td className="px-4 py-3">
-                          <div>
-                            <p className="font-medium text-gray-900">{item.namaProduk}</p>
-                            {item.barcode && (
-                              <p className="text-xs text-gray-500 font-mono">{item.barcode}</p>
-                            )}
+                          <div className="flex items-center gap-2">
+                            <div className="min-w-0">
+                              <p className="font-medium text-gray-900">{item.namaProduk}</p>
+                              {item.barcode && (
+                                <p className="text-xs text-gray-500 font-mono">{item.barcode}</p>
+                              )}
+                            </div>
+                            <ChevronRight className="h-4 w-4 flex-shrink-0 text-gray-300" />
                           </div>
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-500">{item.kategori || '-'}</td>
@@ -267,10 +456,10 @@ export function StokPage() {
                         <td className="px-4 py-3 text-right text-sm text-gray-500">
                           {item.stokMinimum} {item.satuanDasar}
                         </td>
-                        <td className="px-4 py-3 text-center">{getStatusBadge(item.status)}</td>
+                        <td className="px-4 py-3 text-center"><StockStatusBadge status={item.status} /></td>
                         {canManage && (
                         <td className="px-4 py-3 text-right">
-                          <div className="flex items-center justify-end gap-1">
+                          <div className="flex items-center justify-end gap-1" onClick={(event) => event.stopPropagation()}>
                             <button
                               type="button"
                               onClick={() => handleOpenAdjustment(item, 'ADJUSTMENT_PLUS')}
@@ -303,7 +492,8 @@ export function StokPage() {
                   </tbody>
                 </table>
               </div>
-            </div>
+              </div>
+            </>
           )}
 
           {/* Pagination stok */}
@@ -357,7 +547,7 @@ export function StokPage() {
                         <td className="px-4 py-3">
                           <p className="font-medium text-gray-900 text-sm">{m.namaProduk}</p>
                         </td>
-                        <td className="px-4 py-3 text-center">{getMutationTypeBadge(m.tipe)}</td>
+                        <td className="px-4 py-3 text-center"><MutationTypeBadge tipe={m.tipe} /></td>
                         <td className="px-4 py-3 text-right">
                           <span className={`font-medium ${m.jumlah >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                             {m.jumlah >= 0 ? '+' : ''}{m.jumlah}
@@ -497,6 +687,16 @@ export function StokPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Detail stok + riwayat mutasi produk (klik baris/kartu) */}
+      {detailItem && (
+        <StockDetailDialog
+          item={detailItem}
+          canManage={canManage}
+          onClose={() => setDetailItem(null)}
+          onAdjust={handleOpenAdjustment}
+        />
       )}
     </div>
   );

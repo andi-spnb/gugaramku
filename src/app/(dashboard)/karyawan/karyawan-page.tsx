@@ -7,6 +7,7 @@ import {
   Search,
   Loader2,
   MoreVertical,
+  ChevronRight,
   Shield,
   ShieldCheck,
   User,
@@ -57,6 +58,8 @@ export function KaryawanPage() {
   const [selectedUser, setSelectedUser] = useState<UserType | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
+  // Karyawan yang sedang dibuka detailnya (klik baris/kartu)
+  const [detailUser, setDetailUser] = useState<UserType | null>(null);
 
   // Form state
   const [formNama, setFormNama] = useState('');
@@ -324,7 +327,46 @@ export function KaryawanPage() {
           </button>
         </div>
       ) : (
-        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <>
+          {/* Mobile: kartu, seluruh kartu bisa ditekan */}
+          <div className="space-y-2 md:hidden">
+            {data.users.map((user) => {
+              const roleInfo = getRoleInfo(user.role);
+              const RoleIcon = roleInfo.icon;
+              return (
+                <button
+                  key={user.id}
+                  type="button"
+                  onClick={() => setDetailUser(user)}
+                  className="flex w-full min-h-[44px] items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm active:bg-gray-50"
+                >
+                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
+                    <span className="font-semibold text-primary">{user.nama.charAt(0).toUpperCase()}</span>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-gray-900">{user.nama}</p>
+                    <p className="truncate text-xs text-gray-500">{user.email}</p>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${roleInfo.color}`}>
+                        <RoleIcon className="h-3 w-3" />
+                        {roleInfo.label}
+                      </span>
+                      <span className={`text-[10px] font-medium ${user.isActive ? 'text-green-600' : 'text-gray-400'}`}>
+                        {user.isActive ? 'Aktif' : 'Nonaktif'}
+                      </span>
+                      <span className="truncate text-[10px] text-gray-500">
+                        {user.cabang?.nama ?? 'Tanpa cabang'}
+                      </span>
+                    </div>
+                  </div>
+                  <ChevronRight className="h-4 w-4 flex-shrink-0 text-gray-300" />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Desktop: tabel */}
+        <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-white md:block">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-gray-50 border-b border-gray-200">
@@ -355,7 +397,12 @@ export function KaryawanPage() {
                 const RoleIcon = roleInfo.icon;
 
                 return (
-                  <tr key={user.id} className="hover:bg-gray-50">
+                  <tr
+                    key={user.id}
+                    onClick={() => setDetailUser(user)}
+                    className="cursor-pointer hover:bg-gray-50"
+                    title="Tekan untuk melihat detail karyawan"
+                  >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
@@ -363,10 +410,11 @@ export function KaryawanPage() {
                             {user.nama.charAt(0).toUpperCase()}
                           </span>
                         </div>
-                        <div>
+                        <div className="min-w-0">
                           <p className="font-medium text-gray-900">{user.nama}</p>
                           <p className="text-sm text-gray-500">{user.email}</p>
                         </div>
+                        <ChevronRight className="h-4 w-4 flex-shrink-0 text-gray-300" />
                       </div>
                     </td>
                     <td className="px-6 py-4">
@@ -409,7 +457,7 @@ export function KaryawanPage() {
                           })
                         : '-'}
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-6 py-4 text-right" onClick={(event) => event.stopPropagation()}>
                       <div className="relative">
                         <button
                           type="button"
@@ -479,6 +527,139 @@ export function KaryawanPage() {
               })}
             </tbody>
           </table>
+          </div>
+        </div>
+        </>
+      )}
+
+      {/* Detail karyawan (klik baris/kartu) */}
+      {detailUser && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+          <div className="fixed inset-0 bg-black/50" onClick={() => setDetailUser(null)} />
+          <div className="relative w-full max-w-md overflow-hidden rounded-t-2xl bg-white shadow-xl sm:rounded-xl">
+            <div className="flex items-start justify-between gap-3 border-b border-gray-200 px-5 py-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
+                  <span className="text-lg font-semibold text-primary">
+                    {detailUser.nama.charAt(0).toUpperCase()}
+                  </span>
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-gray-900">{detailUser.nama}</p>
+                  <p className="truncate text-xs text-gray-500">{detailUser.email}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetailUser(null)}
+                aria-label="Tutup"
+                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 px-5 py-4">
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-lg bg-gray-50 p-2.5">
+                  <p className="text-xs text-gray-500">Role</p>
+                  <p className="font-medium text-gray-900">{getRoleInfo(detailUser.role).label}</p>
+                </div>
+                <div className="rounded-lg bg-gray-50 p-2.5">
+                  <p className="text-xs text-gray-500">Cabang</p>
+                  <p className="truncate font-medium text-gray-900">
+                    {detailUser.cabang?.nama ?? 'Tanpa cabang'}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-gray-50 p-2.5">
+                  <p className="text-xs text-gray-500">Status</p>
+                  <p className={`font-medium ${detailUser.isActive ? 'text-green-600' : 'text-gray-400'}`}>
+                    {detailUser.isActive ? 'Aktif' : 'Nonaktif'}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-gray-50 p-2.5">
+                  <p className="text-xs text-gray-500">Login terakhir</p>
+                  <p className="text-sm font-medium text-gray-900">
+                    {detailUser.lastLogin
+                      ? new Date(detailUser.lastLogin).toLocaleString('id-ID', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
+                      : 'Belum pernah'}
+                  </p>
+                </div>
+              </div>
+
+              {!detailUser.cabang && detailUser.role !== 'OWNER' && (
+                <p className="rounded-lg bg-amber-50 p-2.5 text-xs text-amber-800">
+                  Akun ini belum punya cabang sehingga tidak bisa membuat transaksi. Tekan Edit untuk memilih cabang.
+                </p>
+              )}
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const u = detailUser;
+                    setDetailUser(null);
+                    handleOpenEdit(u);
+                  }}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                >
+                  <Edit className="h-4 w-4" /> Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const u = detailUser;
+                    setDetailUser(null);
+                    handleOpenResetPassword(u);
+                  }}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                >
+                  <KeyRound className="h-4 w-4" /> Reset Password
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const u = detailUser;
+                    setDetailUser(null);
+                    void handleToggleActive(u);
+                  }}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                >
+                  {detailUser.isActive ? (
+                    <>
+                      <XCircle className="h-4 w-4" /> Nonaktifkan
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle className="h-4 w-4" /> Aktifkan
+                    </>
+                  )}
+                </button>
+                {detailUser.role !== 'OWNER' ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const u = detailUser;
+                      setDetailUser(null);
+                      void handleDelete(u);
+                    }}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-red-200 text-sm font-medium text-red-600 hover:bg-red-50"
+                  >
+                    <Trash2 className="h-4 w-4" /> Hapus
+                  </button>
+                ) : (
+                  <span className="inline-flex min-h-[44px] items-center justify-center text-xs text-gray-400">
+                    Akun Owner tidak bisa dihapus
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       )}

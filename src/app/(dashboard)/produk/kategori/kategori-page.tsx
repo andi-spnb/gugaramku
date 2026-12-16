@@ -1,12 +1,111 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus, FolderOpen, Loader2, GripVertical, Pencil, Trash2, Package } from 'lucide-react';
-import { useCategories, useCreateCategory, useUpdateCategory, useDeleteCategory, useReorderCategories } from '@/hooks/use-api';
+import {
+  Plus,
+  FolderOpen,
+  Loader2,
+  Pencil,
+  Trash2,
+  Package,
+  ChevronRight,
+  X,
+} from 'lucide-react';
+import {
+  useCategories,
+  useCreateCategory,
+  useUpdateCategory,
+  useDeleteCategory,
+  useReorderCategories,
+  useProducts,
+} from '@/hooks/use-api';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { toast } from 'sonner';
 import { useIsAdmin } from '@/hooks/use-auth';
 import type { Kategori } from '@/types';
+
+interface KategoriDetailProps {
+  kategori: Kategori;
+  onClose: () => void;
+}
+
+/**
+ * Detail satu kategori: info kategori + produk yang memakainya.
+ * Komponen terpisah supaya useProducts hanya berjalan saat detail dibuka.
+ */
+function KategoriDetailDialog({ kategori, onClose }: KategoriDetailProps) {
+  const { data, isLoading } = useProducts({ kategoriId: kategori.id, limit: 50 });
+  const products = data?.products ?? [];
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+      <div className="fixed inset-0 bg-black/50" onClick={onClose} />
+      <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:rounded-xl">
+        <div className="flex items-start justify-between gap-3 border-b border-gray-200 px-5 py-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
+              <FolderOpen className="h-5 w-5 text-primary" />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate font-semibold text-gray-900">{kategori.nama}</p>
+              <p className="mt-0.5 text-xs text-gray-500">Urutan ke-{kategori.urutan}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup"
+            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="space-y-4 overflow-y-auto px-5 py-4">
+          <div className="rounded-lg bg-gray-50 p-3">
+            <p className="text-xs text-gray-500">Deskripsi</p>
+            <p className="mt-0.5 text-sm text-gray-900">{kategori.deskripsi || 'Belum ada deskripsi'}</p>
+          </div>
+
+          <div>
+            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <Package className="h-3.5 w-3.5" />
+              Produk di kategori ini ({kategori.jumlahProduk ?? products.length})
+            </p>
+            {isLoading ? (
+              <div className="flex justify-center py-6">
+                <Loader2 className="h-5 w-5 animate-spin text-primary" />
+              </div>
+            ) : !products.length ? (
+              <p className="rounded-lg border border-gray-200 p-4 text-center text-sm text-gray-500">
+                Belum ada produk di kategori ini
+              </p>
+            ) : (
+              <div className="divide-y divide-gray-100 rounded-lg border border-gray-200">
+                {products.map((produk) => (
+                  <div key={produk.id} className="flex items-center justify-between gap-3 p-2.5">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-gray-900">{produk.nama}</p>
+                      <p className="truncate text-xs text-gray-500">
+                        {produk.barcode ? `Barcode ${produk.barcode}` : 'Tanpa barcode'}
+                        {` · satuan ${produk.satuanDasar}`}
+                      </p>
+                    </div>
+                    {!produk.isActive && (
+                      <span className="flex-shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-500">
+                        Nonaktif
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function KategoriPage() {
   // KASIR hanya boleh melihat kategori; tambah/edit/hapus/urutkan khusus OWNER & ADMIN_CABANG
@@ -15,6 +114,8 @@ export function KategoriPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Kategori | null>(null);
   const [deletingCategory, setDeletingCategory] = useState<Kategori | null>(null);
+  // Kategori yang sedang dibuka detailnya (klik baris/kartu)
+  const [detailKategori, setDetailKategori] = useState<Kategori | null>(null);
   
   // Form state
   const [formNama, setFormNama] = useState('');
@@ -183,7 +284,33 @@ export function KategoriPage() {
           )}
         </div>
       ) : (
-        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <>
+          {/* Mobile: kartu, seluruh kartu bisa ditekan */}
+          <div className="space-y-2 md:hidden">
+            {kategoris.map((kategori) => (
+              <button
+                key={kategori.id}
+                type="button"
+                onClick={() => setDetailKategori(kategori)}
+                className="flex w-full min-h-[44px] items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm active:bg-gray-50"
+              >
+                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                  <FolderOpen className="h-4 w-4 text-primary" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-gray-900">{kategori.nama}</p>
+                  <p className="mt-0.5 truncate text-xs text-gray-500">
+                    {kategori.deskripsi || 'Tanpa deskripsi'}
+                    {typeof kategori.jumlahProduk === 'number' ? ` · ${kategori.jumlahProduk} produk` : ''}
+                  </p>
+                </div>
+                <ChevronRight className="h-4 w-4 flex-shrink-0 text-gray-300" />
+              </button>
+            ))}
+          </div>
+
+          {/* Desktop: tabel */}
+        <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-white md:block">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
@@ -207,7 +334,12 @@ export function KategoriPage() {
               </thead>
               <tbody className="divide-y divide-gray-200">
                 {kategoris.map((kategori, index) => (
-                  <tr key={kategori.id} className="hover:bg-gray-50">
+                  <tr
+                    key={kategori.id}
+                    onClick={() => setDetailKategori(kategori)}
+                    className="cursor-pointer hover:bg-gray-50"
+                    title="Tekan untuk melihat detail kategori"
+                  >
                     <td className="px-4 py-3 text-sm text-gray-500">
                       {index + 1}
                     </td>
@@ -216,13 +348,19 @@ export function KategoriPage() {
                         <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center">
                           <FolderOpen className="h-4 w-4 text-primary" />
                         </div>
-                        <span className="font-medium text-gray-900">{kategori.nama}</span>
+                        <div className="min-w-0">
+                          <p className="font-medium text-gray-900">{kategori.nama}</p>
+                          {typeof kategori.jumlahProduk === 'number' && (
+                            <p className="text-xs text-gray-500">{kategori.jumlahProduk} produk</p>
+                          )}
+                        </div>
+                        <ChevronRight className="h-4 w-4 flex-shrink-0 text-gray-300" />
                       </div>
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-500">
                       {kategori.deskripsi || '-'}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3" onClick={(event) => event.stopPropagation()}>
                       <div className="flex items-center justify-center gap-1">
                         {canManage && (
                         <>
@@ -253,7 +391,7 @@ export function KategoriPage() {
                         {!canManage && <span className="text-xs text-gray-400">-</span>}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-right" onClick={(event) => event.stopPropagation()}>
                       {canManage ? (
                       <div className="flex items-center justify-end gap-1">
                         <button
@@ -283,6 +421,12 @@ export function KategoriPage() {
             </table>
           </div>
         </div>
+        </>
+      )}
+
+      {/* Detail kategori + daftar produknya (klik baris/kartu) */}
+      {detailKategori && (
+        <KategoriDetailDialog kategori={detailKategori} onClose={() => setDetailKategori(null)} />
       )}
 
       {/* Form Dialog */}

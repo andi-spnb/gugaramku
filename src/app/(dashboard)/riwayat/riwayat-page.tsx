@@ -12,10 +12,11 @@ import {
   X,
   Printer,
 } from 'lucide-react';
-import { useTransactions } from '@/hooks/use-api';
+import { useSettings, useTransactions } from '@/hooks/use-api';
 import { useCurrentUser } from '@/hooks/use-auth';
 import { formatRupiah } from '@/lib/utils';
 import { Pagination } from '@/components/ui/pagination';
+import { ReceiptDialog, type ReceiptData } from '@/components/kasir/receipt-dialog';
 import type { TransaksiWithDetails } from '@/types';
 
 const LIMIT = 20;
@@ -54,6 +55,8 @@ export function RiwayatPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [page, setPage] = useState(1);
   const [detail, setDetail] = useState<TransaksiWithDetails | null>(null);
+  const [reprint, setReprint] = useState<ReceiptData | null>(null);
+  const { data: storeSettings } = useSettings();
 
   const query = useMemo(
     () => ({
@@ -98,6 +101,31 @@ export function RiwayatPage() {
   const kasirOptions = knownKasir;
   const activeKasirName =
     detail?.kasir?.nama ?? (detail?.kasirId ? `Kasir ${detail.kasirId.slice(0, 8)}` : '-');
+
+  /**
+   * Susun ulang data struk dari transaksi yang sudah tersimpan.
+   * Sebelumnya tombol cetak hanya memanggil window.print() sehingga yang tercetak
+   * adalah seluruh halaman riwayat, bukan resi.
+   */
+  const buildReceipt = (trx: TransaksiWithDetails): ReceiptData => ({
+    nomor: trx.nomor,
+    tanggal: new Date(trx.tanggal),
+    items: trx.detailTransaksi.map((item) => ({
+      namaBarang: item.namaBarang,
+      jumlah: Number(item.jumlah),
+      satuan: item.satuan,
+      hargaJual: Number(item.hargaJual),
+      diskon: Number(item.diskon),
+      subtotal: Number(item.subtotal),
+    })),
+    subtotal: Number(trx.subtotal),
+    diskon: Number(trx.diskon),
+    total: Number(trx.total),
+    metodeBayar: trx.metodeBayar,
+    jumlahBayar: Number(trx.jumlahBayar),
+    kembalian: Number(trx.kembalian),
+    kasirNama: trx.kasir?.nama ?? null,
+  });
 
   return (
     // pb-40 (160px) di mobile: banner "Pasang Aplikasi" fixed setinggi 130px + jarak 16px,
@@ -401,9 +429,17 @@ export function RiwayatPage() {
                 </thead>
                 <tbody className="divide-y divide-gray-200">
                   {transactions.map((trx) => (
-                    <tr key={trx.id} className="hover:bg-gray-50">
+                    <tr
+                      key={trx.id}
+                      onClick={() => setDetail(trx)}
+                      className="cursor-pointer hover:bg-gray-50"
+                      title="Tekan untuk melihat detail transaksi"
+                    >
                       <td className="px-4 py-3 font-mono text-xs font-medium text-gray-900">
-                        {trx.nomor}
+                        <span className="inline-flex items-center gap-1.5">
+                          {trx.nomor}
+                          <ChevronRight className="h-3.5 w-3.5 text-gray-300" />
+                        </span>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600">
                         {new Date(trx.tanggal).toLocaleString('id-ID', {
@@ -440,7 +476,10 @@ export function RiwayatPage() {
                       <td className="px-4 py-3 text-right">
                         <button
                           type="button"
-                          onClick={() => setDetail(trx)}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setDetail(trx);
+                          }}
                           className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-3 text-sm font-medium text-primary hover:bg-primary/5"
                         >
                           Detail
@@ -580,16 +619,27 @@ export function RiwayatPage() {
 
               <button
                 type="button"
-                onClick={() => window.print()}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                onClick={() => setReprint(buildReceipt(detail))}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-medium text-white hover:bg-primary/90"
               >
                 <Printer className="h-4 w-4" />
-                Cetak / Simpan PDF
+                Cetak Ulang Resi
               </button>
+              <p className="text-center text-xs text-gray-400">
+                Resi dibuat dari data transaksi tersimpan, bukan dari tampilan halaman.
+              </p>
             </div>
           </div>
         </div>
       )}
+
+      {/* Dialog cetak ulang resi (printer thermal / browser / PDF) */}
+      <ReceiptDialog
+        open={!!reprint}
+        onClose={() => setReprint(null)}
+        data={reprint}
+        settings={storeSettings ?? null}
+      />
     </div>
   );
 }

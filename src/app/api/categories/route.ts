@@ -15,6 +15,7 @@ export async function GET() {
     const categories = await prisma.kategori.findMany({
       where: { isActive: true },
       orderBy: { urutan: 'asc' },
+      include: { _count: { select: { produk: true } } },
     });
 
     const transformedCategories: Kategori[] = categories.map((c) => ({
@@ -23,6 +24,7 @@ export async function GET() {
       deskripsi: c.deskripsi,
       urutan: c.urutan,
       isActive: c.isActive,
+      jumlahProduk: c._count.produk,
       createdAt: c.createdAt,
       updatedAt: c.updatedAt,
     }));

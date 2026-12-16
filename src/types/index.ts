@@ -84,6 +84,8 @@ export interface Kategori {
   deskripsi?: string | null;
   urutan: number;
   isActive: boolean;
+  /** Jumlah produk aktif maupun non-aktif yang memakai kategori ini (dari GET /api/categories). */
+  jumlahProduk?: number;
   createdAt: Date;
   updatedAt: Date;
 }
