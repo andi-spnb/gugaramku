@@ -173,6 +173,20 @@ export const stockAdjustmentSchema = z.object({
   keterangan: optionalText(500),
 });
 
+/** Opname massal: hitung fisik banyak produk sekaligus. */
+export const stockOpnameBulkSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        produkId: id,
+        jumlahFisik: nonNegativeNumber,
+      })
+    )
+    .min(1, 'Tidak ada produk yang dihitung')
+    .max(500, 'Maksimal 500 produk per sekali simpan'),
+  keterangan: optionalText(500),
+});
+
 // ===========================================
 // KAS (IN/OUT)
 // ===========================================

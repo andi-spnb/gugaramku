@@ -1,6 +1,6 @@
 'use client';
 
-import { MoreHorizontal, Pencil, Trash2, Eye, EyeOff, ChevronRight, Package } from 'lucide-react';
+import { MoreHorizontal, Pencil, Trash2, Eye, EyeOff, ChevronRight, Package, Copy } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { formatRupiah } from '@/lib/utils';
 import type { ProdukWithDetails } from '@/types';
@@ -9,11 +9,19 @@ interface ProductTableProps {
   products: ProdukWithDetails[];
   onEdit: (product: ProdukWithDetails) => void;
   onDelete: (product: ProdukWithDetails) => void;
+  /** Salin produk untuk membuat varian baru dengan cepat. */
+  onDuplicate: (product: ProdukWithDetails) => void;
   /** Role tanpa hak ubah (KASIR): baris tidak bisa diklik, aksi hapus disembunyikan. */
   readOnly?: boolean;
 }
 
-export function ProductTable({ products, onEdit, onDelete, readOnly = false }: ProductTableProps) {
+export function ProductTable({
+  products,
+  onEdit,
+  onDelete,
+  onDuplicate,
+  readOnly = false,
+}: ProductTableProps) {
   return (
     <>
       {/* ===== MOBILE: kartu, seluruh baris bisa ditekan untuk edit ===== */}
@@ -24,6 +32,7 @@ export function ProductTable({ products, onEdit, onDelete, readOnly = false }: P
             product={product}
             onEdit={onEdit}
             onDelete={onDelete}
+            onDuplicate={onDuplicate}
             readOnly={readOnly}
           />
         ))}
@@ -68,6 +77,7 @@ export function ProductTable({ products, onEdit, onDelete, readOnly = false }: P
                   product={product}
                   onEdit={onEdit}
                   onDelete={onDelete}
+                  onDuplicate={onDuplicate}
                   readOnly={readOnly}
                 />
               ))}
@@ -119,11 +129,13 @@ function ProductCard({
   product,
   onEdit,
   onDelete,
+  onDuplicate,
   readOnly = false,
 }: {
   product: ProdukWithDetails;
   onEdit: (product: ProdukWithDetails) => void;
   onDelete: (product: ProdukWithDetails) => void;
+  onDuplicate: (product: ProdukWithDetails) => void;
   readOnly?: boolean;
 }) {
   const defaultSatuan = resolveDefaultSatuan(product);
@@ -186,6 +198,19 @@ function ProductCard({
         {!readOnly && (
           <button
             type="button"
+            aria-label={`Salin ${product.nama}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onDuplicate(product);
+            }}
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 transition-colors active:bg-primary/10 active:text-primary"
+          >
+            <Copy className="h-4 w-4" />
+          </button>
+        )}
+        {!readOnly && (
+          <button
+            type="button"
             aria-label={`Hapus ${product.nama}`}
             onClick={(e) => {
               e.stopPropagation();
@@ -208,11 +233,13 @@ function ProductRow({
   product,
   onEdit,
   onDelete,
+  onDuplicate,
   readOnly = false,
 }: {
   product: ProdukWithDetails;
   onEdit: (product: ProdukWithDetails) => void;
   onDelete: (product: ProdukWithDetails) => void;
+  onDuplicate: (product: ProdukWithDetails) => void;
   readOnly?: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -336,6 +363,17 @@ function ProductRow({
               >
                 <Pencil className="h-4 w-4" />
                 Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onDuplicate(product);
+                  setMenuOpen(false);
+                }}
+                className="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+              >
+                <Copy className="h-4 w-4" />
+                Salin
               </button>
               <button
                 type="button"

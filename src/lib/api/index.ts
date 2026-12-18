@@ -128,6 +128,24 @@ export async function searchProducts(
   };
 }
 
+export interface BarcodeCheckResult {
+  exists: boolean;
+  produk: { id: string; nama: string; isActive: boolean } | null;
+}
+
+/**
+ * Cek apakah barcode sudah dipakai produk lain (kolom barcode unik).
+ * `excludeId` dipakai saat edit supaya barcode produk sendiri tidak dianggap duplikat.
+ */
+export async function checkProductBarcode(
+  barcode: string,
+  excludeId?: string
+): Promise<ApiResponse<BarcodeCheckResult>> {
+  const searchParams = new URLSearchParams({ barcode });
+  if (excludeId) searchParams.set('excludeId', excludeId);
+  return fetchApi<BarcodeCheckResult>(`/products/check-barcode?${searchParams.toString()}`);
+}
+
 export async function getProductByBarcode(
   barcode: string
 ): Promise<ApiResponse<ProdukWithDetails | null>> {
@@ -382,6 +400,33 @@ export async function createStockAdjustment(
       ...params,
       cabangId: params.cabangId || 'demo-cabang-001',
     }),
+  });
+}
+
+export interface BulkStockOpnameItem {
+  produkId: string;
+  jumlahFisik: number;
+}
+
+export interface BulkStockOpnameResult {
+  updated: number;
+  items: Array<{
+    produkId: string;
+    namaProduk: string;
+    jumlahSebelum: number;
+    jumlahSesudah: number;
+    selisih: number;
+  }>;
+}
+
+/** Simpan hasil hitung fisik banyak produk sekaligus (mutasi OPNAME). */
+export async function createBulkStockOpname(params: {
+  items: BulkStockOpnameItem[];
+  keterangan?: string;
+}): Promise<ApiResponse<BulkStockOpnameResult>> {
+  return fetchApi<BulkStockOpnameResult>('/stock/opname', {
+    method: 'POST',
+    body: JSON.stringify(params),
   });
 }
 

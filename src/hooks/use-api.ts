@@ -22,6 +22,7 @@ import {
   getStock,
   getStockMutations,
   createStockAdjustment,
+  createBulkStockOpname,
   getCustomers,
   createCustomer,
   updateCustomer,
@@ -426,6 +427,26 @@ export function useStockMutations(params: GetMutationsParams = {}) {
         mutations: response.data || [],
         meta: response.meta,
       };
+    },
+  });
+}
+
+export function useBulkStockOpname() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (params: { items: Array<{ produkId: string; jumlahFisik: number }>; keterangan?: string }) => {
+      const response = await createBulkStockOpname(params);
+      if (!response.success) {
+        throw new Error(response.error?.message || 'Gagal menyimpan opname');
+      }
+      return response.data!;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['stock'] });
+      queryClient.invalidateQueries({ queryKey: ['stock-mutations'] });
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
   });
 }

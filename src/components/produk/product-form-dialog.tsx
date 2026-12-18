@@ -1,8 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { X, Plus, Trash2, Loader2, Info, ChevronDown } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { X, Plus, Trash2, Loader2, Info, ChevronDown, Wand2, Camera, AlertCircle } from 'lucide-react';
 import { useCategories, useCreateProduct, useUpdateProduct, useCreateCategory } from '@/hooks/use-api';
+import { checkProductBarcode } from '@/lib/api';
+import { CameraScanDialog } from '@/components/kasir/camera-scan-dialog';
+import { generateInternalBarcode } from '@/lib/barcode';
 import { toast } from 'sonner';
 import { formatRupiah } from '@/lib/utils';
 import type { ProdukWithDetails } from '@/types';
@@ -25,6 +28,8 @@ interface ProductFormDialogProps {
   onClose: () => void;
   onSuccess: () => void;
   product?: ProdukWithDetails | null;
+  /** Produk sumber saat membuat salinan (varian baru). */
+  duplicateFrom?: ProdukWithDetails | null;
 }
 
 /** Saran satuan yang sering dipakai warung/toko kelontong. */
@@ -95,7 +100,13 @@ const inputClass =
 
 const labelClass = 'mb-1 block text-sm font-medium text-gray-700';
 
-export function ProductFormDialog({ open, onClose, onSuccess, product }: ProductFormDialogProps) {
+export function ProductFormDialog({
+  open,
+  onClose,
+  onSuccess,
+  product,
+  duplicateFrom = null,
+}: ProductFormDialogProps) {
   const isEdit = !!product;
 
   // Form state
@@ -111,6 +122,11 @@ export function ProductFormDialog({ open, onClose, onSuccess, product }: Product
   // New category dialog
   const [showNewCategory, setShowNewCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
+
+  // Barcode: cek duplikat ke server + scan kamera
+  const [barcodeError, setBarcodeError] = useState<string | null>(null);
+  const [isCheckingBarcode, setIsCheckingBarcode] = useState(false);
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
 
   // Fetch categories
   const { data: kategoris } = useCategories();
@@ -142,6 +158,7 @@ export function ProductFormDialog({ open, onClose, onSuccess, product }: Product
 
   // Initialize form when product changes
   useEffect(() => {
+    setBarcodeError(null);
     if (product) {
       setBarcode(product.barcode || '');
       setNama(product.nama);
@@ -162,10 +179,47 @@ export function ProductFormDialog({ open, onClose, onSuccess, product }: Product
           isDefault: s.isDefault,
         })) || []
       );
+    } else if (duplicateFrom) {
+      // Salin produk: semua field ikut kecuali nama (diberi penanda) dan barcode
+      // (unik, harus diisi sendiri). Stok awal 0 supaya stok sumber tidak berlipat.
+      setBarcode('');
+      setNama(`${duplicateFrom.nama} (salinan)`);
+      setKategoriId(duplicateFrom.kategoriId || '');
+      setHargaModal(Number(duplicateFrom.hargaModal));
+      setSatuanDasar(duplicateFrom.satuanDasar);
+      setStokAwal(0);
+      setStokMinimum(Number(duplicateFrom.stok?.[0]?.stokMinimum) || 0);
+
+      const sumber = duplicateFrom.produkSatuan || [];
+      setSatuan(
+        sumber.length
+          ? sumber.map((s, index) => ({
+              id: `new-${Date.now()}-${index}`,
+              namaSatuan: s.namaSatuan,
+              konversi: Number(s.konversi),
+              harga1: Number(s.harga1),
+              harga2: Number(s.harga2),
+              harga3: Number(s.harga3),
+              harga4: Number(s.harga4),
+              isDefault: s.isDefault,
+            }))
+          : [
+              {
+                id: `new-${Date.now()}`,
+                namaSatuan: duplicateFrom.satuanDasar || '',
+                konversi: 1,
+                harga1: 0,
+                harga2: 0,
+                harga3: 0,
+                harga4: 0,
+                isDefault: true,
+              },
+            ]
+      );
     } else {
       resetForm();
     }
-  }, [product, open]);
+  }, [product, duplicateFrom, open]);
 
   const handleAddSatuan = () => {
     setSatuan([
@@ -247,7 +301,59 @@ export function ProductFormDialog({ open, onClose, onSuccess, product }: Product
     }
   };
 
+  /** Cek barcode ke server; mengembalikan pesan error bila sudah dipakai produk lain. */
+  const verifyBarcode = useCallback(
+    async (value: string): Promise<string | null> => {
+      const code = value.trim();
+      if (!code) return null;
+
+      setIsCheckingBarcode(true);
+      try {
+        const response = await checkProductBarcode(code, product?.id);
+        if (response.success && response.data?.exists) {
+          return `Barcode sudah dipakai produk "${response.data.produk?.nama ?? 'lain'}"`;
+        }
+        return null;
+      } catch {
+        // Jaringan bermasalah: biarkan server tetap menolak saat simpan
+        return null;
+      } finally {
+        setIsCheckingBarcode(false);
+      }
+    },
+    [product?.id]
+  );
+
+  const handleBarcodeBlur = async () => {
+    const message = await verifyBarcode(barcode);
+    setBarcodeError(message);
+  };
+
+  const handleGenerateBarcode = async () => {
+    // Ulangi bila hasil acak kebetulan sudah dipakai produk lain
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const code = generateInternalBarcode();
+      const message = await verifyBarcode(code);
+      if (!message) {
+        setBarcode(code);
+        setBarcodeError(null);
+        return;
+      }
+    }
+    toast.error('Gagal membuat barcode unik, coba lagi');
+  };
+
+  const handleCameraScan = (value: string) => {
+    setIsCameraOpen(false);
+    setBarcode(value);
+    void verifyBarcode(value).then(setBarcodeError);
+  };
+
   const validateForm = (): boolean => {
+    if (barcodeError) {
+      toast.error(barcodeError);
+      return false;
+    }
     if (!nama.trim()) {
       toast.error('Nama produk harus diisi');
       return false;
@@ -282,6 +388,14 @@ export function ProductFormDialog({ open, onClose, onSuccess, product }: Product
 
   const handleSubmit = async () => {
     if (!validateForm()) return;
+
+    // Cek ulang tepat sebelum simpan: mencegah dua tab menyimpan barcode yang sama
+    const duplicateMessage = await verifyBarcode(barcode);
+    if (duplicateMessage) {
+      setBarcodeError(duplicateMessage);
+      toast.error(duplicateMessage);
+      return;
+    }
 
     const rugiRows = satuan.filter((s) => {
       const cost = hargaModal * s.konversi;
@@ -344,7 +458,7 @@ export function ProductFormDialog({ open, onClose, onSuccess, product }: Product
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gray-200 px-4 py-3 sm:px-6 sm:py-4">
           <div className="min-w-0">
             <h2 className="truncate text-base font-semibold text-gray-900 sm:text-lg">
-              {isEdit ? 'Edit Produk' : 'Tambah Produk Baru'}
+              {isEdit ? 'Edit Produk' : duplicateFrom ? 'Salin Produk' : 'Tambah Produk Baru'}
             </h2>
             <p className="mt-0.5 text-xs text-gray-500">
               Kolom bertanda <span className="text-red-500">*</span> wajib diisi
@@ -380,15 +494,57 @@ export function ProductFormDialog({ open, onClose, onSuccess, product }: Product
 
               <div>
                 <label className={labelClass}>Barcode (opsional)</label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={barcode}
-                  onChange={(e) => setBarcode(e.target.value)}
-                  placeholder="Scan atau ketik barcode"
-                  className={inputClass}
-                />
-                <p className="mt-1 text-xs text-gray-400">Kosongkan jika produk tanpa barcode</p>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={barcode}
+                    onChange={(e) => {
+                      setBarcode(e.target.value);
+                      if (barcodeError) setBarcodeError(null);
+                    }}
+                    onBlur={() => void handleBarcodeBlur()}
+                    placeholder="Scan atau ketik barcode"
+                    aria-invalid={!!barcodeError}
+                    aria-describedby={barcodeError ? 'barcode-error' : undefined}
+                    className={`${inputClass} min-w-0 flex-1 ${
+                      barcodeError ? 'border-red-400 focus:border-red-500 focus:ring-red-100' : ''
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setIsCameraOpen(true)}
+                    title="Scan barcode dengan kamera"
+                    aria-label="Scan barcode dengan kamera"
+                    className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50"
+                  >
+                    <Camera className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleGenerateBarcode()}
+                    disabled={isCheckingBarcode}
+                    title="Buat barcode internal otomatis"
+                    aria-label="Buat barcode otomatis"
+                    className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+                  >
+                    {isCheckingBarcode ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Wand2 className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+                {barcodeError ? (
+                  <p id="barcode-error" className="mt-1 flex items-start gap-1 text-xs text-red-600">
+                    <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" />
+                    {barcodeError}
+                  </p>
+                ) : (
+                  <p className="mt-1 text-xs text-gray-400">
+                    Kosongkan jika tanpa barcode, atau tekan ikon tongkat untuk membuat barcode internal
+                  </p>
+                )}
               </div>
 
               <div>
@@ -736,6 +892,13 @@ export function ProductFormDialog({ open, onClose, onSuccess, product }: Product
           </div>
         </div>
       )}
+
+      {/* Kamera scan barcode (dipakai ulang dari halaman kasir) */}
+      <CameraScanDialog
+        open={isCameraOpen}
+        onClose={() => setIsCameraOpen(false)}
+        onScan={handleCameraScan}
+      />
     </div>
   );
 }

@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useStock, useCategories, useCreateAdjustment, useStockMutations } from '@/hooks/use-api';
+import { OpnameMassalDialog } from './opname-massal-dialog';
 import { useIsAdmin } from '@/hooks/use-auth';
 import { toast } from 'sonner';
 import { formatRupiah } from '@/lib/utils';
@@ -224,6 +225,8 @@ export function StokPage() {
   const [selectedProduct, setSelectedProduct] = useState<StockItem | null>(null);
   // Baris stok yang sedang dibuka detailnya (klik baris/kartu)
   const [detailItem, setDetailItem] = useState<StockItem | null>(null);
+  // Opname massal (hitung fisik banyak produk sekaligus)
+  const [isOpnameOpen, setIsOpnameOpen] = useState(false);
   const [adjustmentType, setAdjustmentType] = useState<AdjustmentType>('ADJUSTMENT_PLUS');
   const [adjustmentQty, setAdjustmentQty] = useState<number>(0);
   const [adjustmentNote, setAdjustmentNote] = useState('');
@@ -286,9 +289,21 @@ export function StokPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-semibold text-gray-900">Stok</h1>
-        <p className="text-sm text-gray-500 mt-1">Kelola stok produk dan riwayat mutasi</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold text-gray-900">Stok</h1>
+          <p className="text-sm text-gray-500 mt-1">Kelola stok produk dan riwayat mutasi</p>
+        </div>
+        {canManage && (
+          <button
+            type="button"
+            onClick={() => setIsOpnameOpen(true)}
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-white hover:bg-primary/90"
+          >
+            <ClipboardList className="h-4 w-4" />
+            Opname Massal
+          </button>
+        )}
       </div>
 
       {/* Tabs */}
@@ -688,6 +703,9 @@ export function StokPage() {
           </div>
         </div>
       )}
+
+      {/* Opname massal: hitung fisik banyak produk sekaligus */}
+      <OpnameMassalDialog open={isOpnameOpen} onClose={() => setIsOpnameOpen(false)} />
 
       {/* Detail stok + riwayat mutasi produk (klik baris/kartu) */}
       {detailItem && (

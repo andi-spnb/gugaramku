@@ -22,6 +22,8 @@ export function ProdukPage() {
   // Dialog states
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProdukWithDetails | null>(null);
+  // Produk sumber saat membuat salinan (varian baru)
+  const [duplicateSource, setDuplicateSource] = useState<ProdukWithDetails | null>(null);
   const [deletingProduct, setDeletingProduct] = useState<ProdukWithDetails | null>(null);
 
   // Fetch data
@@ -38,11 +40,19 @@ export function ProdukPage() {
 
   const handleAddProduct = () => {
     setEditingProduct(null);
+    setDuplicateSource(null);
     setIsFormOpen(true);
   };
 
   const handleEditProduct = (product: ProdukWithDetails) => {
     setEditingProduct(product);
+    setDuplicateSource(null);
+    setIsFormOpen(true);
+  };
+
+  const handleDuplicateProduct = (product: ProdukWithDetails) => {
+    setEditingProduct(null);
+    setDuplicateSource(product);
     setIsFormOpen(true);
   };
 
@@ -65,6 +75,7 @@ export function ProdukPage() {
   const handleFormSuccess = () => {
     setIsFormOpen(false);
     setEditingProduct(null);
+    setDuplicateSource(null);
   };
 
   return (
@@ -190,6 +201,7 @@ export function ProdukPage() {
             products={data.products}
             onEdit={handleEditProduct}
             onDelete={handleDeleteProduct}
+            onDuplicate={handleDuplicateProduct}
             readOnly={!canManage}
           />
 
@@ -232,9 +244,11 @@ export function ProdukPage() {
         onClose={() => {
           setIsFormOpen(false);
           setEditingProduct(null);
+          setDuplicateSource(null);
         }}
         onSuccess={handleFormSuccess}
         product={editingProduct}
+        duplicateFrom={duplicateSource}
       />
       )}
 

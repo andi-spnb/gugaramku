@@ -13,6 +13,7 @@ export type AuditAksi =
   | 'BRANCH_UPDATE'
   | 'BRANCH_DELETE'
   | 'STOCK_ADJUSTMENT'
+  | 'STOCK_OPNAME_BULK'
   | 'KAS_MASUK'
   | 'KAS_KELUAR'
   | 'DEBT_PAY'
