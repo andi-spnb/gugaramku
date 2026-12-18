@@ -71,26 +71,51 @@ function PriceInput({
   );
 }
 
-/** Indikator untung/rugi: bandingkan harga jual dengan harga modal x konversi */
-function ProfitIndicator({ price, cost }: { price: number; cost: number }) {
-  if (!price || !cost) return null;
+/**
+ * Indikator untung/rugi per tingkatan harga.
+ * `price` adalah harga efektif (harga kosong sudah dijatuhkan ke tingkat sebelumnya),
+ * `cost` adalah harga modal x konversi satuan.
+ */
+function ProfitIndicator({
+  price,
+  cost,
+  isFallback = false,
+  fallbackLabel,
+}: {
+  price: number;
+  cost: number;
+  /** Kolom harga opsional dikosongkan: tampilkan label pengganti, bukan margin. */
+  isFallback?: boolean;
+  fallbackLabel?: string;
+}) {
+  if (isFallback) {
+    return <span className="text-[11px] text-gray-400">{fallbackLabel ?? '-'}</span>;
+  }
+
+  if (!price || !cost) {
+    return <span className="text-[11px] text-transparent select-none">-</span>;
+  }
+
   const margin = price - cost;
+  const percent = Math.round((margin / cost) * 100);
+
   if (margin < 0) {
     return (
       <span
-        className="inline-flex items-center gap-1 whitespace-nowrap rounded border border-red-200 bg-red-50 px-1.5 py-0.5 text-[11px] font-medium text-red-600"
-        title="Harga jual lebih kecil dari harga modal"
+        className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-red-600"
+        title={`Harga jual di bawah modal (${formatRupiah(cost)})`}
       >
-        <X className="h-3 w-3" /> Rugi {formatRupiah(Math.abs(margin))}
+        <X className="h-3 w-3 shrink-0" /> Rugi {formatRupiah(Math.abs(margin))} ({percent}%)
       </span>
     );
   }
+
   return (
     <span
-      className="inline-flex items-center gap-1 whitespace-nowrap rounded border border-green-200 bg-green-50 px-1.5 py-0.5 text-[11px] font-medium text-green-700"
-      title="Harga jual menguntungkan"
+      className="whitespace-nowrap text-[11px] font-medium text-green-700"
+      title={`Untung ${formatRupiah(margin)} dari modal ${formatRupiah(cost)}`}
     >
-      Untung {formatRupiah(margin)}
+      Untung {formatRupiah(margin)} ({percent}%)
     </span>
   );
 }
@@ -397,13 +422,22 @@ export function ProductFormDialog({
       return;
     }
 
+    // Harga kosong mengikuti tingkat sebelumnya (sama seperti saat data dikirim),
+    // jadi peringatan rugi mengecek semua tingkatan yang benar-benar dipakai.
     const rugiRows = satuan.filter((s) => {
       const cost = hargaModal * s.konversi;
-      return cost > 0 && s.harga1 > 0 && s.harga1 < cost;
+      if (!(cost > 0)) return false;
+      const efektif = [
+        s.harga1,
+        s.harga2 || s.harga1,
+        s.harga3 || s.harga2 || s.harga1,
+        s.harga4 || s.harga3 || s.harga2 || s.harga1,
+      ];
+      return efektif.some((harga) => harga > 0 && harga < cost);
     });
     if (rugiRows.length > 0) {
       const ok = window.confirm(
-        `Peringatan: ${rugiRows.length} satuan memiliki harga eceran di bawah harga modal (rugi). Tetap simpan produk?`
+        `Peringatan: ${rugiRows.length} satuan memiliki harga jual (salah satu tingkatan) di bawah harga modal. Tetap simpan produk?`
       );
       if (!ok) return;
     }
@@ -747,6 +781,9 @@ export function ProductFormDialog({
                             ariaLabel={`Harga eceran ${s.namaSatuan || 'satuan'}`}
                             className="w-full rounded-lg border border-gray-300 px-2 py-2.5 text-right text-sm tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                           />
+                          <div className="mt-1">
+                            <ProfitIndicator price={s.harga1} cost={cost} />
+                          </div>
                         </div>
 
                         <div>
@@ -761,6 +798,14 @@ export function ProductFormDialog({
                             ariaLabel={`Harga grosir ${s.namaSatuan || 'satuan'}`}
                             className="w-full rounded-lg border border-gray-300 px-2 py-2.5 text-right text-sm tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                           />
+                          <div className="mt-1">
+                            <ProfitIndicator
+                              price={s.harga2 || s.harga1}
+                              cost={cost}
+                              isFallback={!s.harga2}
+                              fallbackLabel="ikut harga eceran"
+                            />
+                          </div>
                         </div>
 
                         <div>
@@ -775,6 +820,14 @@ export function ProductFormDialog({
                             ariaLabel={`Harga reseller ${s.namaSatuan || 'satuan'}`}
                             className="w-full rounded-lg border border-gray-300 px-2 py-2.5 text-right text-sm tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                           />
+                          <div className="mt-1">
+                            <ProfitIndicator
+                              price={s.harga3 || s.harga2 || s.harga1}
+                              cost={cost}
+                              isFallback={!s.harga3}
+                              fallbackLabel="ikut harga sebelumnya"
+                            />
+                          </div>
                         </div>
 
                         <div>
@@ -797,6 +850,14 @@ export function ProductFormDialog({
                             ariaLabel={`Harga distributor ${s.namaSatuan || 'satuan'}`}
                             className="w-full rounded-lg border border-gray-300 px-2 py-2.5 text-right text-sm tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                           />
+                          <div className="mt-1">
+                            <ProfitIndicator
+                              price={s.harga4 || s.harga3 || s.harga2 || s.harga1}
+                              cost={cost}
+                              isFallback={!s.harga4}
+                              fallbackLabel="ikut harga sebelumnya"
+                            />
+                          </div>
                         </div>
                       </div>
 
@@ -808,16 +869,11 @@ export function ProductFormDialog({
                         </p>
                       )}
 
-                      {/* Umpan balik laba + modal per satuan */}
-                      {(cost > 0 || s.konversi > 1) && (
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
-                          <ProfitIndicator price={s.harga1} cost={cost} />
-                          {cost > 0 && s.konversi > 1 && (
-                            <span className="text-[11px] text-gray-400">
-                              modal per {s.namaSatuan || 'satuan'}: {formatRupiah(cost)}
-                            </span>
-                          )}
-                        </div>
+                      {/* Modal per satuan (untung/rugi sudah tampil di bawah tiap harga) */}
+                      {cost > 0 && s.konversi > 1 && (
+                        <p className="mt-2 text-[11px] text-gray-400">
+                          modal per {s.namaSatuan || 'satuan'}: {formatRupiah(cost)}
+                        </p>
                       )}
                     </div>
                   );
