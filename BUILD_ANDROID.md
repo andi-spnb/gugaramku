@@ -33,6 +33,18 @@ Di Android Studio, tunggu Gradle Sync selesai. Jika diminta, gunakan JDK 21 dan 
 
 Model printer Epson lengkap dan protokol Bluetooth belum diketahui. Karena itu USB, Bluetooth Classic SPP, BLE, dan protokol Epson vendor harus diuji pada perangkat sebenarnya. Jangan anggap semua printer Bluetooth kompatibel. Plugin printer yang dipakai masih berstatus work in progress.
 
+## Keyboard tidak muncul setelah scan barcode
+
+Gejala: setelah memakai kamera scan atau scanner barcode fisik, menekan kolom Nama Produk tidak memunculkan keyboard.
+
+Penyebab dan penanganannya ada dua lapis.
+
+1. Lapis web (sudah diperbaiki di aplikasi). Setelah scan, aplikasi memasang penanda `data-kb-recover-until` di `<html>`. Tap berikutnya pada kolom teks memaksa siklus blur lalu focus supaya WebView Android membuka kembali koneksi keyboard. Tidak perlu build ulang APK untuk perbaikan ini karena halaman dimuat dari server.
+2. Lapis Android (perlu build ulang APK). Pastikan `android/app/src/main/AndroidManifest.xml` memakai `android:windowSoftInputMode="adjustResize"` pada activity utama. Bila memakai plugin `@capacitor/keyboard`, set `Keyboard: { resize: 'body', resizeOnFullScreen: true }` di `capacitor.config.ts`, lalu jalankan `npx cap sync android`.
+
+Catatan penting untuk scanner fisik: scanner Bluetooth mode HID terdeteksi Android sebagai keyboard eksternal. Selama terhubung, Android sering menahan keyboard layar agar tidak muncul, dan ini berlaku di semua aplikasi, bukan hanya GuGaramKu. Jika itu yang terjadi, putuskan sambungan HID scanner saat ingin mengetik manual, atau gunakan tombol keyboard pada bilah navigasi perangkat.
+
+
 ## Status saat paket dibuat
 
 TypeScript, lint pada file perubahan, lima tes struk, dan Next.js production build berhasil. APK belum dibangun atau diuji pada tablet/printer. Android Studio harus melakukan sinkronisasi dan build di komputer Anda.

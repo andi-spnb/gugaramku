@@ -5,6 +5,8 @@ import { X, Plus, Trash2, Loader2, Info, ChevronDown, Wand2, Camera, AlertCircle
 import { useCategories, useCreateProduct, useUpdateProduct, useCreateCategory } from '@/hooks/use-api';
 import { checkProductBarcode } from '@/lib/api';
 import { CameraScanDialog } from '@/components/kasir/camera-scan-dialog';
+import { useKeyboardRecovery } from '@/hooks/use-keyboard-recovery';
+import { armKeyboardRecovery, blurActiveEditable } from '@/lib/mobile-keyboard';
 import { generateInternalBarcode } from '@/lib/barcode';
 import { toast } from 'sonner';
 import { formatRupiah } from '@/lib/utils';
@@ -133,6 +135,9 @@ export function ProductFormDialog({
   duplicateFrom = null,
 }: ProductFormDialogProps) {
   const isEdit = !!product;
+
+  // Android WebView: pulihkan keyboard setelah kamera/scanner dipakai
+  useKeyboardRecovery(open);
 
   // Form state
   const [barcode, setBarcode] = useState('');
@@ -372,6 +377,16 @@ export function ProductFormDialog({
     setIsCameraOpen(false);
     setBarcode(value);
     void verifyBarcode(value).then(setBarcodeError);
+    // Android WebView kerap kehilangan koneksi keyboard setelah kamera dipakai.
+    // Siapkan pemulihan supaya tap berikutnya ke kolom teks langsung memunculkan keyboard.
+    armKeyboardRecovery();
+  };
+
+  /** Tutup kamera tanpa scan (mis. tombol X): lepas fokus elemen video. */
+  const handleCameraClose = () => {
+    setIsCameraOpen(false);
+    blurActiveEditable();
+    armKeyboardRecovery();
   };
 
   const validateForm = (): boolean => {
@@ -534,7 +549,11 @@ export function ProductFormDialog({
                     inputMode="numeric"
                     value={barcode}
                     onChange={(e) => {
-                      setBarcode(e.target.value);
+                      const value = e.target.value;
+                      // Scanner hardware mengetik sekaligus (bukan satu per satu);
+                      // setelah itu keyboard Android sering tidak mau muncul lagi.
+                      if (value.length - barcode.length >= 4) armKeyboardRecovery();
+                      setBarcode(value);
                       if (barcodeError) setBarcodeError(null);
                     }}
                     onBlur={() => void handleBarcodeBlur()}
@@ -952,7 +971,7 @@ export function ProductFormDialog({
       {/* Kamera scan barcode (dipakai ulang dari halaman kasir) */}
       <CameraScanDialog
         open={isCameraOpen}
-        onClose={() => setIsCameraOpen(false)}
+        onClose={handleCameraClose}
         onScan={handleCameraScan}
       />
     </div>

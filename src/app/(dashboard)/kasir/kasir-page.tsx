@@ -37,6 +37,8 @@ import {
   ApiRequestError,
 } from '@/hooks/use-api';
 import { useBarcodeScanner } from '@/hooks/use-barcode-scanner';
+import { useKeyboardRecovery } from '@/hooks/use-keyboard-recovery';
+import { armKeyboardRecovery, blurActiveEditable } from '@/lib/mobile-keyboard';
 import { getProductByBarcode } from '@/lib/api';
 import { useCurrentUser } from '@/hooks/use-auth';
 import type { CartItem, CartItemUnit, ProdukWithDetails, ProdukSatuan, MetodeBayar, TransaksiWithDetails } from '@/types';
@@ -334,6 +336,9 @@ export function KasirPage() {
       const kode = barcode.trim();
       if (!kode) return;
 
+      // Keyboard Android sering mati setelah scanner hardware dipakai.
+      armKeyboardRecovery();
+
       try {
         const response = await getProductByBarcode(kode);
         const produk = response.data;
@@ -361,6 +366,22 @@ export function KasirPage() {
 
   // Global listener untuk alat scanner barcode fisik (keyboard wedge)
   useBarcodeScanner(handleBarcodeScanned, { enabled: !isCameraScanOpen });
+
+  // Android WebView: setelah scan (kamera/hardware) keyboard sering tidak mau
+  // muncul saat kasir menekan kolom pencarian. Arm pemulihan tiap ada scan.
+  useKeyboardRecovery();
+
+  const wasCameraOpenRef = useRef(false);
+  useEffect(() => {
+    if (isCameraScanOpen) {
+      wasCameraOpenRef.current = true;
+      return;
+    }
+    if (!wasCameraOpenRef.current) return;
+    wasCameraOpenRef.current = false;
+    blurActiveEditable();
+    armKeyboardRecovery();
+  }, [isCameraScanOpen]);
 
   // Remove item from cart
   const handleRemoveItem = useCallback(
