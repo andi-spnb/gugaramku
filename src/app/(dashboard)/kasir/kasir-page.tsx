@@ -697,16 +697,36 @@ export function KasirPage() {
     ]
   );
 
-  // Coba kirim ulang semua transaksi offline
-  const handleRetryPending = useCallback(async () => {
-    if (pendingOffline.length === 0 || isRetryingPending) return;
-    setIsRetryingPending(true);
+  // Sinkronisasi antrean offline. Dipakai tombol manual maupun otomatis
+  // (saat koneksi kembali / interval) — guard ref mencegah dua proses paralel.
+  const isSyncingRef = useRef(false);
+  // Item yang ditolak server (error bisnis). Auto-sync melewatinya supaya tidak
+  // mengulang terus; tombol manual tetap mencoba ulang semua.
+  const rejectedPendingRef = useRef<Set<number>>(new Set());
+  const syncPendingQueue = useCallback(
+    async (options?: { silent?: boolean }) => {
+      if (isSyncingRef.current) return;
+      if (!navigator.onLine) return;
 
-    try {
-      let berhasil = 0;
-      let ditolak = 0;
-      for (const pending of pendingOffline) {
-        try {
+      let antrean = pendingOffline;
+      if (antrean.length === 0) {
+        antrean = await getPendingTransactions().catch(() => []);
+        if (antrean.length === 0) return;
+      }
+
+      const silent = options?.silent ?? false;
+      isSyncingRef.current = true;
+      setIsRetryingPending(true);
+
+      try {
+        let berhasil = 0;
+        let ditolak = 0;
+        for (const pending of antrean) {
+          if (silent && pending.id !== undefined && rejectedPendingRef.current.has(pending.id)) {
+            ditolak += 1;
+            continue;
+          }
+          try {
           await createTransactionMutation.mutateAsync(
             pending.payload as unknown as Parameters<typeof createTransactionMutation.mutateAsync>[0]
           );
@@ -724,29 +744,65 @@ export function KasirPage() {
           // Error bisnis (4xx): transaksi ini tidak akan pernah berhasil dikirim
           // (mis. stok habis saat offline). Biarkan di antrean agar bisa diperiksa,
           // lanjut ke item berikutnya.
+          if (pending.id !== undefined) rejectedPendingRef.current.add(pending.id);
           ditolak += 1;
           continue;
         }
       }
-      const queue = await getPendingTransactions();
-      setPendingOffline(queue);
+        const queue = await getPendingTransactions();
+        setPendingOffline(queue);
 
-      if (berhasil > 0) {
-        toast.success(`${berhasil} transaksi offline berhasil dikirim.`);
+        if (berhasil > 0) {
+          toast.success(`${berhasil} transaksi offline berhasil dikirim.`);
+        }
+        if (ditolak > 0) {
+          toast.warning(
+            `${ditolak} transaksi offline ditolak server (mis. stok tidak cukup). Periksa dan input ulang.`,
+            { duration: 6000 }
+          );
+        }
+        if (!silent && berhasil === 0 && ditolak === 0) {
+          toast.error('Masih gagal mengirim transaksi offline. Coba lagi nanti.');
+        }
+      } finally {
+        isSyncingRef.current = false;
+        setIsRetryingPending(false);
       }
-      if (ditolak > 0) {
-        toast.warning(
-          `${ditolak} transaksi offline ditolak server (mis. stok tidak cukup). Periksa dan input ulang.`,
-          { duration: 6000 }
-        );
+    },
+    [pendingOffline, createTransactionMutation]
+  );
+
+  // Tombol manual "Kirim ulang" di keranjang: coba semua, termasuk yang tadi ditolak
+  const handleRetryPending = useCallback(() => {
+    rejectedPendingRef.current.clear();
+    void syncPendingQueue({ silent: false });
+  }, [syncPendingQueue]);
+
+  // Sinkronisasi otomatis: saat koneksi kembali, saat halaman dibuka dengan
+  // antrean tersisa, dan berkala selama masih ada antrean. Tanpa ini kasir
+  // harus ingat menekan "Kirim ulang" sendiri.
+  useEffect(() => {
+    if (pendingOffline.length === 0) return;
+    void syncPendingQueue({ silent: true });
+  }, [pendingOffline.length, syncPendingQueue]);
+
+  useEffect(() => {
+    const handleOnline = () => {
+      toast.info('Koneksi kembali. Mengirim transaksi offline...', { duration: 2000 });
+      void syncPendingQueue({ silent: true });
+    };
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, [syncPendingQueue]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (pendingOffline.length > 0 && navigator.onLine) {
+        void syncPendingQueue({ silent: true });
       }
-      if (berhasil === 0 && ditolak === 0) {
-        toast.error('Masih gagal mengirim transaksi offline. Coba lagi nanti.');
-      }
-    } finally {
-      setIsRetryingPending(false);
-    }
-  }, [pendingOffline, isRetryingPending, createTransactionMutation]);
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, [pendingOffline.length, syncPendingQueue]);
 
   // Hold transaction (simpan sementara)
   const handleHoldTransaction = useCallback(async () => {

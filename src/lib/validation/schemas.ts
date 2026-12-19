@@ -140,7 +140,11 @@ const produkSatuanSchema = z.object({
     1,
     'Konversi minimal 1'
   ),
-  harga1: nonNegativeNumber,
+  // Harga eceran wajib > 0: satuan berharga 0 membuat transaksi tercatat Rp 0
+  // (pernah terjadi pada data lama dengan satuan "kg" tanpa harga).
+  harga1: z
+    .number({ error: 'Harga eceran harus berupa angka' })
+    .min(1, 'Harga eceran satuan harus lebih dari 0'),
   harga2: nonNegativeNumber.optional(),
   harga3: nonNegativeNumber.optional(),
   harga4: nonNegativeNumber.optional(),
@@ -148,7 +152,7 @@ const produkSatuanSchema = z.object({
   urutan: z.number().int().min(0).optional(),
 });
 
-export const createProductSchema = z.object({
+const productBaseSchema = z.object({
   nama: z.string().min(1, 'Nama produk harus diisi').max(200),
   barcode: optionalText(100),
   kategoriId: id.nullish(),
@@ -158,7 +162,20 @@ export const createProductSchema = z.object({
   satuan: z.array(produkSatuanSchema).min(1, 'Minimal 1 satuan diperlukan'),
 });
 
-export const updateProductSchema = createProductSchema.partial();
+export const createProductSchema = productBaseSchema.superRefine((data, ctx) => {
+    // Hanya satu satuan boleh default; kalau lebih, kasir bisa mendapat
+    // satuan acak (mis. satuan tanpa harga) saat menambah barang.
+    const defaults = data.satuan.filter((s) => s.isDefault).length;
+    if (defaults > 1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Hanya satu satuan yang boleh ditandai default',
+        path: ['satuan'],
+      });
+    }
+  });
+
+export const updateProductSchema = productBaseSchema.partial();
 
 // ===========================================
 // STOCK ADJUSTMENT
