@@ -42,7 +42,20 @@ Penyebab dan penanganannya ada dua lapis.
 1. Lapis web (sudah diperbaiki di aplikasi). Setelah scan, aplikasi memasang penanda `data-kb-recover-until` di `<html>`. Tap berikutnya pada kolom teks memaksa siklus blur lalu focus supaya WebView Android membuka kembali koneksi keyboard. Tidak perlu build ulang APK untuk perbaikan ini karena halaman dimuat dari server.
 2. Lapis Android (perlu build ulang APK). Pastikan `android/app/src/main/AndroidManifest.xml` memakai `android:windowSoftInputMode="adjustResize"` pada activity utama. Bila memakai plugin `@capacitor/keyboard`, set `Keyboard: { resize: 'body', resizeOnFullScreen: true }` di `capacitor.config.ts`, lalu jalankan `npx cap sync android`.
 
-Catatan penting untuk scanner fisik: scanner Bluetooth mode HID terdeteksi Android sebagai keyboard eksternal. Selama terhubung, Android sering menahan keyboard layar agar tidak muncul, dan ini berlaku di semua aplikasi, bukan hanya GuGaramKu. Jika itu yang terjadi, putuskan sambungan HID scanner saat ingin mengetik manual, atau gunakan tombol keyboard pada bilah navigasi perangkat.
+Catatan penting untuk scanner fisik: scanner Bluetooth mode HID terdeteksi Android sebagai keyboard eksternal. Selama terhubung, Android menahan keyboard layar agar tidak muncul, dan ini berlaku di semua aplikasi, bukan hanya GuGaramKu (sudah dipastikan terjadi juga di Chrome). Aplikasi sekarang menampilkan panduan otomatis saat hal ini terdeteksi.
+
+Urutan penanganan yang disarankan:
+
+1. Di tablet, buka Pengaturan > Keyboard fisik (nama menu bisa berbeda per merek), aktifkan **Tampilkan keyboard di layar**. Ini satu-satunya cara yang bekerja tanpa build ulang dan juga memperbaiki Chrome.
+2. Bila perangkat tidak punya opsi tersebut, paksa dari sisi native. Tambahkan method berikut pada `MainActivity.java` dan panggil dari plugin kecil atau dari `onResume` saat kolom teks difokuskan:
+
+```java
+InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+imm.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0);
+```
+
+`SHOW_FORCED` dianggap usang pada API 33+, tetapi masih satu-satunya cara menampilkan keyboard saat keyboard fisik terpasang. Uji pada tablet Anda sebelum dipakai produksi.
+3. Bila keduanya tidak memungkinkan, scanner tetap bisa dipakai untuk barcode dan keyboard layar dipakai untuk nama produk dengan memutus sambungan HID sementara.
 
 
 ## Status saat paket dibuat

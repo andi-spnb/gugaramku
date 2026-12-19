@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Sidebar } from '@/components/layout/sidebar';
 import { Header } from '@/components/layout/header';
+import { KeyboardBlockedHint } from '@/components/layout/keyboard-blocked-hint';
 import { cn } from '@/lib/utils';
 
 const STORAGE_KEY = 'gugaramku:sidebar-collapsed';
@@ -70,6 +71,9 @@ export default function DashboardLayout({
       {isMobileMenuOpen && (
         <Sidebar onClose={() => setIsMobileMenuOpen(false)} />
       )}
+
+      {/* Penjelasan saat keyboard layar ditahan Android (scanner Bluetooth HID) */}
+      <KeyboardBlockedHint />
     </div>
   );
 }

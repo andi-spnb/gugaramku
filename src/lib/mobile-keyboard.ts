@@ -50,18 +50,53 @@ export function blurActiveEditable(): void {
 
 const EDITABLE_SELECTOR = 'input, textarea, [contenteditable="true"]';
 
+/** Event yang dikirim saat keyboard tetap tidak muncul setelah pemulihan. */
+export const KEYBOARD_BLOCKED_EVENT = 'gugaramku:keyboard-blocked';
+
+const BASELINE_ATTR = 'data-kb-baseline-vh';
+
+/** Tinggi viewport yang sedang terlihat (ikut menyusut saat keyboard terbuka). */
+function viewportHeight(): number {
+  return window.visualViewport?.height ?? window.innerHeight;
+}
+
 /**
- * Tebakan kasar apakah keyboard layar sedang terbuka. Dipakai agar pemulihan
- * tidak mengganggu saat keyboard sebenarnya sudah muncul (mis. tap kedua).
- * Pada Android dengan adjustResize, window.innerHeight ikut menyusut sehingga
- * pembandingnya memakai tinggi layar perangkat.
+ * Simpan tinggi viewport terbesar yang pernah terlihat sebagai pembanding.
+ * Saat keyboard terbuka, tinggi menyusut; selisih inilah yang dipakai mendeteksi
+ * keyboard. Memakai `screen.height` tidak akurat karena bilah browser juga
+ * memotong viewport.
  */
+function updateBaseline(): void {
+  if (typeof window === 'undefined') return;
+  const root = rootEl();
+  if (!root) return;
+  const height = viewportHeight();
+  const previous = Number(root.getAttribute(BASELINE_ATTR) ?? 0);
+  if (!Number.isFinite(previous) || height > previous) {
+    root.setAttribute(BASELINE_ATTR, String(Math.round(height)));
+  }
+}
+
+/** Apakah keyboard layar tampak sedang terbuka. */
 function keyboardProbablyOpen(): boolean {
   if (typeof window === 'undefined') return false;
-  const viewport = window.visualViewport;
-  const visibleHeight = viewport?.height ?? window.innerHeight;
-  const screenHeight = window.screen?.height || window.innerHeight;
-  return screenHeight - visibleHeight > 160;
+  updateBaseline();
+  const baseline = Number(rootEl()?.getAttribute(BASELINE_ATTR) ?? 0);
+  if (!Number.isFinite(baseline) || baseline <= 0) return false;
+  return baseline - viewportHeight() > 150;
+}
+
+/**
+ * Pantau apakah keyboard benar-benar muncul setelah pemulihan. Kalau tetap
+ * tertutup, kirim event supaya UI bisa menjelaskan penyebabnya (scanner
+ * Bluetooth dikenali Android sebagai keyboard fisik).
+ */
+function reportIfStillBlocked(editable: HTMLElement): void {
+  window.setTimeout(() => {
+    if (!document.contains(editable)) return;
+    if (keyboardProbablyOpen()) return;
+    window.dispatchEvent(new CustomEvent(KEYBOARD_BLOCKED_EVENT));
+  }, 700);
 }
 
 function isEditable(el: Element | null): el is HTMLElement {
@@ -91,6 +126,7 @@ export function installKeyboardRecovery(): () => void {
     if (document.activeElement !== editable) {
       disarmKeyboardRecovery();
       editable.focus({ preventScroll: true });
+      reportIfStillBlocked(editable);
       return;
     }
 
@@ -106,11 +142,25 @@ export function installKeyboardRecovery(): () => void {
       window.setTimeout(() => {
         if (document.contains(editable)) {
           editable.focus({ preventScroll: true });
+          reportIfStillBlocked(editable);
         }
       }, 40);
     }, 250);
   };
 
   document.addEventListener('pointerup', handlePointerUp, true);
-  return () => document.removeEventListener('pointerup', handlePointerUp, true);
+
+  // Jaga baseline tinggi viewport agar deteksi keyboard tetap akurat.
+  updateBaseline();
+  const handleResize = () => updateBaseline();
+  window.addEventListener('resize', handleResize);
+  window.visualViewport?.addEventListener('resize', handleResize);
+  window.visualViewport?.addEventListener('scroll', handleResize);
+
+  return () => {
+    document.removeEventListener('pointerup', handlePointerUp, true);
+    window.removeEventListener('resize', handleResize);
+    window.visualViewport?.removeEventListener('resize', handleResize);
+    window.visualViewport?.removeEventListener('scroll', handleResize);
+  };
 }
