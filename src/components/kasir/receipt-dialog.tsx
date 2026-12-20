@@ -204,10 +204,12 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
     iframe.style.width = '0';
     iframe.style.height = '0';
     iframe.style.border = '0';
+    iframe.src = 'about:blank';
     document.body.appendChild(iframe);
 
-    const doc = iframe.contentWindow?.document;
-    if (!doc) {
+    const win = iframe.contentWindow;
+    const doc = win?.document;
+    if (!win || !doc) {
       iframe.remove();
       window.print();
       return;
@@ -220,29 +222,97 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
         ? "'Tinos', 'Times New Roman', serif"
         : "'Courier New', monospace";
     const scale = Math.min(2, Math.max(0.75, Number(settings?.receiptTextScale) || 1));
+    const scalePx = 12 * scale;
 
-    doc.open();
-    doc.write(`<!doctype html><html><head><meta charset="utf-8">
+    // Salin computed style dari pratinjau supaya tampilan print persis sama
+    // dengan yang terlihat di dialog (font, ukuran, lebar, perataan).
+    const previewStyle = window.getComputedStyle(area);
+    const inlineRules: string[] = [];
+    const elements = [area, ...Array.from(area.querySelectorAll<HTMLElement>('*'))];
+    const serialized = elements.map((el, index) => {
+      const cs = index === 0 ? previewStyle : window.getComputedStyle(el);
+      // Kelas Tailwind di pratinjau tidak berlaku di iframe (tanpa stylesheet),
+      // jadi setiap properti kunci disalin eksplisit.
+      const rule = [
+        `font-family:${cs.fontFamily}`,
+        `font-size:${index === 0 ? `${scalePx}px` : cs.fontSize}`,
+        `font-weight:${cs.fontWeight}`,
+        `font-style:${cs.fontStyle}`,
+        `line-height:${cs.lineHeight}`,
+        `text-align:${cs.textAlign}`,
+        `text-transform:${cs.textTransform}`,
+        `letter-spacing:${cs.letterSpacing}`,
+        `color:#000`,
+        `margin:${index === 0 ? '0' : cs.margin}`,
+        `padding:${index === 0 ? '0' : cs.padding}`,
+        `border-top:${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.borderTopColor}`,
+        `border-bottom:${cs.borderBottomWidth} ${cs.borderBottomStyle} ${cs.borderBottomColor}`,
+        `border-left:${cs.borderLeftWidth} ${cs.borderLeftStyle} ${cs.borderLeftColor}`,
+        `border-right:${cs.borderRightWidth} ${cs.borderRightStyle} ${cs.borderRightColor}`,
+        `display:${index === 0 ? 'block' : cs.display}`,
+        `width:${index === 0 ? '100%' : cs.width}`,
+        `justify-content:${cs.justifyContent}`,
+        `align-items:${cs.alignItems}`,
+        `gap:${cs.gap}`,
+        `white-space:${cs.whiteSpace}`,
+        `overflow:${index === 0 ? 'visible' : cs.overflow}`,
+      ].join(';');
+      return `.rp-${index}{${rule}}`;
+    });
+    inlineRules.push(...serialized);
+
+    // Tandai elemen dengan kelas unik supaya CSS inline bisa dipakai.
+    elements.forEach((el, index) => {
+      el.classList.add(`rp-${index}`);
+    });
+
+    const html = `<!doctype html><html><head><meta charset="utf-8">
       <title>Struk</title>
       <style>
         @page { size: ${width} auto; margin: 0; }
         html, body { margin: 0; padding: 0; background: #fff; }
-        body { width: ${width}; padding: 2mm; font-family: ${font}; font-size: ${12 * scale}px; line-height: 1.25; color: #000; }
-        /* Ukuran font mengikuti skala; utilitas Tailwind di-preview tidak relevan di cetak. */
-        .receipt-print-area { width: 100% !important; padding: 0 !important; margin: 0 !important; font-size: inherit !important; }
-        .receipt-print-area p { margin: 0; }
+        body { width: ${width}; padding: 2mm; font-family: ${font}; font-size: ${scalePx}px; line-height: 1.25; color: #000; }
+        .receipt-print-area { width: 100% !important; padding: 0 !important; margin: 0 !important; overflow: visible !important; }
+        ${inlineRules.join('\n')}
       </style>
-      </head><body>${area.outerHTML}</body></html>`);
-    doc.close();
+      </head><body>${area.outerHTML}</body></html>`;
 
-    const cleanup = () => setTimeout(() => iframe.remove(), 500);
-    iframe.onload = () => {
-      iframe.contentWindow?.focus();
-      iframe.contentWindow?.print();
-      cleanup();
+    const writeAndPrint = () => {
+      try {
+        doc.open();
+        doc.write(html);
+        doc.close();
+      } catch {
+        window.print();
+        iframe.remove();
+        return;
+      }
+      // Cetak setelah dokumen selesai ditulis; onload iframe sudah terpicu
+      // sebelum write, jadi pakai timeout tunggal.
+      setTimeout(() => {
+        try {
+          win.focus();
+          win.print();
+        } catch {
+          window.print();
+        }
+        setTimeout(() => iframe.remove(), 500);
+      }, 300);
     };
-    // Fallback bila onload iframe tidak terpicu
-    setTimeout(cleanup, 10000);
+
+    // Tunggu iframe selesai load about:blank sebelum menulis dokumen.
+    if (doc.readyState === 'loading') {
+      iframe.onload = () => setTimeout(writeAndPrint, 0);
+      setTimeout(writeAndPrint, 1000);
+    } else {
+      writeAndPrint();
+    }
+
+    // Bersihkan kelas sementara di pratinjau agar tidak memengaruhi tampilan dialog.
+    elements.forEach((el, index) => {
+      el.classList.remove(`rp-${index}`);
+    });
+
   };
 
   const formatTanggal = (date: Date) =>

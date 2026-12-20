@@ -24,8 +24,10 @@ const nextConfig = {
         source: '/(.*)',
         headers: [
           {
+            // SAMEORIGIN (bukan DENY) supaya iframe cetak struk same-origin
+            // tetap boleh dibuat; halaman tetap tidak bisa di-frame situs lain.
             key: 'X-Frame-Options',
-            value: 'DENY',
+            value: 'SAMEORIGIN',
           },
           {
             key: 'X-Content-Type-Options',
