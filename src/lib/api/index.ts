@@ -334,6 +334,8 @@ export interface StockItem {
   satuanDasar: string;
   jumlah: number;
   stokMinimum: number;
+  /** true = stok tidak terbatas (belum ada input stok awal). */
+  stokTidakTerbatas: boolean;
   status: 'normal' | 'low' | 'empty';
   updatedAt: string | null;
 }

@@ -96,10 +96,11 @@ export async function POST(request: NextRequest) {
           if (!stok && jumlahSesudah === 0) continue;
 
           if (stok) {
-            // Optimistic lock: tolak bila stok berubah sejak halaman dimuat
+            // Optimistic lock: tolak bila stok berubah sejak halaman dimuat.
+            // Opname = input stok -> flag tidak terbatas dimatikan (mulai dipantau).
             const updated = await tx.stok.updateMany({
               where: { id: stok.id, jumlah: stok.jumlah },
-              data: { jumlah: jumlahSesudah },
+              data: { jumlah: jumlahSesudah, stokTidakTerbatas: false },
             });
             if (updated.count === 0) {
               throw new OpnameError(
@@ -108,7 +109,13 @@ export async function POST(request: NextRequest) {
             }
           } else {
             await tx.stok.create({
-              data: { produkId: item.produkId, cabangId, jumlah: jumlahSesudah, stokMinimum: 0 },
+              data: {
+                produkId: item.produkId,
+                cabangId,
+                jumlah: jumlahSesudah,
+                stokMinimum: 0,
+                stokTidakTerbatas: false,
+              },
             });
           }
 

@@ -64,9 +64,13 @@ export async function GET(request: NextRequest) {
       const stok = p.stok[0];
       const jumlah = Number(stok?.jumlah || 0);
       const stokMinimum = Number(stok?.stokMinimum || 0);
-      
+      const unlimited = stok?.stokTidakTerbatas === true;
+
       let stockStatus: 'normal' | 'low' | 'empty' = 'normal';
-      if (jumlah <= 0) {
+      if (unlimited) {
+        // Stok tidak terbatas: belum dipantau, bukan "habis".
+        stockStatus = 'normal';
+      } else if (jumlah <= 0) {
         stockStatus = 'empty';
       } else if (jumlah <= stokMinimum) {
         stockStatus = 'low';
@@ -82,6 +86,7 @@ export async function GET(request: NextRequest) {
         satuanDasar: p.satuanDasar,
         jumlah,
         stokMinimum,
+        stokTidakTerbatas: unlimited,
         status: stockStatus,
         updatedAt: stok?.updatedAt || null,
       };

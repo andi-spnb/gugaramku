@@ -155,8 +155,14 @@ export async function POST(request: NextRequest) {
       const hargaField = (itemTingkat === 2 ? 'harga2' : itemTingkat === 3 ? 'harga3' : itemTingkat === 4 ? 'harga4' : 'harga1') as
         'harga1' | 'harga2' | 'harga3' | 'harga4';
       const hargaJual = Number(satuan[hargaField]);
-      const hargaModal = Number(satuan.produk.hargaModal);
-      const konversi = Number(satuan.konversi) || 1;
+      // Modal per satuan: pakai modal khusus satuan bila terisi (> 0);
+      // fallback rumus lama (modal produk x konversi) untuk data lama.
+      const konversiSatuan = Number(satuan.konversi) || 1;
+      const hargaModal =
+        Number(satuan.hargaModal) > 0
+          ? Number(satuan.hargaModal)
+          : Number(satuan.produk.hargaModal) * konversiSatuan;
+      const konversi = konversiSatuan;
 
       if (item.diskon > hargaJual * item.jumlah) {
         return validationError(`Diskon untuk "${item.namaBarang}" melebihi subtotal item`);
@@ -176,7 +182,7 @@ export async function POST(request: NextRequest) {
         hargaJual,
         diskon: item.diskon,
         subtotal: itemSubtotal,
-        laba: (hargaJual - hargaModal * konversi) * item.jumlah - item.diskon,
+        laba: (hargaJual - hargaModal) * item.jumlah - item.diskon,
         isQuickSale: false,
         tingkatHarga: itemTingkat,
         qtyInBaseUnit: item.jumlah * konversi,
@@ -243,6 +249,14 @@ export async function POST(request: NextRequest) {
       // Cek & kurangi stok secara atomik (tahan race condition antar kasir)
       for (const item of detailItems) {
         if (item.isQuickSale || !item.produkId) continue;
+
+        // Stok tidak terbatas: owner belum pernah input stok awal -> stok
+        // tidak dilakukan, jualan tetap boleh sampai owner input stok pertama.
+        const stokRow = await tx.stok.findUnique({
+          where: { produkId_cabangId: { produkId: item.produkId, cabangId } },
+          select: { stokTidakTerbatas: true },
+        });
+        if (stokRow?.stokTidakTerbatas) continue;
 
         const updated = await tx.stok.updateMany({
           where: {
@@ -314,6 +328,10 @@ export async function POST(request: NextRequest) {
         const currentStock = await tx.stok.findFirst({
           where: { produkId: item.produkId, cabangId },
         });
+
+        // Stok tidak terbatas: tidak ada pergerakan stok yang dicatat
+        // (stok memang belum dilakukan oleh owner).
+        if (currentStock?.stokTidakTerbatas) continue;
 
         if (currentStock) {
           await tx.stokMutasi.create({

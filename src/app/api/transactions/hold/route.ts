@@ -49,19 +49,21 @@ export async function POST(request: NextRequest) {
         jumlah: item.jumlah,
         satuan: item.satuan,
         konversi: item.konversi,
-        hargaModal: item.hargaModal,
+        // Modal final per satuan jual (UI sudah mengirim modal satuan yang
+        // benar; fallback rumus lama hanya untuk payload versi lama).
+        hargaModal: item.isQuickSale
+          ? item.hargaModal
+          : (item.hargaModalSatuan ?? item.hargaModal * item.konversi),
         hargaJual: item.hargaJual,
         // Simpan tingkat harga asli per item agar resume mengembalikan harga
         // yang sama, bukan harga tingkat global yang sedang dipilih.
         tingkatHarga: item.tingkatHarga ?? body.tingkatHarga,
         diskon: item.diskon,
         subtotal: itemSubtotal,
-        // Quick sale: modal dari client per satuan jual (UI kirim 0).
-        // Barang terdaftar: modal per satuan dasar, kalikan konversi.
-        laba:
-          (item.hargaJual - item.hargaModal * (item.isQuickSale ? 1 : item.konversi)) *
-            item.jumlah -
-          item.diskon,
+        // Laba dihitung dari modal final per satuan (kolom hargaModal di atas).
+        laba: (item.hargaJual - (item.isQuickSale
+          ? item.hargaModal
+          : (item.hargaModalSatuan ?? item.hargaModal * item.konversi)) * item.jumlah) - item.diskon,
         isQuickSale: item.isQuickSale,
       };
     });

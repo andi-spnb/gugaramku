@@ -100,12 +100,26 @@ function resolveDefaultSatuan(product: ProdukWithDetails) {
 function TotalStokBadge({
   total,
   satuanDasar,
+  unlimited = false,
   compact = false,
 }: {
   total: number;
   satuanDasar: string;
+  unlimited?: boolean;
   compact?: boolean;
 }) {
+  if (unlimited) {
+    return (
+      <span
+        className={`inline-flex items-center rounded-full bg-blue-100 font-medium text-blue-700 ${
+          compact ? 'px-2 py-0.5 text-[11px]' : 'px-2 py-1 text-xs'
+        }`}
+        title="Stok tidak terbatas: belum ada input stok awal. Kasir tetap bisa menjual."
+      >
+        ∞ {satuanDasar}
+      </span>
+    );
+  }
   return (
     <span
       className={`inline-flex items-center rounded-full font-medium ${
@@ -179,7 +193,12 @@ function ProductCard({
             {product.kategori?.nama || 'Tanpa kategori'}
             {defaultSatuan ? ` · per ${defaultSatuan.namaSatuan}` : ''}
           </p>
-          <TotalStokBadge total={totalStok} satuanDasar={product.satuanDasar} compact />
+          <TotalStokBadge
+            total={totalStok}
+            satuanDasar={product.satuanDasar}
+            unlimited={product.stok?.some((s) => s.stokTidakTerbatas) ?? false}
+            compact
+          />
         </div>
 
         <div className="mt-1 flex items-center gap-2">
@@ -320,7 +339,11 @@ function ProductRow({
       </td>
 
       <td className="px-4 py-3 text-center">
-        <TotalStokBadge total={totalStok} satuanDasar={product.satuanDasar} />
+        <TotalStokBadge
+          total={totalStok}
+          satuanDasar={product.satuanDasar}
+          unlimited={product.stok?.some((s) => s.stokTidakTerbatas) ?? false}
+        />
       </td>
 
       <td className="px-4 py-3 text-center">

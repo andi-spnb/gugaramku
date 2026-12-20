@@ -63,6 +63,7 @@ export async function GET(
         produkId: s.produkId,
         namaSatuan: s.namaSatuan,
         konversi: Number(s.konversi),
+        hargaModal: Number(s.hargaModal),
         harga1: Number(s.harga1),
         harga2: Number(s.harga2),
         harga3: Number(s.harga3),
@@ -78,6 +79,7 @@ export async function GET(
         cabangId: st.cabangId,
         jumlah: Number(st.jumlah),
         stokMinimum: Number(st.stokMinimum),
+        stokTidakTerbatas: st.stokTidakTerbatas,
         updatedAt: st.updatedAt,
       })),
     };
@@ -187,6 +189,12 @@ export async function PUT(
             produkId: produk.id,
             namaSatuan: s.namaSatuan,
             konversi: s.konversi,
+            // Modal per satuan: biaya beli khusus satuan tsb. Fallback rumus
+            // lama (modal produk x konversi) bila klien tidak mengirim.
+            hargaModal:
+              s.hargaModal !== undefined && s.hargaModal !== null
+                ? s.hargaModal
+                : (hargaModal || 0) * Number(s.konversi),
             harga1: s.harga1,
             harga2: s.harga2,
             harga3: s.harga3,
@@ -236,6 +244,7 @@ export async function PUT(
         produkId: s.produkId,
         namaSatuan: s.namaSatuan,
         konversi: Number(s.konversi),
+        hargaModal: Number(s.hargaModal),
         harga1: Number(s.harga1),
         harga2: Number(s.harga2),
         harga3: Number(s.harga3),
@@ -251,6 +260,7 @@ export async function PUT(
         cabangId: st.cabangId,
         jumlah: Number(st.jumlah),
         stokMinimum: Number(st.stokMinimum),
+        stokTidakTerbatas: st.stokTidakTerbatas,
         updatedAt: st.updatedAt,
       })),
     };

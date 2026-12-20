@@ -120,6 +120,10 @@ model ProdukSatuan {
   produkId   String  @map("produk_id")
   namaSatuan String  @map("nama_satuan")
   konversi   Decimal @default(1) @db.Decimal(14, 3)
+  // Harga modal khusus satuan ini (biaya beli per satuan tsb, bukan hasil kali
+  // konversi). Contoh: pcs 34.800, pack 345.000 walaupun konversinya sama.
+  // 0 = belum diisi -> fallback ke produk.hargaModal * konversi (data lama).
+  hargaModal Decimal @default(0) @db.Decimal(14, 2) @map("harga_modal")
   harga1     Decimal @default(0) @db.Decimal(14, 2) @map("harga_1")
   harga2     Decimal @default(0) @db.Decimal(14, 2) @map("harga_2")
   harga3     Decimal @default(0) @db.Decimal(14, 2) @map("harga_3")
@@ -144,7 +148,12 @@ model Stok {
   cabangId    String  @map("cabang_id")
   jumlah      Decimal @default(0) @db.Decimal(14, 3)
   stokMinimum Decimal @default(0) @db.Decimal(14, 3) @map("stok_minimum")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  // true = stok tidak dilacak (owner belum pernah input stok awal). Kasir bisa
+  // jual bebas tanpa cek stok; angka "jumlah" diabaikan. Flag otomatis mati
+  // (jadi terpantau normal) saat owner pertama kali input stok via
+  // adjustment/opname.
+  stokTidakTerbatas Boolean @default(false) @map("stok_tidak_terbatas")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
   produk Produk @relation(fields: [produkId], references: [id], onDelete: Cascade)

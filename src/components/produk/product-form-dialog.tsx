@@ -18,6 +18,8 @@ interface SatuanForm {
   id: string;
   namaSatuan: string;
   konversi: number;
+  /** Modal khusus satuan ini (biaya beli per satuan tsb). 0 = fallback modal dasar x konversi. */
+  hargaModal: number;
   harga1: number;
   harga2: number;
   harga3: number;
@@ -177,6 +179,7 @@ export function ProductFormDialog({
         id: `new-${Date.now()}`,
         namaSatuan: '',
         konversi: 1,
+        hargaModal: 0,
         harga1: 0,
         harga2: 0,
         harga3: 0,
@@ -202,6 +205,12 @@ export function ProductFormDialog({
           id: s.id,
           namaSatuan: s.namaSatuan,
           konversi: Number(s.konversi),
+          // Data lama tanpa modal per satuan: isi dari rumus lama agar form
+          // menampilkan angka yang sama dengan yang dipakai transaksi.
+          hargaModal:
+            Number(s.hargaModal) > 0
+              ? Number(s.hargaModal)
+              : Number(product.hargaModal) * (Number(s.konversi) || 1),
           harga1: Number(s.harga1),
           harga2: Number(s.harga2),
           harga3: Number(s.harga3),
@@ -227,6 +236,10 @@ export function ProductFormDialog({
               id: `new-${Date.now()}-${index}`,
               namaSatuan: s.namaSatuan,
               konversi: Number(s.konversi),
+              hargaModal:
+                Number(s.hargaModal) > 0
+                  ? Number(s.hargaModal)
+                  : Number(duplicateFrom.hargaModal) * (Number(s.konversi) || 1),
               harga1: Number(s.harga1),
               harga2: Number(s.harga2),
               harga3: Number(s.harga3),
@@ -238,6 +251,7 @@ export function ProductFormDialog({
                 id: `new-${Date.now()}`,
                 namaSatuan: duplicateFrom.satuanDasar || '',
                 konversi: 1,
+                hargaModal: Number(duplicateFrom.hargaModal) || 0,
                 harga1: 0,
                 harga2: 0,
                 harga3: 0,
@@ -258,6 +272,7 @@ export function ProductFormDialog({
         id: `new-${Date.now()}`,
         namaSatuan: '',
         konversi: 1,
+        hargaModal: 0,
         harga1: 0,
         harga2: 0,
         harga3: 0,
@@ -297,6 +312,7 @@ export function ProductFormDialog({
           item.namaSatuan = value as string;
           break;
         case 'konversi':
+        case 'hargaModal':
         case 'harga1':
         case 'harga2':
         case 'harga3':
@@ -440,7 +456,7 @@ export function ProductFormDialog({
     // Harga kosong mengikuti tingkat sebelumnya (sama seperti saat data dikirim),
     // jadi peringatan rugi mengecek semua tingkatan yang benar-benar dipakai.
     const rugiRows = satuan.filter((s) => {
-      const cost = hargaModal * s.konversi;
+      const cost = s.hargaModal || hargaModal * s.konversi;
       if (!(cost > 0)) return false;
       const efektif = [
         s.harga1,
@@ -463,6 +479,8 @@ export function ProductFormDialog({
       barcode: barcode.trim() || null,
       nama: nama.trim(),
       kategoriId: kategoriId || null,
+      // Modal dasar disimpan sebagai fallback/kompatibilitas; modal yang
+      // dipakai transaksi per satuan ada di satuan[].hargaModal.
       hargaModal,
       satuanDasar: baseSatuan.namaSatuan,
       stokAwal,
@@ -470,6 +488,7 @@ export function ProductFormDialog({
       satuan: satuan.map((s) => ({
         namaSatuan: s.namaSatuan.toLowerCase(),
         konversi: s.konversi,
+        hargaModal: s.hargaModal || hargaModal * s.konversi,
         harga1: s.harga1,
         harga2: s.harga2 || s.harga1,
         harga3: s.harga3 || s.harga2 || s.harga1,
@@ -630,34 +649,28 @@ export function ProductFormDialog({
                   </button>
                 </div>
               </div>
-
-              <div>
-                <label className={labelClass}>Harga Modal (per satuan dasar)</label>
-                <PriceInput
-                  value={hargaModal}
-                  onChange={setHargaModal}
-                  ariaLabel="Harga modal"
-                  className={inputClass}
-                />
-                <p className="mt-1 text-xs text-gray-400">
-                  Harga beli dari supplier. Dipakai untuk hitung untung/rugi.
-                </p>
-              </div>
             </div>
 
             {/* Stock (only for new product) */}
             {!isEdit && (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className={labelClass}>Stok Awal</label>
+                  <label className={labelClass}>
+                    Stok Awal{' '}
+                    <span className="font-normal normal-case text-gray-400">(opsional)</span>
+                  </label>
                   <input
                     type="number"
                     inputMode="decimal"
                     value={stokAwal || ''}
                     onChange={(e) => setStokAwal(Number(e.target.value))}
-                    placeholder="0"
+                    placeholder="Kosongkan bila belum ada stok"
                     className={inputClass}
                   />
+                  <p className="mt-1 text-xs text-gray-400">
+                    Kosong/0 = stok tidak terbatas: kasir tetap bisa jual, dan stok
+                    mulai dipantau setelah Anda input stok pertama kali (stok awal/opname).
+                  </p>
                 </div>
                 <div>
                   <label className={labelClass}>Stok Minimum (peringatan)</label>
@@ -698,7 +711,7 @@ export function ProductFormDialog({
                 {satuan.map((s, index) => {
                   const baseSatuanName =
                     satuan.find((x) => x.konversi === 1 && x.namaSatuan)?.namaSatuan || '';
-                  const cost = hargaModal * s.konversi;
+                  const cost = s.hargaModal || hargaModal * s.konversi;
                   return (
                     <div
                       key={s.id}
@@ -788,8 +801,23 @@ export function ProductFormDialog({
                         </div>
                       )}
 
-                      {/* Baris 2: empat tingkatan harga */}
-                      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {/* Baris 2: modal satuan + empat tingkatan harga */}
+                      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
+                        <div>
+                          <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                            Harga Modal <span className="text-red-500">*</span>
+                          </label>
+                          <PriceInput
+                            value={s.hargaModal}
+                            onChange={(v) => handleSatuanChange(index, 'hargaModal', v)}
+                            ariaLabel={`Harga modal ${s.namaSatuan || 'satuan'}`}
+                            className="w-full rounded-lg border border-gray-300 px-2 py-2.5 text-right text-sm tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                          />
+                          <p className="mt-1 text-[11px] text-gray-400">
+                            beli per {s.namaSatuan || 'satuan'}
+                          </p>
+                        </div>
+
                         <div>
                           <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-500">
                             Harga Eceran <span className="text-red-500">*</span>
@@ -884,14 +912,7 @@ export function ProductFormDialog({
                       {s.konversi > 1 && baseSatuanName && (
                         <p className="mt-2 text-[11px] text-gray-500">
                           1 {s.namaSatuan || 'satuan'} = {formatAngka(s.konversi)}{' '}
-                          {baseSatuanName}, jadi stok dan harga modal otomatis dihitung ulang.
-                        </p>
-                      )}
-
-                      {/* Modal per satuan (untung/rugi sudah tampil di bawah tiap harga) */}
-                      {cost > 0 && s.konversi > 1 && (
-                        <p className="mt-2 text-[11px] text-gray-400">
-                          modal per {s.namaSatuan || 'satuan'}: {formatRupiah(cost)}
+                          {baseSatuanName}, jadi stok otomatis dihitung ulang.
                         </p>
                       )}
                     </div>
@@ -903,8 +924,9 @@ export function ProductFormDialog({
                 <Info className="mt-0.5 h-4 w-4 shrink-0" />
                 <p>
                   Satuan dengan <strong>konversi 1</strong> menjadi satuan dasar. Contoh: jual per
-                  kg dan per gram, maka gram konversi 1000 (1 kg = 1000 gram). H2-H4 boleh
-                  dikosongkan: otomatis mengikuti harga sebelumnya.
+                  kg dan per gram, maka gram konversi 1000 (1 kg = 1000 gram). Isi harga modal di
+                  tiap satuan (contoh: pcs 34.800, pack 345.000) supaya untung/rugi akurat.
+                  H2-H4 boleh dikosongkan: otomatis mengikuti harga sebelumnya.
                 </p>
               </div>
             </div>

@@ -48,9 +48,13 @@ export function UnitSelectionDialog({
     : undefined;
   // Kurangi stok yang sudah dipesan transaksi offline supaya kasir tidak
   // menjual melebihi stok saat jaringan mati.
+  // Stok tidak terbatas (belum pernah diinput owner) = tanpa batas.
+  const unlimited = stockRow?.stokTidakTerbatas === true;
   const stokDasarMentah = stockRow ? Number(stockRow.jumlah) : undefined;
   const stokDasar =
-    stokDasarMentah === undefined ? undefined : Math.max(0, stokDasarMentah - reservedStokDasar);
+    unlimited || stokDasarMentah === undefined
+      ? undefined
+      : Math.max(0, stokDasarMentah - reservedStokDasar);
 
   const selectedSatuan = satuans.find((s) => s.id === selectedSatuanId) || satuans[0];
   const konversi = selectedSatuan ? Number(selectedSatuan.konversi) || 1 : 1;
@@ -151,7 +155,11 @@ export function UnitSelectionDialog({
                         <p className="text-sm font-bold tabular-nums text-primary">
                           {formatRupiah(getPriceByLevel(s, tingkatHarga))}
                         </p>
-                        {sisa !== undefined && (
+                        {sisa === undefined ? (
+                          <p className="text-[11px] font-medium text-blue-600" title="Stok tidak terbatas">
+                            Stok: ∞
+                          </p>
+                        ) : (
                           <p
                             className={cn(
                               'text-[11px] font-medium tabular-nums',

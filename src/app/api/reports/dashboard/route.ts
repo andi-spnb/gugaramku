@@ -112,6 +112,9 @@ export async function GET(request: NextRequest) {
     let emptyStockCount = 0;
     products.forEach((p) => {
       const stok = p.stok[0];
+      // Stok tidak terbatas (belum pernah diinput owner) tidak dihitung
+      // habis/menipis.
+      if (stok?.stokTidakTerbatas) return;
       const jumlah = Number(stok?.jumlah || 0);
       const minimum = Number(stok?.stokMinimum || 0);
       if (jumlah <= 0) {

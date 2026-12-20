@@ -115,6 +115,8 @@ export interface ProdukSatuan {
   produkId: string;
   namaSatuan: string;
   konversi: number;
+  /** Modal khusus satuan ini (biaya beli per satuan tsb). 0 = fallback modal produk x konversi. */
+  hargaModal: number;
   harga1: number; // Eceran
   harga2: number; // Grosir
   harga3: number; // Reseller
@@ -140,6 +142,8 @@ export interface Stok {
   cabangId: string;
   jumlah: number;
   stokMinimum: number;
+  /** true = owner belum pernah input stok awal -> kasir boleh jual tanpa cek stok. */
+  stokTidakTerbatas: boolean;
   updatedAt: Date;
 }
 
@@ -447,6 +451,7 @@ export interface CartItemUnit {
   id: string;
   namaSatuan: string;
   konversi: number;
+  hargaModal: number;
   harga1: number;
   harga2: number;
   harga3: number;

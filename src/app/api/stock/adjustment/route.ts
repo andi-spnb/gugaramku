@@ -53,11 +53,13 @@ export async function POST(request: NextRequest) {
         // Opname men-set nilai absolut. Optimistic lock: update hanya bila stok
         // masih sama seperti yang dilihat — bila ada penjualan bersamaan, stok
         // berubah dan opname wajib diulang dengan data terbaru (jangan menimpa).
+        // Input stok pertama kali mematikan flag tidak terbatas: sekarang stok
+        // resmi dipantau.
         jumlahSesudah = Number(jumlah);
         if (stok) {
           const updated = await tx.stok.updateMany({
             where: { id: stok.id, jumlah: stok.jumlah },
-            data: { jumlah: jumlahSesudah },
+            data: { jumlah: jumlahSesudah, stokTidakTerbatas: false },
           });
           if (updated.count === 0) {
             throw new Error('STOK_BERUBAH');
@@ -81,19 +83,24 @@ export async function POST(request: NextRequest) {
         if (!stok) {
           if (delta < 0) throw new Error('STOK_NEGATIF');
           const created = await tx.stok.create({
-            data: { produkId, cabangId, jumlah: delta, stokMinimum: 0 },
+            data: { produkId, cabangId, jumlah: delta, stokMinimum: 0, stokTidakTerbatas: false },
           });
           jumlahSebelum = 0;
           jumlahSesudah = delta;
           stokAfter = { id: created.id, jumlah: Number(created.jumlah) };
         } else {
-          // Minus tidak boleh membuat stok negatif: guard di where-clause
+          // Minus tidak boleh membuat stok negatif: guard di where-clause.
+          // ADJUSTMENT_PLUS pada stok tidak terbatas = input stok pertama ->
+          // flag dimatikan agar mulai dipantau.
           const updated = await tx.stok.updateMany({
             where: {
               id: stok.id,
               ...(delta < 0 ? { jumlah: { gte: Number(jumlah) } } : {}),
             },
-            data: { jumlah: { increment: delta } },
+            data: {
+              jumlah: { increment: delta },
+              ...(delta > 0 ? { stokTidakTerbatas: false } : {}),
+            },
           });
           if (updated.count === 0) {
             throw new Error(delta < 0 ? 'STOK_NEGATIF' : 'STOK_BERUBAH');

@@ -173,12 +173,14 @@ export function ProductSearch({
                 const stockRow = cabangId
                   ? produk.stok?.find((s) => s.cabangId === cabangId)
                   : produk.stok?.[0];
+                // Stok tidak terbatas (belum pernah diinput owner) = jual bebas
+                const unlimited = stockRow?.stokTidakTerbatas === true;
                 const stokTotal = stockRow ? Number(stockRow.jumlah) : undefined;
                 const konversi = defaultSatuan ? Number(defaultSatuan.konversi) || 1 : 1;
                 // getStockInfo sudah mengurangi stok yang dipesan transaksi offline
                 // yang belum tersinkron, supaya kasir tidak menjual melebihi stok.
                 const infoStok = getStockInfo ? getStockInfo(produk) : null;
-                const stokEfektif = infoStok ? infoStok.total : stokTotal;
+                const stokEfektif = unlimited ? undefined : infoStok ? infoStok.total : stokTotal;
                 const stokSatuan =
                   stokEfektif === undefined ? undefined : Math.floor(stokEfektif / konversi);
                 const inCart = infoStok ? infoStok.inCart : 0;
@@ -245,7 +247,14 @@ export function ProductSearch({
 
                       {/* Stok */}
                       <div className="w-12 shrink-0 pr-1 text-right sm:w-20 sm:pr-0">
-                        {stokSatuan === undefined ? (
+                        {unlimited ? (
+                          <span
+                            className="inline-block rounded bg-blue-50 px-1.5 py-0.5 text-xs font-semibold text-blue-600"
+                            title="Stok tidak terbatas: belum ada input stok awal"
+                          >
+                            ∞
+                          </span>
+                        ) : stokSatuan === undefined ? (
                           <span className="text-xs text-gray-300">-</span>
                         ) : (
                           <span

@@ -277,11 +277,16 @@ export function KasirPage() {
       const stockRow = CABANG_ID
         ? produk.stok?.find((s) => s.cabangId === CABANG_ID)
         : produk.stok?.[0];
+      // Stok tidak terbatas: owner belum pernah input stok awal -> jual bebas
+      // (stokTersedia undefined = tanpa batas, konvensi yang sudah ada).
+      const unlimitedStok = stockRow?.stokTidakTerbatas === true;
       // Stok efektif = stok cabang - transaksi offline yang belum tersinkron.
       const stokMentah = stockRow ? Number(stockRow.jumlah) : undefined;
       const reserved = pendingReservedByProduk.get(produk.id) ?? 0;
       const stokTersedia =
-        stokMentah === undefined ? undefined : Math.max(0, stokMentah - reserved);
+        unlimitedStok || stokMentah === undefined
+          ? undefined
+          : Math.max(0, stokMentah - reserved);
 
       // Total qty (dalam satuan dasar) yang sudah ada di keranjang untuk produk ini
       const qtyInCartBase = cartItems
@@ -314,6 +319,10 @@ export function KasirPage() {
         id: s.id,
         namaSatuan: s.namaSatuan,
         konversi: Number(s.konversi),
+        hargaModal:
+          Number(s.hargaModal) > 0
+            ? Number(s.hargaModal)
+            : Number(produk.hargaModal) * (Number(s.konversi) || 1),
         harga1: Number(s.harga1),
         harga2: Number(s.harga2),
         harga3: Number(s.harga3),
@@ -342,7 +351,11 @@ export function KasirPage() {
           satuan: satuan.namaSatuan,
           konversi,
           jumlah,
-          hargaModal: Number(produk.hargaModal),
+          // Modal per satuan (bukan modal dasar) agar laba akurat.
+          hargaModal:
+            Number(satuan.hargaModal) > 0
+              ? Number(satuan.hargaModal)
+              : Number(produk.hargaModal) * konversi,
           hargaJual,
           diskon: 0,
           subtotal: jumlah * hargaJual,
@@ -501,6 +514,8 @@ export function KasirPage() {
             produkSatuanId: newUnit.id,
             satuan: newUnit.namaSatuan,
             konversi: newUnit.konversi,
+            // Modal ikut satuan baru (modal per satuan, bukan modal dasar).
+            hargaModal: newUnit.hargaModal,
             hargaJual: newHarga,
             jumlah: newJumlah,
             diskon: newDiskon,
@@ -691,6 +706,8 @@ export function KasirPage() {
           satuan: item.satuan,
           konversi: item.konversi,
           hargaModal: item.hargaModal,
+          // Modal final per satuan (bukan modal dasar) untuk hitung laba server.
+          hargaModalSatuan: item.produkId.startsWith('qs-') ? undefined : item.hargaModal,
           hargaJual: item.hargaJual,
           diskon: item.diskon,
           // Level harga asli item ini, dipertahankan bila transaksi di-hold.
@@ -940,6 +957,8 @@ export function KasirPage() {
           satuan: item.satuan,
           konversi: item.konversi,
           hargaModal: item.hargaModal,
+          // Modal final per satuan agar laba saat resume tetap akurat.
+          hargaModalSatuan: item.produkId.startsWith('qs-') ? undefined : item.hargaModal,
           hargaJual: item.hargaJual,
           diskon: item.diskon,
           // Level harga asli item ini; penting agar resume mengembalikan harga sama.
@@ -989,6 +1008,8 @@ export function KasirPage() {
                 id: d.produkSatuanId,
                 namaSatuan: d.satuan,
                 konversi: Number(d.konversi),
+                // Modal per satuan sudah tersimpan final di transaksi hold.
+                hargaModal: Number(d.hargaModal),
                 // hargaJual tersimpan sudah sesuai level saat item di-hold.
                 // Level lain diisi harga level terkait bila tersedia; UI
                 // memakai hargaJual untuk item ini.

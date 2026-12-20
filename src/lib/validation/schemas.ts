@@ -140,6 +140,10 @@ const produkSatuanSchema = z.object({
     1,
     'Konversi minimal 1'
   ),
+  // Harga modal khusus satuan ini (biaya beli per satuan tsb, mis. pcs 34.800
+  // vs pack 345.000). Opsional: bila tidak dikirim, server memakai rumus lama
+  // (modal produk x konversi) agar payload lama tetap jalan.
+  hargaModal: nonNegativeNumber.optional(),
   // Harga eceran wajib > 0: satuan berharga 0 membuat transaksi tercatat Rp 0
   // (pernah terjadi pada data lama dengan satuan "kg" tanpa harga).
   harga1: z
@@ -267,6 +271,10 @@ const transactionItemSchema = z
       .number({ error: 'Konversi harus berupa angka' })
       .min(1, 'Konversi minimal 1'),
     hargaModal: nonNegativeNumber,
+    // Modal per satuan jual (dari kolom modal satuan). Opsional: transaksi
+    // lama / client lama tidak mengirim -> server fallback ke rumus lama
+    // hargaModal x konversi.
+    hargaModalSatuan: nonNegativeNumber.optional(),
     hargaJual: nonNegativeNumber,
     diskon: nonNegativeNumber,
     // Tingkat harga per item (1-4). Transaksi lama tanpa field ini tetap lolos

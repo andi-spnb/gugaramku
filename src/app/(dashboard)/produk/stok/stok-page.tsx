@@ -35,8 +35,18 @@ const ADJUSTMENT_TYPES: { value: AdjustmentType; label: string; icon: typeof Plu
   { value: 'EXPIRED', label: 'Kadaluarsa', icon: AlertTriangle },
 ];
 
-/** Badge status stok: Habis / Menipis / Normal. */
-function StockStatusBadge({ status }: { status: string }) {
+/** Badge status stok: Tak Terbatas / Habis / Menipis / Normal. */
+function StockStatusBadge({ status, unlimited = false }: { status: string; unlimited?: boolean }) {
+  if (unlimited) {
+    return (
+      <span
+        className="rounded-full bg-blue-100 px-2 py-1 text-xs font-medium text-blue-700"
+        title="Stok tidak terbatas: belum ada input stok awal. Kasir tetap bisa menjual."
+      >
+        Tak Terbatas
+      </span>
+    );
+  }
   if (status === 'empty') {
     return <span className="rounded-full bg-red-100 px-2 py-1 text-xs font-medium text-red-700">Habis</span>;
   }
@@ -117,7 +127,8 @@ function StockDetailDialog({ item, canManage, onClose, onAdjust }: StockDetailPr
             <div className="rounded-lg bg-gray-50 p-2.5">
               <p className="text-xs text-gray-500">Stok</p>
               <p className="font-bold text-gray-900">
-                {item.jumlah} <span className="text-xs font-normal text-gray-500">{item.satuanDasar}</span>
+                {item.stokTidakTerbatas ? '∞' : item.jumlah}{' '}
+                <span className="text-xs font-normal text-gray-500">{item.satuanDasar}</span>
               </p>
             </div>
             <div className="rounded-lg bg-gray-50 p-2.5">
@@ -128,7 +139,9 @@ function StockDetailDialog({ item, canManage, onClose, onAdjust }: StockDetailPr
             </div>
             <div className="rounded-lg bg-gray-50 p-2.5">
               <p className="text-xs text-gray-500">Status</p>
-              <div className="mt-0.5"><StockStatusBadge status={item.status} /></div>
+              <div className="mt-0.5">
+                <StockStatusBadge status={item.status} unlimited={item.stokTidakTerbatas} />
+              </div>
             </div>
           </div>
 
@@ -418,9 +431,9 @@ export function StokPage() {
                       </p>
                       <div className="mt-1 flex items-center gap-2">
                         <span className="text-xs text-gray-500">
-                          Stok <b className="text-gray-900">{item.jumlah}</b> {item.satuanDasar}
+                          Stok <b className="text-gray-900">{item.stokTidakTerbatas ? '∞' : item.jumlah}</b> {item.satuanDasar}
                         </span>
-                        <StockStatusBadge status={item.status} />
+                        <StockStatusBadge status={item.status} unlimited={item.stokTidakTerbatas} />
                       </div>
                     </div>
                     <ChevronRight className="h-4 w-4 flex-shrink-0 text-gray-300" />
@@ -465,13 +478,15 @@ export function StokPage() {
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-500">{item.kategori || '-'}</td>
                         <td className="px-4 py-3 text-right">
-                          <span className="font-semibold text-gray-900">{item.jumlah}</span>
+                          <span className="font-semibold text-gray-900">{item.stokTidakTerbatas ? '∞' : item.jumlah}</span>
                           <span className="text-sm text-gray-500 ml-1">{item.satuanDasar}</span>
                         </td>
                         <td className="px-4 py-3 text-right text-sm text-gray-500">
                           {item.stokMinimum} {item.satuanDasar}
                         </td>
-                        <td className="px-4 py-3 text-center"><StockStatusBadge status={item.status} /></td>
+                        <td className="px-4 py-3 text-center">
+                          <StockStatusBadge status={item.status} unlimited={item.stokTidakTerbatas} />
+                        </td>
                         {canManage && (
                         <td className="px-4 py-3 text-right">
                           <div className="flex items-center justify-end gap-1" onClick={(event) => event.stopPropagation()}>
