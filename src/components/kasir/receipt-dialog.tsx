@@ -232,10 +232,12 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
     const serialized = elements.map((el, index) => {
       const cs = index === 0 ? previewStyle : window.getComputedStyle(el);
       // Kelas Tailwind di pratinjau tidak berlaku di iframe (tanpa stylesheet),
-      // jadi setiap properti kunci disalin eksplisit.
+      // jadi setiap properti kunci disalin eksplisit. font-size diambil dari
+      // computed style (px) sehingga style inline seperti 1.6em pada nama toko
+      // ikut tersalin dengan ukuran finalnya.
       const rule = [
         `font-family:${cs.fontFamily}`,
-        `font-size:${index === 0 ? `${scalePx}px` : cs.fontSize}`,
+        `font-size:${cs.fontSize}`,
         `font-weight:${cs.fontWeight}`,
         `font-style:${cs.fontStyle}`,
         `line-height:${cs.lineHeight}`,
@@ -377,7 +379,7 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
                 className="mx-auto mb-2 h-14 w-auto max-w-full object-contain"
               />
             )}
-            <p className="text-sm font-bold uppercase">{settings?.namaToko || 'TK.HAMZAH'}</p>
+            <p className="font-bold uppercase" style={{ fontSize: '1.6em', lineHeight: 1.15 }}>{settings?.namaToko || 'TK.HAMZAH'}</p>
             {settings?.alamat && <p className="mt-0.5">{settings.alamat}</p>}
             {settings?.telepon && <p>{settings.telepon}</p>}
           </div>

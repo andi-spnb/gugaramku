@@ -54,6 +54,8 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   }
 
   items.push(
+    // Nama toko paling besar: 2x lebar + 2x tinggi (ESC/POS max 8x, 2x2 sudah
+    // cukup besar dan aman untuk nama toko panjang di kertas 58mm).
     { type: 'text', value: cleanText(settings?.namaToko, 'TK.HAMZAH').toLocaleUpperCase('id-ID'), style: { ...centered, bold: true, widthMultiplier: 2, heightMultiplier: 2 } },
   );
   if (settings?.alamat) items.push({ type: 'text', value: cleanText(settings.alamat), style: centered });
