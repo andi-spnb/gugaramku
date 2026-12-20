@@ -50,6 +50,8 @@ export async function GET() {
       logo: settings.logo,
       footerStruk: settings.footerStruk,
       printerSize: settings.printerSize,
+      receiptFont: settings.receiptFont,
+      receiptTextScale: settings.receiptTextScale,
       autoLogoutMenit: settings.autoLogoutMenit,
       qrisImage: settings.qrisImage,
       rekeningBank,
@@ -95,6 +97,8 @@ export async function PUT(request: NextRequest) {
       logo,
       footerStruk,
       printerSize,
+      receiptFont,
+      receiptTextScale,
       autoLogoutMenit,
       qrisImage,
       rekeningBank,
@@ -112,6 +116,8 @@ export async function PUT(request: NextRequest) {
     if (logo !== undefined) updateData.logo = logo || null;
     if (footerStruk !== undefined) updateData.footerStruk = footerStruk || '';
     if (printerSize !== undefined) updateData.printerSize = printerSize;
+    if (receiptFont !== undefined) updateData.receiptFont = receiptFont;
+    if (receiptTextScale !== undefined) updateData.receiptTextScale = receiptTextScale;
     if (autoLogoutMenit !== undefined) updateData.autoLogoutMenit = autoLogoutMenit;
     if (qrisImage !== undefined) updateData.qrisImage = qrisImage || null;
     if (rekeningBank !== undefined) {
@@ -133,6 +139,8 @@ export async function PUT(request: NextRequest) {
           logo: logo || null,
           footerStruk: footerStruk || 'Terima kasih telah berbelanja',
           printerSize: printerSize || '58mm',
+          receiptFont: receiptFont || 'monospace',
+          receiptTextScale: receiptTextScale || 1,
           autoLogoutMenit: autoLogoutMenit || 30,
           qrisImage: qrisImage || null,
           rekeningBank: JSON.stringify(rekeningBank || []),
@@ -166,6 +174,8 @@ export async function PUT(request: NextRequest) {
       logo: settings.logo,
       footerStruk: settings.footerStruk,
       printerSize: settings.printerSize,
+      receiptFont: settings.receiptFont,
+      receiptTextScale: settings.receiptTextScale,
       autoLogoutMenit: settings.autoLogoutMenit,
       qrisImage: settings.qrisImage,
       rekeningBank: parsedRekeningBank,

@@ -425,6 +425,8 @@ export interface PengaturanToko {
   logo?: string | null;
   footerStruk?: string | null;
   printerSize: PrinterSize;
+  receiptFont?: 'monospace' | 'sans' | 'serif';
+  receiptTextScale?: number;
   autoLogoutMenit: number;
   qrisImage?: string | null;
   rekeningBank?: RekeningBank[] | null;

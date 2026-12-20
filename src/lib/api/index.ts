@@ -998,6 +998,8 @@ export interface StoreSettings {
   logo: string | null;
   footerStruk: string | null;
   printerSize: '58mm' | '80mm';
+  receiptFont?: 'monospace' | 'sans' | 'serif';
+  receiptTextScale?: number;
   autoLogoutMenit: number;
   qrisImage: string | null;
   rekeningBank: RekeningBank[];
@@ -1027,6 +1029,8 @@ export interface UpdateSettingsParams {
   logo?: string | null;
   footerStruk?: string;
   printerSize?: '58mm' | '80mm';
+  receiptFont?: 'monospace' | 'sans' | 'serif';
+  receiptTextScale?: number;
   autoLogoutMenit?: number;
   qrisImage?: string | null;
   rekeningBank?: RekeningBank[];

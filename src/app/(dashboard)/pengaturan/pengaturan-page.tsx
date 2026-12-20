@@ -44,6 +44,8 @@ export function PengaturanPage() {
   const [email, setEmail] = useState('');
   const [footerStruk, setFooterStruk] = useState('');
   const [printerSize, setPrinterSize] = useState<'58mm' | '80mm'>('58mm');
+  const [receiptFont, setReceiptFont] = useState<'monospace' | 'sans' | 'serif'>('monospace');
+  const [receiptTextScale, setReceiptTextScale] = useState(1);
   const [autoLogoutMenit, setAutoLogoutMenit] = useState(30);
   const [rekeningBank, setRekeningBank] = useState<RekeningBank[]>([]);
   const [qrisImage, setQrisImage] = useState<string | null>(null);
@@ -72,6 +74,8 @@ export function PengaturanPage() {
         email !== (settings.email || '') ||
         footerStruk !== (settings.footerStruk || '') ||
         printerSize !== (settings.printerSize || '58mm') ||
+        receiptFont !== ((settings as { receiptFont?: 'monospace' | 'sans' | 'serif' }).receiptFont || 'monospace') ||
+        receiptTextScale !== ((settings as { receiptTextScale?: number }).receiptTextScale || 1) ||
         autoLogoutMenit !== (settings.autoLogoutMenit || 30) ||
         (qrisImage || '') !== (settings.qrisImage || '') ||
         JSON.stringify(rekeningBank) !== JSON.stringify(settings.rekeningBank || []))
@@ -106,6 +110,8 @@ export function PengaturanPage() {
       setEmail(settings.email || '');
       setFooterStruk(settings.footerStruk || '');
       setPrinterSize(settings.printerSize || '58mm');
+      setReceiptFont((settings as { receiptFont?: 'monospace' | 'sans' | 'serif' }).receiptFont || 'monospace');
+      setReceiptTextScale((settings as { receiptTextScale?: number }).receiptTextScale || 1);
       setAutoLogoutMenit(settings.autoLogoutMenit || 30);
       setRekeningBank(settings.rekeningBank || []);
       setQrisImage(settings.qrisImage || null);
@@ -126,6 +132,8 @@ export function PengaturanPage() {
         email,
         footerStruk,
         printerSize,
+        receiptFont,
+        receiptTextScale,
         autoLogoutMenit,
         rekeningBank,
         qrisImage,
@@ -344,6 +352,61 @@ export function PengaturanPage() {
                     <p className="font-medium">{size}</p>
                   </button>
                 ))}
+              </div>
+            </div>
+
+            {/* Font & skala teks struk (khusus cetak lewat browser/PDF) */}
+            <div className="space-y-4 rounded-lg border border-gray-200 p-4">
+              <div>
+                <label className="mb-2 block text-sm font-medium text-gray-700">
+                  Font Struk (cetak browser/PDF)
+                </label>
+                <div className="flex gap-2">
+                  {([
+                    { value: 'monospace', label: 'Mono ( thermal )' },
+                    { value: 'sans', label: 'Sans ( modern )' },
+                    { value: 'serif', label: 'Serif ( klasik )' },
+                  ] as const).map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setReceiptFont(opt.value)}
+                      className={`flex-1 rounded-lg border-2 px-3 py-2 text-xs font-medium transition-colors ${
+                        receiptFont === opt.value
+                          ? 'border-primary bg-primary/5 text-primary'
+                          : 'border-gray-200 text-gray-600 hover:border-gray-300'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-1 text-xs text-gray-500">
+                  Mono paling tajam untuk printer thermal; Sans lebih halus untuk PDF.
+                </p>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-medium text-gray-700">
+                  Ukuran Teks Struk: {receiptTextScale.toFixed(2)}x
+                </label>
+                <input
+                  type="range"
+                  min="0.75"
+                  max="2"
+                  step="0.05"
+                  value={receiptTextScale}
+                  onChange={(e) => setReceiptTextScale(Number(e.target.value))}
+                  className="w-full accent-primary"
+                />
+                <div className="mt-1 flex justify-between text-xs text-gray-500">
+                  <span>Kecil (0.75x)</span>
+                  <span>Normal (1x)</span>
+                  <span>Besar (2x)</span>
+                </div>
+                <p className="mt-1 text-xs text-gray-500">
+                  Naikkan bila hasil cetak thermal terasa terlalu kecil. Pratinjau struk ikut berubah.
+                </p>
               </div>
             </div>
 

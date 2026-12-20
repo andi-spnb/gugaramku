@@ -12,6 +12,10 @@ export interface ReceiptStoreSettings {
   telepon?: string | null;
   footerStruk?: string | null;
   printerSize?: string;
+  /** Font struk saat cetak lewat browser/PDF. */
+  receiptFont?: 'monospace' | 'sans' | 'serif';
+  /** Skala teks struk saat cetak lewat browser/PDF (default 1). */
+  receiptTextScale?: number;
 }
 
 export interface ReceiptItem {
@@ -209,17 +213,23 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
     }
 
     const width = printerSize === '80mm' ? '80mm' : '58mm';
-    const styles = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
-      .map((el) => el.outerHTML)
-      .join('\n');
+    const font = settings?.receiptFont === 'sans'
+      ? "'Roboto', 'Arial', sans-serif"
+      : settings?.receiptFont === 'serif'
+        ? "'Tinos', 'Times New Roman', serif"
+        : "'Courier New', monospace";
+    const scale = Math.min(2, Math.max(0.75, Number(settings?.receiptTextScale) || 1));
 
     doc.open();
     doc.write(`<!doctype html><html><head><meta charset="utf-8">
-      <title>Struk</title>${styles}
+      <title>Struk</title>
       <style>
         @page { size: ${width} auto; margin: 0; }
         html, body { margin: 0; padding: 0; background: #fff; }
-        body { width: ${width}; padding: 2mm; font-family: 'Courier New', monospace; font-size: 10px; line-height: 1.2; }
+        body { width: ${width}; padding: 2mm; font-family: ${font}; font-size: ${12 * scale}px; line-height: 1.25; color: #000; }
+        /* Ukuran font mengikuti skala; utilitas Tailwind di-preview tidak relevan di cetak. */
+        .receipt-print-area { width: 100% !important; padding: 0 !important; margin: 0 !important; font-size: inherit !important; }
+        .receipt-print-area p { margin: 0; }
       </style>
       </head><body>${area.outerHTML}</body></html>`);
     doc.close();
@@ -274,8 +284,17 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
         {/* Receipt preview */}
         <div
           ref={printRef}
-          className="receipt-print-area mx-auto my-4 overflow-y-auto bg-white p-4 font-mono text-xs text-gray-900"
-          style={{ width: paperWidth }}
+          className="receipt-print-area mx-auto my-4 overflow-y-auto bg-white text-gray-900"
+          style={{
+            width: paperWidth,
+            fontFamily: settings?.receiptFont === 'sans'
+              ? "'Roboto', 'Arial', sans-serif"
+              : settings?.receiptFont === 'serif'
+                ? "'Tinos', 'Times New Roman', serif"
+                : "'Courier New', monospace",
+            fontSize: `${12 * (Math.min(2, Math.max(0.75, Number(settings?.receiptTextScale)) || 1))}px`,
+            lineHeight: 1.25,
+          }}
         >
           {/* Header toko */}
           <div className="text-center">

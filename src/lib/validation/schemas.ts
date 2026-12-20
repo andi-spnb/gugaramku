@@ -360,6 +360,8 @@ export const updateSettingsSchema = z.object({
   logo: z.string().nullish(),
   footerStruk: z.string().max(500).optional(),
   printerSize: z.enum(['58mm', '80mm']).optional(),
+  receiptFont: z.enum(['monospace', 'sans', 'serif']).optional(),
+  receiptTextScale: z.number().min(0.75).max(2).optional(),
   autoLogoutMenit: z
     .number({ error: 'Auto logout harus berupa angka' })
     .int()

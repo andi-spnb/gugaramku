@@ -432,6 +432,8 @@ model PengaturanToko {
   logo            String?
   footerStruk     String?  @map("footer_struk")
   printerSize     String   @default("58mm") @map("printer_size") // 58mm, 80mm
+  receiptFont     String   @default("monospace") @map("receipt_font") // monospace, sans, serif
+  receiptTextScale Decimal @default(1.0) @map("receipt_text_scale") @db.Decimal(3, 2)
   autoLogoutMenit Int      @default(30) @map("auto_logout_menit")
   qrisImage       String?  @map("qris_image")
   rekeningBank    String?  @map("rekening_bank") // JSON string
