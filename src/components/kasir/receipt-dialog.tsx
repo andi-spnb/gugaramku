@@ -10,6 +10,7 @@ export interface ReceiptStoreSettings {
   namaToko: string;
   alamat?: string | null;
   telepon?: string | null;
+  logo?: string | null;
   footerStruk?: string | null;
   printerSize?: string;
   /** Font struk saat cetak lewat browser/PDF. */
@@ -298,6 +299,14 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
         >
           {/* Header toko */}
           <div className="text-center">
+            {settings?.logo && (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={settings.logo}
+                alt="Logo toko"
+                className="mx-auto mb-2 h-14 w-auto max-w-full object-contain"
+              />
+            )}
             <p className="text-sm font-bold uppercase">{settings?.namaToko || 'TK.HAMZAH'}</p>
             {settings?.alamat && <p className="mt-0.5">{settings.alamat}</p>}
             {settings?.telepon && <p>{settings.telepon}</p>}
@@ -316,8 +325,10 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
 
           {/* Info transaksi */}
           <div className="space-y-0.5">
-            <p>No: {data.nomor}</p>
-            <p>Tanggal: {formatTanggal(data.tanggal)}</p>
+            <div className="flex justify-between gap-2">
+              <span>No: {data.nomor}</span>
+              <span className="whitespace-nowrap">{formatTanggal(data.tanggal)}</span>
+            </div>
             {data.kasirNama && <p>Kasir: {data.kasirNama}</p>}
           </div>
 
@@ -374,18 +385,26 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
             )}
           </div>
 
+          <div className="my-2 border-t border-dashed border-gray-400" />
+
+          {/* Footer resi */}
+          <div className="text-center">
+            <p className="font-bold uppercase">Terima kasih telah berbelanja</p>
+            {settings?.footerStruk && settings.footerStruk.trim() !== 'Terima kasih telah berbelanja' && (
+              <p className="mt-0.5 whitespace-pre-line">{settings.footerStruk}</p>
+            )}
+            <p className="mt-1 text-[10px] leading-snug">
+              Struk ini adalah bukti pembayaran yang sah.
+              <br />
+              Barang yang sudah dibeli tidak dapat dikembalikan
+              kecuali sesuai ketentuan toko.
+            </p>
+          </div>
+
           {data.pending && (
             <p className="mt-2 text-center text-[10px] leading-snug">
               Simpan struk ini. Nomor resmi muncul setelah transaksi terkirim ke server.
             </p>
-          )}
-
-          {/* Footer */}
-          {settings?.footerStruk && (
-            <>
-              <div className="my-2 border-t border-dashed border-gray-400" />
-              <p className="whitespace-pre-line text-center">{settings.footerStruk}</p>
-            </>
           )}
         </div>
 

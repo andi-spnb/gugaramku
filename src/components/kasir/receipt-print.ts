@@ -42,20 +42,64 @@ function lineItems(item: ReceiptLine): PrintItem[] {
 export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptStoreSettings | null): ReceiptPrintJob {
   validateReceiptPrintJob(receipt, settings);
   const centered = { align: 'center' as const };
-  const items: PrintItem[] = [
+  const items: PrintItem[] = [];
+
+  // Logo toko (gambar hitam-putih, dipusatkan) bila sudah diunggah di pengaturan.
+  if (settings?.logo) {
+    items.push({
+      type: 'image',
+      image: { url: settings.logo },
+      render: { align: 'center', dithering: 'floyd_steinberg', cut: false },
+    });
+  }
+
+  items.push(
     { type: 'text', value: cleanText(settings?.namaToko, 'TK.HAMZAH').toLocaleUpperCase('id-ID'), style: { ...centered, bold: true, widthMultiplier: 2, heightMultiplier: 2 } },
-  ];
+  );
   if (settings?.alamat) items.push({ type: 'text', value: cleanText(settings.alamat), style: centered });
   if (settings?.telepon) items.push({ type: 'text', value: cleanText(settings.telepon), style: centered });
-  items.push({ type: 'divider', char: '-' }, { type: 'text', value: `No: ${cleanText(receipt.nomor)}` }, { type: 'text', value: `Tanggal: ${receipt.tanggal.toLocaleString('id-ID')}` });
+  items.push({ type: 'divider', char: '-' });
+  items.push({ type: 'text', value: `No: ${cleanText(receipt.nomor)}` });
+  items.push({ type: 'text', value: `Tanggal: ${receipt.tanggal.toLocaleString('id-ID')}` });
   if (receipt.kasirNama) items.push({ type: 'text', value: `Kasir: ${cleanText(receipt.kasirNama)}` });
   items.push({ type: 'divider', char: '-' });
   for (const line of receipt.items) items.push(...lineItems(line));
-  items.push({ type: 'divider', char: '-' }, { type: 'text', value: `Subtotal: ${formatRupiah(receipt.subtotal)}` });
+  items.push({ type: 'divider', char: '-' });
+  items.push({ type: 'text', value: `Subtotal: ${formatRupiah(receipt.subtotal)}` });
   if (receipt.diskon > 0) items.push({ type: 'text', value: `Diskon: -${formatRupiah(receipt.diskon)}` });
-  items.push({ type: 'text', value: `TOTAL: ${formatRupiah(receipt.total)}`, style: { bold: true, widthMultiplier: 2 } }, { type: 'text', value: `${cleanText(receipt.metodeBayar)}: ${formatRupiah(receipt.jumlahBayar)}` });
+  items.push({ type: 'text', value: `TOTAL: ${formatRupiah(receipt.total)}`, style: { bold: true, widthMultiplier: 2 } });
+  items.push({ type: 'text', value: `${cleanText(receipt.metodeBayar)}: ${formatRupiah(receipt.jumlahBayar)}` });
   if (receipt.metodeBayar === 'TUNAI') items.push({ type: 'text', value: `Kembalian: ${formatRupiah(receipt.kembalian)}` });
-  if (settings?.footerStruk) items.push({ type: 'divider', char: '-' }, { type: 'text', value: cleanText(settings.footerStruk), style: centered });
+
+  // Footer resi.
+  items.push({ type: 'divider', char: '-' });
+  items.push({ type: 'text', value: 'TERIMA KASIH TELAH BERBELANJA', style: { ...centered, bold: true } });
+  if (settings?.footerStruk && settings.footerStruk !== 'Terima kasih telah berbelanja') {
+    items.push({ type: 'text', value: cleanText(settings.footerStruk), style: centered });
+  }
+  items.push(
+    { type: 'text', value: 'Struk ini adalah bukti pembayaran yang sah.', style: centered },
+    { type: 'text', value: 'Barang yang sudah dibeli tidak dapat', style: centered },
+    { type: 'text', value: 'dikembalikan kecuali sesuai ketentuan toko.', style: centered },
+  );
+
+  // Barcode nomor transaksi supaya mudah dipindai saat penukaran/retur.
+  const nomorResi = cleanText(receipt.nomor);
+  if (/^[A-Z0-9-]{4,20}$/.test(nomorResi)) {
+    items.push({
+      type: 'barcode',
+      value: nomorResi,
+      symbology: 'CODE128',
+      height: 60,
+      hri: 'below',
+      align: 'center',
+    });
+  }
+
+  if (receipt.pending) {
+    items.push({ type: 'text', value: 'STRUK SEMENTARA - BELUM TERSINKRON', style: { ...centered, bold: true } });
+  }
+
   items.push({ type: 'feed', lines: 3 }, { type: 'cut', mode: 'partial', feedBefore: 3 });
   return { paper: settings?.printerSize === '80mm' ? '80mm' : '58mm', items };
 }
