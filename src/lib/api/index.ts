@@ -185,6 +185,8 @@ export interface CreateProductParams {
     harga2: number;
     harga3: number;
     harga4: number;
+    /** JSON string tingkat 5+: {"5": 25000, "6": 24000} */
+    hargaTingkat?: string | null;
     isDefault?: boolean;
   }>;
 }
@@ -1017,6 +1019,31 @@ export interface PriceLevel {
   nama: string;
   warna: string;
   deskripsi: string | null;
+}
+
+export interface UpdatePriceLevelParams {
+  tingkat: number;
+  nama: string;
+  warna?: string;
+  deskripsi?: string | null;
+}
+
+export async function updatePriceLevel(
+  params: UpdatePriceLevelParams
+): Promise<ApiResponse<PriceLevel>> {
+  return fetchApi<PriceLevel>('/pengaturan-harga', {
+    method: 'PUT',
+    body: JSON.stringify(params),
+  });
+}
+
+export async function createPriceLevel(
+  params: UpdatePriceLevelParams
+): Promise<ApiResponse<PriceLevel>> {
+  return fetchApi<PriceLevel>('/pengaturan-harga', {
+    method: 'POST',
+    body: JSON.stringify(params),
+  });
 }
 
 export async function getPriceLevels(): Promise<ApiResponse<PriceLevel[]>> {

@@ -134,6 +134,21 @@ function CartItemRow({
   }, [isUnitDropdownOpen, isLevelDropdownOpen]);
 
   const getPriceForUnit = (unit: CartItemUnit, tingkat: number): number => {
+    // Tingkat 1-4 memakai kolom reguler; 5+ memakai JSON hargaTingkat
+    // (fallback berantai ke tingkat lebih rendah, sama dengan getPriceByLevel).
+    if (tingkat >= 5) {
+      let parsed: Record<string, number> = {};
+      try {
+        parsed = unit.hargaTingkat ? JSON.parse(unit.hargaTingkat) : {};
+      } catch {
+        parsed = {};
+      }
+      for (let t = tingkat; t >= 1; t--) {
+        const v = Number(parsed[String(t)]);
+        if (Number.isFinite(v) && v > 0) return v;
+      }
+      return unit.harga4 || unit.harga3 || unit.harga2 || unit.harga1;
+    }
     switch (tingkat) {
       case 1: return unit.harga1;
       case 2: return unit.harga2;

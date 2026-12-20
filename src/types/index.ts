@@ -121,6 +121,8 @@ export interface ProdukSatuan {
   harga2: number; // Grosir
   harga3: number; // Reseller
   harga4: number; // Distributor
+  /** JSON string tingkat 5+: {"5": 25000, "6": 24000} */
+  hargaTingkat?: string | null;
   isDefault: boolean;
   urutan: number;
   createdAt: Date;
@@ -456,6 +458,8 @@ export interface CartItemUnit {
   harga2: number;
   harga3: number;
   harga4: number;
+  /** JSON string tingkat 5+: {"5": 25000, "6": 24000} */
+  hargaTingkat?: string | null;
 }
 
 export interface CartItem {

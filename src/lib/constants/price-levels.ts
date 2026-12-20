@@ -11,6 +11,27 @@ export interface PriceLevelConfig {
   deskripsi: string;
 }
 
+/** Batas maksimal tingkatan harga (kolom harga1..harga4 + hargaTingkat JSON). */
+export const MAX_PRICE_LEVEL = 10;
+
+/** Warna default untuk tingkat baru (5+). */
+export const DEFAULT_LEVEL_COLORS = [
+  '#3498db', // 1 biru
+  '#27ae60', // 2 hijau
+  '#f39c12', // 3 oranye
+  '#9b59b6', // 4 ungu
+  '#e74c3c', // 5 merah
+  '#1abc9c', // 6 teal
+  '#e67e22', // 7 jingga
+  '#34495e', // 8 abu gelap
+  '#16a085', // 9 hijau tua
+  '#c0392b', // 10 merah tua
+];
+
+/**
+ * Konfigurasi tingkatan harga GuGaramKu
+ */
+
 export const PRICE_LEVELS: PriceLevelConfig[] = [
   {
     tingkat: 1,
@@ -51,6 +72,20 @@ export const PRICE_LEVELS: PriceLevelConfig[] = [
  */
 export function getPriceLevelConfig(tingkat: number): PriceLevelConfig | undefined {
   return PRICE_LEVELS.find((level) => level.tingkat === tingkat);
+}
+
+/** Konfigurasi untuk tingkat 5+ yang tidak ada di PRICE_LEVELS statis. */
+export function getDynamicLevelConfig(tingkat: number): PriceLevelConfig {
+  const staticConfig = getPriceLevelConfig(tingkat);
+  if (staticConfig) return staticConfig;
+  return {
+    tingkat,
+    key: `harga${tingkat}`,
+    namaDefault: `Tingkat ${tingkat}`,
+    warna: DEFAULT_LEVEL_COLORS[tingkat - 1] || '#6b7280',
+    shortcut: `F${tingkat}`,
+    deskripsi: `Tingkatan harga ${tingkat}`,
+  };
 }
 
 /**
@@ -100,10 +135,20 @@ export function getPriceLevelClass(tingkat: number, isActive: boolean = false): 
 }
 
 /**
- * Mendapatkan harga dari objek produk satuan berdasarkan tingkat
+ * Mendapatkan harga dari objek produk satuan berdasarkan tingkat.
+ * Tingkat 1-4 memakai kolom reguler harga1..harga4; tingkat 5+ memakai
+ * kolom JSON `hargaTingkat` ({"5": 25000}) yang di-fallback berantai ke
+ * tingkat sebelumnya bila kosong (pola yang sama dengan harga1..harga4).
  */
 export function getPriceByLevel(
-  produkSatuan: { harga1: number; harga2: number; harga3: number; harga4: number },
+  produkSatuan: {
+    harga1: number;
+    harga2: number;
+    harga3: number;
+    harga4: number;
+    /** JSON string tingkat 5+: {"5": angka, "6": angka, ...} */
+    hargaTingkat?: string | null;
+  },
   tingkat: number
 ): number {
   switch (tingkat) {
@@ -115,7 +160,46 @@ export function getPriceByLevel(
       return produkSatuan.harga3;
     case 4:
       return produkSatuan.harga4;
-    default:
-      return produkSatuan.harga1;
+    default: {
+      if (tingkat < 5) return produkSatuan.harga1;
+      // Tingkat 5+: baca dari JSON, fallback ke tingkat lebih rendah.
+      let parsed: Record<string, number> = {};
+      try {
+        parsed = produkSatuan.hargaTingkat ? JSON.parse(produkSatuan.hargaTingkat) : {};
+      } catch {
+        parsed = {};
+      }
+      for (let t = tingkat; t >= 1; t--) {
+        const v = Number(parsed[String(t)]);
+        if (Number.isFinite(v) && v > 0) return v;
+      }
+      // Belum ada sama sekali di JSON: fallback ke harga4/harga3/harga2/harga1
+      return (
+        produkSatuan.harga4 ||
+        produkSatuan.harga3 ||
+        produkSatuan.harga2 ||
+        produkSatuan.harga1
+      );
+    }
   }
+}
+
+/** Simpan harga satu tingkat ke dalam string JSON hargaTingkat (tingkat 5+). */
+export function setHargaTingkat(
+  existing: string | null | undefined,
+  tingkat: number,
+  value: number
+): string {
+  let parsed: Record<string, number> = {};
+  try {
+    parsed = existing ? JSON.parse(existing) : {};
+  } catch {
+    parsed = {};
+  }
+  if (value > 0) {
+    parsed[String(tingkat)] = value;
+  } else {
+    delete parsed[String(tingkat)];
+  }
+  return JSON.stringify(parsed);
 }

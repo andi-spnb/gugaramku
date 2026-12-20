@@ -86,8 +86,28 @@ export async function POST(request: NextRequest) {
     const satuanMap = new Map(satuanRecords.map((s) => [s.id, s]));
 
     const tingkat = Number(body.tingkatHarga) || 1;
-    const hargaField = (tingkat === 2 ? 'harga2' : tingkat === 3 ? 'harga3' : tingkat === 4 ? 'harga4' : 'harga1') as
-      'harga1' | 'harga2' | 'harga3' | 'harga4';
+
+    // Tingkat 5+: harga tersimpan di kolom JSON `hargaTingkat` ({"5": 25000}).
+    // Fallback berantai: tingkat diminta -> tingkat lebih rendah -> harga4..harga1.
+    const hargaUntukTingkat = (satuan: (typeof satuanRecords)[number], t: number): number => {
+      if (t >= 5) {
+        let map: Record<string, number> = {};
+        try { map = satuan.hargaTingkat ? JSON.parse(satuan.hargaTingkat) : {}; } catch { map = {}; }
+        for (let k = t; k >= 5; k--) {
+          const v = map[String(k)];
+          if (v !== undefined && v !== null && Number(v) > 0) return Number(v);
+        }
+        // fallback ke harga1-4
+        for (let k = 4; k >= 1; k--) {
+          const v = Number(satuan[`harga${k}` as 'harga1' | 'harga2' | 'harga3' | 'harga4']);
+          if (v > 0) return v;
+        }
+        return 0;
+      }
+      const field = (t === 2 ? 'harga2' : t === 3 ? 'harga3' : t === 4 ? 'harga4' : 'harga1') as
+        'harga1' | 'harga2' | 'harga3' | 'harga4';
+      return Number(satuan[field]) || 0;
+    };
 
     // Susun detail dengan harga dari database
     interface PreparedItem {
@@ -152,9 +172,7 @@ export async function POST(request: NextRequest) {
       // Harga resmi dari DB sesuai tingkat harga ASLI item (bukan tingkat global),
       // agar transaksi hasil resume hold tetap memakai level harga saat item ditambahkan.
       const itemTingkat = Number(item.tingkatHarga ?? tingkat) || 1;
-      const hargaField = (itemTingkat === 2 ? 'harga2' : itemTingkat === 3 ? 'harga3' : itemTingkat === 4 ? 'harga4' : 'harga1') as
-        'harga1' | 'harga2' | 'harga3' | 'harga4';
-      const hargaJual = Number(satuan[hargaField]);
+      const hargaJual = hargaUntukTingkat(satuan, itemTingkat);
       // Modal per satuan: pakai modal khusus satuan bila terisi (> 0);
       // fallback rumus lama (modal produk x konversi) untuk data lama.
       const konversiSatuan = Number(satuan.konversi) || 1;

@@ -128,6 +128,10 @@ model ProdukSatuan {
   harga2     Decimal @default(0) @db.Decimal(14, 2) @map("harga_2")
   harga3     Decimal @default(0) @db.Decimal(14, 2) @map("harga_3")
   harga4     Decimal @default(0) @db.Decimal(14, 2) @map("harga_4")
+  // Tingkat harga tambahan (5+) sebagai JSON: {"5": 25000, "6": 24000}.
+  // Tingkat 1-4 tetap memakai kolom reguler di atas; fallback berantai
+  // di getPriceByLevel() membuat tingkat kosong mengikuti tingkat sebelumnya.
+  hargaTingkat String? @map("harga_tingkat")
   isDefault  Boolean @default(false) @map("is_default")
   urutan     Int     @default(0)
   createdAt  DateTime @default(now()) @map("created_at")

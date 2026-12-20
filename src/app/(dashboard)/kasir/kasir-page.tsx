@@ -26,7 +26,7 @@ import { CameraScanDialog } from '@/components/kasir/camera-scan-dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { toast } from 'sonner';
 import { generateUUID } from '@/lib/utils';
-import { getPriceByLevel, getPriceLevelConfig } from '@/lib/constants/price-levels';
+import { getPriceByLevel, getDynamicLevelConfig } from '@/lib/constants/price-levels';
 import {
   useCreateTransaction,
   useHoldTransaction,
@@ -123,7 +123,7 @@ export function KasirPage() {
   const priceLevels = useMemo(() => {
     if (dbPriceLevels && dbPriceLevels.length > 0) {
       return dbPriceLevels.map((l) => {
-        const fallback = getPriceLevelConfig(l.tingkat);
+        const fallback = getDynamicLevelConfig(l.tingkat);
         return {
           tingkat: l.tingkat,
           nama: l.nama,
@@ -327,6 +327,7 @@ export function KasirPage() {
         harga2: Number(s.harga2),
         harga3: Number(s.harga3),
         harga4: Number(s.harga4),
+        hargaTingkat: s.hargaTingkat || null,
       }));
 
       if (existingIndex > -1) {

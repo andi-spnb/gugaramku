@@ -45,6 +45,9 @@ import {
   updateProfile,
   type UpdateProfileParams,
   getPriceLevels,
+  updatePriceLevel,
+  createPriceLevel,
+  type UpdatePriceLevelParams,
   type PriceLevel,
   getUsers,
   createUser,
@@ -781,6 +784,29 @@ export function usePriceLevels() {
       return response.data!;
     },
     staleTime: 10 * 60 * 1000,
+  });
+}
+
+/** Simpan satu tingkat harga (rename label / ganti warna / tambah tingkat baru). */
+export function useSavePriceLevel() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (params: UpdatePriceLevelParams) => {
+      // PUT saat tingkat sudah ada, POST saat tingkat baru.
+      const isUpdate = params.tingkat <= 4;
+      const response = isUpdate
+        ? await updatePriceLevel(params)
+        : await createPriceLevel(params);
+      if (!response.success) {
+        throw new Error(response.error?.message || 'Gagal menyimpan tingkatan harga');
+      }
+      return response.data!;
+    },
+    onSuccess: () => {
+      // Kasir & form produk membaca cache yang sama — invalidasi agar label baru langsung tampil.
+      void queryClient.invalidateQueries({ queryKey: ['price-levels'] });
+    },
   });
 }
 

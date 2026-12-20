@@ -14,12 +14,14 @@ import {
   Receipt,
   Upload,
   CheckCircle2,
+  Tags,
 } from 'lucide-react';
 import { useSettings, useUpdateSettings } from '@/hooks/use-api';
 import { toast } from 'sonner';
 import type { RekeningBank } from '@/lib/api';
+import { PengaturanHargaTab } from '@/components/pengaturan/pengaturan-harga-tab';
 
-type Tab = 'toko' | 'struk' | 'pembayaran';
+type Tab = 'toko' | 'struk' | 'pembayaran' | 'harga';
 
 const BANK_OPTIONS = [
   'BCA',
@@ -179,6 +181,7 @@ export function PengaturanPage() {
 
   const tabs = [
     { id: 'toko' as Tab, label: 'Profil Toko', icon: Store },
+    { id: 'harga' as Tab, label: 'Tingkatan Harga', icon: Tags },
     { id: 'struk' as Tab, label: 'Struk & Printer', icon: Receipt },
     { id: 'pembayaran' as Tab, label: 'Pembayaran', icon: CreditCard },
   ];
@@ -327,6 +330,9 @@ export function PengaturanPage() {
             </div>
           </div>
         )}
+
+        {/* Tingkatan Harga Tab */}
+        {activeTab === 'harga' && <PengaturanHargaTab />}
 
         {/* Struk & Printer Tab */}
         {activeTab === 'struk' && (

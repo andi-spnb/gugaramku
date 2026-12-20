@@ -79,13 +79,17 @@ describe('createTransactionSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('menolak tingkatHarga di luar 1-4', () => {
+  it('menolak tingkatHarga di luar 1-10', () => {
     expect(
       createTransactionSchema.safeParse({ ...validTransaction, tingkatHarga: 0 }).success
     ).toBe(false);
     expect(
-      createTransactionSchema.safeParse({ ...validTransaction, tingkatHarga: 5 }).success
+      createTransactionSchema.safeParse({ ...validTransaction, tingkatHarga: 11 }).success
     ).toBe(false);
+    // Tingkat 5-10 sekarang valid (tingkatan harga bisa ditambah owner)
+    expect(
+      createTransactionSchema.safeParse({ ...validTransaction, tingkatHarga: 5 }).success
+    ).toBe(true);
   });
 
   it('menolak jumlahBayar negatif', () => {

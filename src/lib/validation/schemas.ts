@@ -152,6 +152,9 @@ const produkSatuanSchema = z.object({
   harga2: nonNegativeNumber.optional(),
   harga3: nonNegativeNumber.optional(),
   harga4: nonNegativeNumber.optional(),
+  // Tingkat harga 5+ sebagai JSON string ({"5": 25000, "6": 24000}).
+  // Strict schema membuang field di luar daftar ini, jadi wajib didaftarkan.
+  hargaTingkat: optionalText(500).nullish(),
   isDefault: z.boolean().optional(),
   urutan: z.number().int().min(0).optional(),
 });
@@ -277,13 +280,13 @@ const transactionItemSchema = z
     hargaModalSatuan: nonNegativeNumber.optional(),
     hargaJual: nonNegativeNumber,
     diskon: nonNegativeNumber,
-    // Tingkat harga per item (1-4). Transaksi lama tanpa field ini tetap lolos
+    // Tingkat harga per item (1-10). Transaksi lama tanpa field ini tetap lolos
     // dan memakai tingkat harga header sebagai fallback di server/UI.
     tingkatHarga: z
       .number({ error: 'Tingkat harga harus berupa angka' })
       .int()
-      .min(1, 'Tingkat harga 1-4')
-      .max(4, 'Tingkat harga 1-4')
+      .min(1, 'Tingkat harga 1-10')
+      .max(10, 'Tingkat harga 1-10')
       .optional(),
     isQuickSale: z.boolean(),
   })
@@ -315,8 +318,8 @@ export const createTransactionSchema = z.object({
   tingkatHarga: z
     .number({ error: 'Tingkat harga harus berupa angka' })
     .int()
-    .min(1, 'Tingkat harga 1-4')
-    .max(4, 'Tingkat harga 1-4'),
+    .min(1, 'Tingkat harga 1-10')
+    .max(10, 'Tingkat harga 1-10'),
   metodeBayar: z.enum(['TUNAI', 'QRIS', 'TRANSFER', 'HUTANG', 'SPLIT'], {
     error: 'Metode pembayaran tidak valid',
   }),
@@ -333,8 +336,8 @@ export const holdTransactionSchema = z.object({
   tingkatHarga: z
     .number({ error: 'Tingkat harga harus berupa angka' })
     .int()
-    .min(1, 'Tingkat harga 1-4')
-    .max(4, 'Tingkat harga 1-4'),
+    .min(1, 'Tingkat harga 1-10')
+    .max(10, 'Tingkat harga 1-10'),
   catatan: optionalText(500),
   diskonTotal: nonNegativeNumber,
   items: z

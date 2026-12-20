@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { X, Plus, Trash2, Loader2, Info, ChevronDown, Wand2, Camera, AlertCircle } from 'lucide-react';
-import { useCategories, useCreateProduct, useUpdateProduct, useCreateCategory } from '@/hooks/use-api';
+import { useCategories, useCreateProduct, useUpdateProduct, useCreateCategory, usePriceLevels } from '@/hooks/use-api';
 import { checkProductBarcode } from '@/lib/api';
+import { setHargaTingkat } from '@/lib/constants/price-levels';
 import { CameraScanDialog } from '@/components/kasir/camera-scan-dialog';
 import { useKeyboardRecovery } from '@/hooks/use-keyboard-recovery';
 import { armKeyboardRecovery, blurActiveEditable } from '@/lib/mobile-keyboard';
@@ -13,6 +14,17 @@ import { formatRupiah } from '@/lib/utils';
 import type { ProdukWithDetails } from '@/types';
 
 const formatAngka = (n: number) => new Intl.NumberFormat('id-ID').format(n);
+
+/** Ambil harga satu tingkat dari JSON hargaTingkat (tingkat 5+). */
+function parseHargaTingkat(json: string | null | undefined, tingkat: number): number {
+  try {
+    const parsed = json ? (JSON.parse(json) as Record<string, number>) : {};
+    const v = Number(parsed[String(tingkat)]);
+    return Number.isFinite(v) && v > 0 ? v : 0;
+  } catch {
+    return 0;
+  }
+}
 
 interface SatuanForm {
   id: string;
@@ -24,6 +36,8 @@ interface SatuanForm {
   harga2: number;
   harga3: number;
   harga4: number;
+  /** JSON string tingkat 5+: {"5": 25000, "6": 24000} */
+  hargaTingkat?: string | null;
   isDefault: boolean;
 }
 
@@ -138,6 +152,18 @@ export function ProductFormDialog({
 }: ProductFormDialogProps) {
   const isEdit = !!product;
 
+  // Daftar tingkat harga dari DB (nama bisa diubah owner, jumlah bisa >4)
+  const { data: dbPriceLevels } = usePriceLevels();
+  const priceLevels = useMemo(() => {
+    if (dbPriceLevels && dbPriceLevels.length > 0) return dbPriceLevels;
+    return [
+      { tingkat: 1, nama: 'Eceran', warna: '#3498db' },
+      { tingkat: 2, nama: 'Grosir', warna: '#27ae60' },
+      { tingkat: 3, nama: 'Reseller', warna: '#f39c12' },
+      { tingkat: 4, nama: 'Distributor', warna: '#9b59b6' },
+    ];
+  }, [dbPriceLevels]);
+
   // Android WebView: pulihkan keyboard setelah kamera/scanner dipakai
   useKeyboardRecovery(open);
 
@@ -215,6 +241,7 @@ export function ProductFormDialog({
           harga2: Number(s.harga2),
           harga3: Number(s.harga3),
           harga4: Number(s.harga4),
+          hargaTingkat: s.hargaTingkat || null,
           isDefault: s.isDefault,
         })) || []
       );
@@ -244,6 +271,7 @@ export function ProductFormDialog({
               harga2: Number(s.harga2),
               harga3: Number(s.harga3),
               harga4: Number(s.harga4),
+              hargaTingkat: s.hargaTingkat || null,
               isDefault: s.isDefault,
             }))
           : [
@@ -458,12 +486,7 @@ export function ProductFormDialog({
     const rugiRows = satuan.filter((s) => {
       const cost = s.hargaModal || hargaModal * s.konversi;
       if (!(cost > 0)) return false;
-      const efektif = [
-        s.harga1,
-        s.harga2 || s.harga1,
-        s.harga3 || s.harga2 || s.harga1,
-        s.harga4 || s.harga3 || s.harga2 || s.harga1,
-      ];
+      const efektif = priceLevels.map((level) => hargaEfektif(s, level.tingkat));
       return efektif.some((harga) => harga > 0 && harga < cost);
     });
     if (rugiRows.length > 0) {
@@ -474,6 +497,18 @@ export function ProductFormDialog({
     }
 
     const baseSatuan = satuan.find((s) => s.konversi === 1) || satuan[0];
+
+    // Harga efektif tiap tingkat (fallback berantai) untuk cek rugi.
+    const hargaEfektif = (s: (typeof satuan)[number], tingkat: number): number => {
+      for (let t = tingkat; t >= 1; t--) {
+        const v =
+          t <= 4
+            ? (s[`harga${t}` as 'harga1' | 'harga2' | 'harga3' | 'harga4'] ?? 0)
+            : parseHargaTingkat(s.hargaTingkat, t);
+        if (v > 0) return v;
+      }
+      return 0;
+    };
 
     const data = {
       barcode: barcode.trim() || null,
@@ -493,6 +528,8 @@ export function ProductFormDialog({
         harga2: s.harga2 || s.harga1,
         harga3: s.harga3 || s.harga2 || s.harga1,
         harga4: s.harga4 || s.harga3 || s.harga2 || s.harga1,
+        // Tingkat 5+ disimpan sebagai JSON; null bila tidak dipakai
+        hargaTingkat: s.hargaTingkat || null,
         isDefault: s.isDefault,
       })),
     };
@@ -801,7 +838,7 @@ export function ProductFormDialog({
                         </div>
                       )}
 
-                      {/* Baris 2: modal satuan + empat tingkatan harga */}
+                      {/* Baris 2: modal satuan + tingkatan harga (jumlah mengikuti pengaturan) */}
                       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
                         <div>
                           <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-500">
@@ -818,94 +855,70 @@ export function ProductFormDialog({
                           </p>
                         </div>
 
-                        <div>
-                          <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-500">
-                            Harga Eceran <span className="text-red-500">*</span>
-                          </label>
-                          <PriceInput
-                            value={s.harga1}
-                            onChange={(v) => handleSatuanChange(index, 'harga1', v)}
-                            ariaLabel={`Harga eceran ${s.namaSatuan || 'satuan'}`}
-                            className="w-full rounded-lg border border-gray-300 px-2 py-2.5 text-right text-sm tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                          />
-                          <div className="mt-1">
-                            <ProfitIndicator price={s.harga1} cost={cost} />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-500">
-                            Harga Grosir
-                            <span className="ml-1 font-normal normal-case text-gray-400">(opsional)</span>
-                          </label>
-                          <PriceInput
-                            value={s.harga2}
-                            onChange={(v) => handleSatuanChange(index, 'harga2', v)}
-                            placeholder={s.harga1 ? String(s.harga1) : '0'}
-                            ariaLabel={`Harga grosir ${s.namaSatuan || 'satuan'}`}
-                            className="w-full rounded-lg border border-gray-300 px-2 py-2.5 text-right text-sm tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                          />
-                          <div className="mt-1">
-                            <ProfitIndicator
-                              price={s.harga2 || s.harga1}
-                              cost={cost}
-                              isFallback={!s.harga2}
-                              fallbackLabel="ikut harga eceran"
-                            />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-500">
-                            Harga Reseller
-                            <span className="ml-1 font-normal normal-case text-gray-400">(opsional)</span>
-                          </label>
-                          <PriceInput
-                            value={s.harga3}
-                            onChange={(v) => handleSatuanChange(index, 'harga3', v)}
-                            placeholder={s.harga2 ? String(s.harga2) : s.harga1 ? String(s.harga1) : '0'}
-                            ariaLabel={`Harga reseller ${s.namaSatuan || 'satuan'}`}
-                            className="w-full rounded-lg border border-gray-300 px-2 py-2.5 text-right text-sm tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                          />
-                          <div className="mt-1">
-                            <ProfitIndicator
-                              price={s.harga3 || s.harga2 || s.harga1}
-                              cost={cost}
-                              isFallback={!s.harga3}
-                              fallbackLabel="ikut harga sebelumnya"
-                            />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-500">
-                            Harga Distributor
-                            <span className="ml-1 font-normal normal-case text-gray-400">(opsional)</span>
-                          </label>
-                          <PriceInput
-                            value={s.harga4}
-                            onChange={(v) => handleSatuanChange(index, 'harga4', v)}
-                            placeholder={
-                              s.harga3
-                                ? String(s.harga3)
-                                : s.harga2
-                                  ? String(s.harga2)
-                                  : s.harga1
-                                    ? String(s.harga1)
-                                    : '0'
+                        {priceLevels.map((level) => {
+                          const tingkatNum = level.tingkat;
+                          // Nilai kolom reguler untuk 1-4; JSON untuk 5+
+                          const rawValue =
+                            tingkatNum <= 4
+                              ? (s[`harga${tingkatNum}` as 'harga1' | 'harga2' | 'harga3' | 'harga4'] ?? 0)
+                              : parseHargaTingkat(s.hargaTingkat, tingkatNum);
+                          // Fallback berantai ke tingkat sebelumnya (pola harga1..harga4)
+                          const fallbackValue = (() => {
+                            for (let t = tingkatNum - 1; t >= 1; t--) {
+                              const v =
+                                t <= 4
+                                  ? (s[`harga${t}` as 'harga1' | 'harga2' | 'harga3' | 'harga4'] ?? 0)
+                                  : parseHargaTingkat(s.hargaTingkat, t);
+                              if (v > 0) return v;
                             }
-                            ariaLabel={`Harga distributor ${s.namaSatuan || 'satuan'}`}
-                            className="w-full rounded-lg border border-gray-300 px-2 py-2.5 text-right text-sm tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                          />
-                          <div className="mt-1">
-                            <ProfitIndicator
-                              price={s.harga4 || s.harga3 || s.harga2 || s.harga1}
-                              cost={cost}
-                              isFallback={!s.harga4}
-                              fallbackLabel="ikut harga sebelumnya"
-                            />
-                          </div>
-                        </div>
+                            return 0;
+                          })();
+                          const isFallback = !rawValue;
+
+                          return (
+                            <div key={level.tingkat}>
+                              <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                                {level.nama}
+                                {tingkatNum === 1 ? (
+                                  <span className="text-red-500"> *</span>
+                                ) : (
+                                  <span className="ml-1 font-normal normal-case text-gray-400">
+                                    (opsional)
+                                  </span>
+                                )}
+                              </label>
+                              <PriceInput
+                                value={rawValue}
+                                onChange={(v) => {
+                                  if (tingkatNum <= 4) {
+                                    handleSatuanChange(
+                                      index,
+                                      `harga${tingkatNum}` as 'harga1' | 'harga2' | 'harga3' | 'harga4',
+                                      v
+                                    );
+                                  } else {
+                                    handleSatuanChange(
+                                      index,
+                                      'hargaTingkat',
+                                      setHargaTingkat(s.hargaTingkat, tingkatNum, v)
+                                    );
+                                  }
+                                }}
+                                placeholder={fallbackValue ? String(fallbackValue) : '0'}
+                                ariaLabel={`Harga ${level.nama} ${s.namaSatuan || 'satuan'}`}
+                                className="w-full rounded-lg border border-gray-300 px-2 py-2.5 text-right text-sm tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                              />
+                              <div className="mt-1">
+                                <ProfitIndicator
+                                  price={fallbackValue || rawValue || 0}
+                                  cost={cost}
+                                  isFallback={isFallback}
+                                  fallbackLabel="ikut harga sebelumnya"
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
 
                       {/* Penjelasan konversi dalam bahasa awam */}
