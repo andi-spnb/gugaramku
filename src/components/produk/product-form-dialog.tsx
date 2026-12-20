@@ -910,7 +910,7 @@ export function ProductFormDialog({
                               />
                               <div className="mt-1">
                                 <ProfitIndicator
-                                  price={fallbackValue || rawValue || 0}
+                                  price={rawValue || fallbackValue || 0}
                                   cost={cost}
                                   isFallback={isFallback}
                                   fallbackLabel="ikut harga sebelumnya"
