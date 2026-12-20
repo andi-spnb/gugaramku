@@ -175,9 +175,13 @@ export function ProductSearch({
                   : produk.stok?.[0];
                 const stokTotal = stockRow ? Number(stockRow.jumlah) : undefined;
                 const konversi = defaultSatuan ? Number(defaultSatuan.konversi) || 1 : 1;
+                // getStockInfo sudah mengurangi stok yang dipesan transaksi offline
+                // yang belum tersinkron, supaya kasir tidak menjual melebihi stok.
+                const infoStok = getStockInfo ? getStockInfo(produk) : null;
+                const stokEfektif = infoStok ? infoStok.total : stokTotal;
                 const stokSatuan =
-                  stokTotal === undefined ? undefined : Math.floor(stokTotal / konversi);
-                const inCart = getStockInfo ? getStockInfo(produk).inCart : 0;
+                  stokEfektif === undefined ? undefined : Math.floor(stokEfektif / konversi);
+                const inCart = infoStok ? infoStok.inCart : 0;
                 const remaining = stokSatuan === undefined ? undefined : stokSatuan - inCart;
                 const isOut = remaining !== undefined && remaining <= 0;
                 const isLow = remaining !== undefined && !isOut && remaining <= 5;

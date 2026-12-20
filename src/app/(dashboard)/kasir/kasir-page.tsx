@@ -143,15 +143,38 @@ export function KasirPage() {
   // ============================================================
   // STOK: qty tersedia per item dihitung dari stok cabang / konversi
   // ============================================================
+  /**
+   * Stok yang sudah "dipesan" transaksi offline yang belum tersinkron.
+   * Tanpa ini, kasir bisa menjual melebihi stok saat offline (stok yang tampil
+   * berasal dari cache) dan transaksinya baru ditolak ketika sinkron.
+   */
+  const pendingReservedByProduk = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const pending of pendingOffline) {
+      const items = (pending.payload.items ?? []) as Array<{
+        produkId?: string | null;
+        jumlah?: number;
+        konversi?: number;
+      }>;
+      for (const item of items) {
+        if (!item.produkId) continue;
+        const qty = Number(item.jumlah ?? 0) * (Number(item.konversi) || 1);
+        map.set(item.produkId, (map.get(item.produkId) ?? 0) + qty);
+      }
+    }
+    return map;
+  }, [pendingOffline]);
+
   const getMaxQty = useCallback(
     (item: CartItem): number | undefined => {
       // undefined = tanpa batas (quick sale / stok tidak diketahui)
       if (item.stokTersedia === undefined || item.stokTersedia === null) return undefined;
       if (item.stokTersedia < 0) return undefined;
       const konversi = item.konversi || 1;
-      return Math.floor(item.stokTersedia / konversi);
+      const reserved = pendingReservedByProduk.get(item.produkId) ?? 0;
+      return Math.floor(Math.max(0, item.stokTersedia - reserved) / konversi);
     },
-    []
+    [pendingReservedByProduk]
   );
 
   // Info stok untuk grid produk (total stok + sudah di keranjang)
@@ -164,9 +187,11 @@ export function KasirPage() {
       const inCart = cartItems
         .filter((i) => i.produkId === produk.id)
         .reduce((sum, i) => sum + i.jumlah * (i.konversi || 1), 0);
-      return { total: totalStok, inCart };
+      // Stok tampil sudah dikurangi transaksi offline yang menunggu sinkron.
+      const reserved = pendingReservedByProduk.get(produk.id) ?? 0;
+      return { total: Math.max(0, totalStok - reserved), inCart };
     },
-    [CABANG_ID, cartItems]
+    [CABANG_ID, cartItems, pendingReservedByProduk]
   );
 
   // ============================================================
@@ -252,7 +277,11 @@ export function KasirPage() {
       const stockRow = CABANG_ID
         ? produk.stok?.find((s) => s.cabangId === CABANG_ID)
         : produk.stok?.[0];
-      const stokTersedia = stockRow ? Number(stockRow.jumlah) : undefined;
+      // Stok efektif = stok cabang - transaksi offline yang belum tersinkron.
+      const stokMentah = stockRow ? Number(stockRow.jumlah) : undefined;
+      const reserved = pendingReservedByProduk.get(produk.id) ?? 0;
+      const stokTersedia =
+        stokMentah === undefined ? undefined : Math.max(0, stokMentah - reserved);
 
       // Total qty (dalam satuan dasar) yang sudah ada di keranjang untuk produk ini
       const qtyInCartBase = cartItems
@@ -451,7 +480,9 @@ export function KasirPage() {
           // Batasi qty dengan stok jika diketahui (stok dalam satuan dasar / konversi baru)
           let newJumlah = item.jumlah;
           if (item.stokTersedia !== undefined && item.stokTersedia >= 0) {
-            const maxQty = Math.floor(item.stokTersedia / (newUnit.konversi || 1));
+            const reserved = pendingReservedByProduk.get(item.produkId) ?? 0;
+            const stokEfektif = Math.max(0, item.stokTersedia - reserved);
+            const maxQty = Math.floor(stokEfektif / (newUnit.konversi || 1));
             if (maxQty <= 0) {
               toast.error(`Stok tidak cukup untuk satuan ${newUnit.namaSatuan}`, { duration: 2000 });
               return item;
@@ -580,6 +611,63 @@ export function KasirPage() {
     [subtotal]
   );
 
+  /**
+   * Susun struk sementara dari entri antrean offline. Dipakai saat transaksi
+   * baru tersimpan lokal maupun saat kasir mencetak ulang dari daftar antrean.
+   */
+  const buildPendingReceipt = useCallback(
+    (pending: { payload: Record<string, unknown>; total: number; createdAt: string }): ReceiptData => {
+      type PendingItem = {
+        namaBarang?: string;
+        jumlah?: number;
+        satuan?: string;
+        hargaJual?: number;
+        diskon?: number;
+      };
+      const payload = pending.payload as {
+        items?: PendingItem[];
+        metodeBayar?: string;
+        jumlahBayar?: number;
+        diskonTotal?: number;
+        clientRef?: string;
+      };
+      const items = (payload.items ?? []).map((item) => {
+        const jumlah = Number(item.jumlah ?? 0);
+        const hargaJual = Number(item.hargaJual ?? 0);
+        const diskon = Number(item.diskon ?? 0);
+        return {
+          namaBarang: item.namaBarang ?? '-',
+          jumlah,
+          satuan: item.satuan ?? '',
+          hargaJual,
+          diskon,
+          subtotal: jumlah * hargaJual - diskon,
+        };
+      });
+      const subtotal = items.reduce((sum, item) => sum + item.jumlah * item.hargaJual, 0);
+      const jumlahBayar = Number(payload.jumlahBayar ?? pending.total);
+      const clientRef = payload.clientRef ?? null;
+
+      return {
+        // Nomor sementara dari clientRef: unik, bisa dicocokkan dengan nomor
+        // resmi setelah sinkron, dan tidak pernah bentrok dengan TRX-.
+        nomor: clientRef ? `OF-${clientRef.slice(0, 8).toUpperCase()}` : 'OF-TANPA-KODE',
+        tanggal: new Date(pending.createdAt),
+        items,
+        subtotal,
+        diskon: Number(payload.diskonTotal ?? 0),
+        total: pending.total,
+        metodeBayar: payload.metodeBayar ?? 'TUNAI',
+        jumlahBayar,
+        kembalian: Math.max(0, jumlahBayar - pending.total),
+        kasirNama: user?.name ?? null,
+        pending: true,
+        clientRef,
+      };
+    },
+    [user]
+  );
+
   // Process payment (dengan guard anti transaksi ganda)
   const handlePayment = useCallback(
     async (paymentData: { metodeBayar: string; jumlahBayar: number }) => {
@@ -653,9 +741,16 @@ export function KasirPage() {
         // berhasil juga saat dikirim ulang — tampilkan, keranjang dipertahankan.
         const code = error instanceof ApiRequestError ? error.code : 'NETWORK_ERROR';
         const retryable =
-          code === 'NETWORK_ERROR' || code === 'INTERNAL_ERROR' || code === 'UNKNOWN_ERROR';
+          code === 'NETWORK_ERROR' ||
+          code === 'INTERNAL_ERROR' ||
+          code === 'UNKNOWN_ERROR' ||
+          // Sesi kedaluwarsa saat offline: setelah login ulang antrean bisa
+          // dikirim, jadi jangan dianggap ditolak permanen.
+          code === 'UNAUTHORIZED' ||
+          code === 'FORBIDDEN';
         if (retryable) {
           try {
+            const createdAt = new Date().toISOString();
             await enqueueTransaction({
               payload: transactionData,
               itemCount: cartItems.length,
@@ -663,9 +758,15 @@ export function KasirPage() {
             });
             const queue = await getPendingTransactions();
             setPendingOffline(queue);
+            // Struk sementara: kasir tetap bisa menyerahkan bukti ke pembeli
+            // walau nomor resmi baru terbit setelah sinkron.
+            setLastReceipt(
+              buildPendingReceipt({ payload: transactionData, total: paymentTotal, createdAt })
+            );
+            setIsReceiptOpen(true);
             toast.error(
-              `Gagal menyimpan transaksi. Tersimpan offline (${queue.length} menunggu). Kirim ulang saat koneksi pulih.`,
-              { duration: 3500 }
+              `Transaksi tersimpan offline (${queue.length} menunggu). Struk sementara bisa dicetak, nomor resmi menyusul otomatis.`,
+              { duration: 4000 }
             );
             setCartItems([]);
             setDiskonTotal(0);
@@ -694,6 +795,7 @@ export function KasirPage() {
       total,
       createTransactionMutation,
       user,
+      buildPendingReceipt,
     ]
   );
 
@@ -721,17 +823,19 @@ export function KasirPage() {
       try {
         let berhasil = 0;
         let ditolak = 0;
+        const nomorTersinkron: string[] = [];
         for (const pending of antrean) {
           if (silent && pending.id !== undefined && rejectedPendingRef.current.has(pending.id)) {
             ditolak += 1;
             continue;
           }
           try {
-          await createTransactionMutation.mutateAsync(
+          const hasil = await createTransactionMutation.mutateAsync(
             pending.payload as unknown as Parameters<typeof createTransactionMutation.mutateAsync>[0]
           );
           await removePendingTransaction(pending.id!);
           berhasil += 1;
+          if (hasil?.nomor) nomorTersinkron.push(hasil.nomor);
         } catch (error) {
           console.error('Retry gagal untuk transaksi offline:', error);
           const code = error instanceof ApiRequestError ? error.code : 'NETWORK_ERROR';
@@ -753,7 +857,13 @@ export function KasirPage() {
         setPendingOffline(queue);
 
         if (berhasil > 0) {
-          toast.success(`${berhasil} transaksi offline berhasil dikirim.`);
+          const daftar = nomorTersinkron.slice(0, 3).join(', ');
+          toast.success(
+            berhasil === 1
+              ? `Transaksi offline tersinkron sebagai ${daftar}.`
+              : `${berhasil} transaksi offline tersinkron (${daftar}${berhasil > 3 ? ', ...' : ''}).`,
+            { duration: 5000 }
+          );
         }
         if (ditolak > 0) {
           toast.warning(
@@ -777,6 +887,15 @@ export function KasirPage() {
     rejectedPendingRef.current.clear();
     void syncPendingQueue({ silent: false });
   }, [syncPendingQueue]);
+
+  // Cetak ulang struk sementara dari daftar antrean
+  const handlePrintPending = useCallback(
+    (pending: PendingTransaction) => {
+      setLastReceipt(buildPendingReceipt(pending));
+      setIsReceiptOpen(true);
+    },
+    [buildPendingReceipt]
+  );
 
   // Sinkronisasi otomatis: saat koneksi kembali, saat halaman dibuka dengan
   // antrean tersisa, dan berkala selama masih ada antrean. Tanpa ini kasir
@@ -979,6 +1098,9 @@ export function KasirPage() {
         produk={productForUnit}
         tingkatHarga={tingkatHarga}
         cabangId={CABANG_ID}
+        reservedStokDasar={
+          productForUnit ? (pendingReservedByProduk.get(productForUnit.id) ?? 0) : 0
+        }
         qtyInCartBase={
           productForUnit
             ? cartItems
@@ -1024,6 +1146,7 @@ export function KasirPage() {
           total={total}
           getMaxQty={getMaxQty}
           pendingOfflineCount={pendingOffline.length}
+          pendingOfflineItems={pendingOffline}
           isRetryingPending={isRetryingPending}
           heldCount={heldTransactions.length}
           onUpdateQuantity={handleUpdateQuantity}
@@ -1041,6 +1164,7 @@ export function KasirPage() {
           onHold={handleHoldTransaction}
           onShowHeld={() => setIsHoldListOpen(true)}
           onRetryPending={handleRetryPending}
+          onPrintPending={handlePrintPending}
         />
       </div>
 

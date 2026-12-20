@@ -1,11 +1,22 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { X, ShoppingCart, Clock, CloudOff, RefreshCw, Loader2, ArrowLeft, Plus } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import {
+  X,
+  ShoppingCart,
+  Clock,
+  CloudOff,
+  RefreshCw,
+  Loader2,
+  ArrowLeft,
+  Plus,
+  Printer,
+} from 'lucide-react';
+import { cn, formatRupiah } from '@/lib/utils';
 import { Cart, type PriceLevelOption } from './cart';
 import { CartSummary } from './cart-summary';
 import type { CartItem, CartItemUnit } from '@/types';
+import type { PendingTransaction } from '@/lib/offline/queue';
 
 interface CartDrawerProps {
   open: boolean;
@@ -19,6 +30,7 @@ interface CartDrawerProps {
   total: number;
   getMaxQty: (item: CartItem) => number | undefined;
   pendingOfflineCount: number;
+  pendingOfflineItems: PendingTransaction[];
   isRetryingPending: boolean;
   heldCount: number;
   onUpdateQuantity: (itemId: string, newQuantity: number) => void;
@@ -33,6 +45,7 @@ interface CartDrawerProps {
   onHold: () => void;
   onShowHeld: () => void;
   onRetryPending: () => void;
+  onPrintPending: (pending: PendingTransaction) => void;
 }
 
 /**
@@ -54,6 +67,7 @@ export function CartDrawer({
   total,
   getMaxQty,
   pendingOfflineCount,
+  pendingOfflineItems,
   isRetryingPending,
   heldCount,
   onUpdateQuantity,
@@ -68,6 +82,7 @@ export function CartDrawer({
   onHold,
   onShowHeld,
   onRetryPending,
+  onPrintPending,
 }: CartDrawerProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -164,27 +179,62 @@ export function CartDrawer({
 
         {/* Antrean transaksi offline */}
         {pendingOfflineCount > 0 && (
-          <div className="mx-3 mt-2 flex shrink-0 items-start justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2">
-            <div className="flex items-start gap-2 text-sm text-amber-900">
-              <CloudOff className="mt-0.5 h-4 w-4 shrink-0" />
-              <div>
-                <p className="font-semibold">{pendingOfflineCount} transaksi offline</p>
-                <p className="text-xs text-amber-700">Belum terkirim ke server</p>
+          <div className="mx-3 mt-2 shrink-0 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start gap-2 text-sm text-amber-900">
+                <CloudOff className="mt-0.5 h-4 w-4 shrink-0" />
+                <div>
+                  <p className="font-semibold">{pendingOfflineCount} transaksi offline</p>
+                  <p className="text-xs text-amber-700">
+                    Belum terkirim ke server. Struk sementara bisa dicetak.
+                  </p>
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={onRetryPending}
+                disabled={isRetryingPending}
+                className="mt-0.5 flex shrink-0 items-center gap-1 rounded-md bg-amber-600 px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-amber-700 disabled:opacity-50"
+              >
+                {isRetryingPending ? (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                ) : (
+                  <RefreshCw className="h-3 w-3" />
+                )}
+                Kirim ulang
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={onRetryPending}
-              disabled={isRetryingPending}
-              className="mt-0.5 flex shrink-0 items-center gap-1 rounded-md bg-amber-600 px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-amber-700 disabled:opacity-50"
-            >
-              {isRetryingPending ? (
-                <Loader2 className="h-3 w-3 animate-spin" />
-              ) : (
-                <RefreshCw className="h-3 w-3" />
-              )}
-              Kirim ulang
-            </button>
+
+            <ul className="mt-2 max-h-32 space-y-1 overflow-y-auto">
+              {pendingOfflineItems.map((pending) => (
+                <li
+                  key={pending.id ?? pending.createdAt}
+                  className="flex items-center justify-between gap-2 rounded-md bg-white/70 px-2 py-1.5"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-medium text-amber-900">
+                      OF-{(pending.payload.clientRef as string | undefined)?.slice(0, 8).toUpperCase() ?? '-'}
+                    </p>
+                    <p className="text-[11px] text-amber-700 tabular-nums">
+                      {new Date(pending.createdAt).toLocaleTimeString('id-ID', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                      {' · '}
+                      {pending.itemCount} item · {formatRupiah(pending.total)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onPrintPending(pending)}
+                    aria-label={`Cetak struk sementara ${pending.total}`}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-amber-300 text-amber-800 hover:bg-amber-100"
+                  >
+                    <Printer className="h-4 w-4" />
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 

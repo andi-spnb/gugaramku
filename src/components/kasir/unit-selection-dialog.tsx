@@ -12,6 +12,8 @@ interface UnitSelectionDialogProps {
   cabangId?: string;
   /** Qty dasar yang sudah ada di keranjang untuk produk ini */
   qtyInCartBase: number;
+  /** Stok dasar yang sudah dipesan transaksi offline (belum tersinkron) */
+  reservedStokDasar?: number;
   onClose: () => void;
   onConfirm: (satuan: ProdukSatuan, jumlah: number) => void;
 }
@@ -21,6 +23,7 @@ export function UnitSelectionDialog({
   tingkatHarga,
   cabangId,
   qtyInCartBase,
+  reservedStokDasar = 0,
   onClose,
   onConfirm,
 }: UnitSelectionDialogProps) {
@@ -43,7 +46,11 @@ export function UnitSelectionDialog({
       ? produk.stok?.find((s) => s.cabangId === cabangId)
       : produk.stok?.[0]
     : undefined;
-  const stokDasar = stockRow ? Number(stockRow.jumlah) : undefined;
+  // Kurangi stok yang sudah dipesan transaksi offline supaya kasir tidak
+  // menjual melebihi stok saat jaringan mati.
+  const stokDasarMentah = stockRow ? Number(stockRow.jumlah) : undefined;
+  const stokDasar =
+    stokDasarMentah === undefined ? undefined : Math.max(0, stokDasarMentah - reservedStokDasar);
 
   const selectedSatuan = satuans.find((s) => s.id === selectedSatuanId) || satuans[0];
   const konversi = selectedSatuan ? Number(selectedSatuan.konversi) || 1 : 1;

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useEffect, useState } from 'react';
-import { X, Printer, CheckCircle2 } from 'lucide-react';
+import { X, Printer, CheckCircle2, CloudOff } from 'lucide-react';
 import { formatRupiah } from '@/lib/utils';
 import { validateDiscoveredPrinter } from './receipt-print';
 import type { DiscoveredPrinter } from '@delicity/capacitor-thermal-printer';
@@ -34,6 +34,13 @@ export interface ReceiptData {
   jumlahBayar: number;
   kembalian: number;
   kasirNama?: string | null;
+  /**
+   * Transaksi belum tersinkron ke server (dibayar saat offline).
+   * Struk tetap dicetak sebagai bukti sementara; nomor resmi menyusul.
+   */
+  pending?: boolean;
+  /** Kunci idempotensi; dipakai mencocokkan struk sementara dengan nomor resmi. */
+  clientRef?: string | null;
 }
 
 interface ReceiptDialogProps {
@@ -246,8 +253,14 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
         {/* Header (hidden on print) */}
         <div className="print:hidden flex items-center justify-between border-b border-gray-200 px-5 py-4">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-5 w-5 text-green-600" />
-            <h3 className="text-lg font-semibold text-gray-900">Transaksi Berhasil</h3>
+            {data.pending ? (
+              <CloudOff className="h-5 w-5 text-amber-600" />
+            ) : (
+              <CheckCircle2 className="h-5 w-5 text-green-600" />
+            )}
+            <h3 className="text-lg font-semibold text-gray-900">
+              {data.pending ? 'Transaksi Tersimpan Offline' : 'Transaksi Berhasil'}
+            </h3>
           </div>
           <button
             type="button"
@@ -272,6 +285,15 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
           </div>
 
           <div className="my-2 border-t border-dashed border-gray-400" />
+
+          {/* Penanda struk sementara (penjualan offline) */}
+          {data.pending && (
+            <div className="mb-2 border border-dashed border-amber-500 px-1.5 py-1 text-center text-[10px] font-bold uppercase text-amber-700">
+              Struk sementara
+              <br />
+              belum tersinkron ke server
+            </div>
+          )}
 
           {/* Info transaksi */}
           <div className="space-y-0.5">
@@ -332,6 +354,12 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
               </div>
             )}
           </div>
+
+          {data.pending && (
+            <p className="mt-2 text-center text-[10px] leading-snug">
+              Simpan struk ini. Nomor resmi muncul setelah transaksi terkirim ke server.
+            </p>
+          )}
 
           {/* Footer */}
           {settings?.footerStruk && (
