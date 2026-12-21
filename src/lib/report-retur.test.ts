@@ -18,13 +18,13 @@ describe('getReturAggregates', () => {
       {
         jumlah: 2,
         nilaiRefund: 10000,
-        retur: { tanggal: new Date('2026-12-20T13:00:00Z'), transaksiAsalId: 't1' },
+        retur: { tanggal: new Date('2026-12-20T13:00:00Z'), transaksiAsalId: 't1', transaksiAsal: { metodeBayar: 'TUNAI' } },
         detailTransaksi: { laba: 3000, jumlah: 4, konversi: 1 },
       },
       {
         jumlah: 1,
         nilaiRefund: 5000,
-        retur: { tanggal: new Date('2026-12-21T01:00:00Z'), transaksiAsalId: 't2' },
+        retur: { tanggal: new Date('2026-12-21T01:00:00Z'), transaksiAsalId: 't2', transaksiAsal: { metodeBayar: 'QRIS' } },
         detailTransaksi: { laba: 2000, jumlah: 1, konversi: 12 },
       },
     ] as never);
@@ -54,6 +54,9 @@ describe('getReturAggregates', () => {
       qty: 12,
       transaksi: new Set(['t2']),
     });
+    // per metode: TUNAI 10000, QRIS 5000 (ikut metode bayar transaksi asal)
+    expect(agg.perMetodeRefund['TUNAI']).toEqual({ refund: 10000, count: 1 });
+    expect(agg.perMetodeRefund['QRIS']).toEqual({ refund: 5000, count: 1 });
   });
 
   it('mengembalikan nol bila tidak ada retur', async () => {
@@ -67,5 +70,6 @@ describe('getReturAggregates', () => {
     expect(agg.totalLaba).toBe(0);
     expect(agg.totalQty).toBe(0);
     expect(agg.perTanggal.size).toBe(0);
+    expect(agg.perMetodeRefund).toEqual({});
   });
 });

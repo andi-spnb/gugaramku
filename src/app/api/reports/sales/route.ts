@@ -104,7 +104,10 @@ export async function GET(request: NextRequest) {
         : 0,
     };
 
-    // Group by payment method
+    // Group by payment method (bersih retur: refund metode TUNAI mengurangi
+    // metode TUNAI; retur TUKAR_BARANG tidak mengurangi kas metode mana pun,
+    // tapi tetap dicantumkan sebagai metode "RETUR BARANG" agar total konsisten
+    // dengan summary bersih retur).
     const byPaymentMethod: Record<string, { count: number; total: number }> = {};
     transactions.forEach((t) => {
       if (!byPaymentMethod[t.metodeBayar]) {
@@ -112,6 +115,12 @@ export async function GET(request: NextRequest) {
       }
       byPaymentMethod[t.metodeBayar].count++;
       byPaymentMethod[t.metodeBayar].total += Number(t.total);
+    });
+    Object.entries(returAgg.perMetodeRefund).forEach(([metode, agg]) => {
+      if (!byPaymentMethod[metode]) {
+        byPaymentMethod[metode] = { count: 0, total: 0 };
+      }
+      byPaymentMethod[metode].total -= agg.refund;
     });
 
     // Group by date for chart

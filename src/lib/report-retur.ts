@@ -19,6 +19,8 @@ export interface ReturAggregates {
   totalQty: number;
   /** Pecahan per tanggal (YYYY-MM-DD) untuk mengoreksi chart harian. */
   perTanggal: Map<string, { refund: number; laba: number; qty: number; transaksi: Set<string> }>;
+  /** Refund per metode refund (TUNAI, TUKAR_BARANG) untuk koreksi metode bayar. */
+  perMetodeRefund: Record<string, { refund: number; count: number }>;
 }
 
 export async function getReturAggregates(
@@ -40,7 +42,7 @@ export async function getReturAggregates(
       jumlah: true,
       nilaiRefund: true,
       retur: {
-        select: { tanggal: true, transaksiAsalId: true },
+        select: { tanggal: true, transaksiAsalId: true, transaksiAsal: { select: { metodeBayar: true } } },
       },
       detailTransaksi: {
         select: { laba: true, jumlah: true, konversi: true },
@@ -53,6 +55,7 @@ export async function getReturAggregates(
     totalLaba: 0,
     totalQty: 0,
     perTanggal: new Map(),
+    perMetodeRefund: {},
   };
 
   for (const row of rows) {
@@ -79,6 +82,13 @@ export async function getReturAggregates(
     day.laba += labaBatal;
     day.qty += qtyDasar;
     day.transaksi.add(row.retur.transaksiAsalId);
+
+    const metode = row.retur.transaksiAsal?.metodeBayar || 'TUNAI';
+    if (!agg.perMetodeRefund[metode]) {
+      agg.perMetodeRefund[metode] = { refund: 0, count: 0 };
+    }
+    agg.perMetodeRefund[metode].refund += refund;
+    agg.perMetodeRefund[metode].count += 1;
   }
 
   return agg;

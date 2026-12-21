@@ -13,6 +13,8 @@ interface ProductTableProps {
   onDuplicate: (product: ProdukWithDetails) => void;
   /** Role tanpa hak ubah (KASIR): baris tidak bisa diklik, aksi hapus disembunyikan. */
   readOnly?: boolean;
+  /** True bila baris ini paling bawah daftar: menu aksi dibuka ke atas agar tidak tertutup tepi tabel. */
+  isLastRow?: boolean;
 }
 
 export function ProductTable({
@@ -71,7 +73,7 @@ export function ProductTable({
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {products.map((product) => (
+              {products.map((product, index) => (
                 <ProductRow
                   key={product.id}
                   product={product}
@@ -79,6 +81,7 @@ export function ProductTable({
                   onDelete={onDelete}
                   onDuplicate={onDuplicate}
                   readOnly={readOnly}
+                  isLastRow={index === products.length - 1}
                 />
               ))}
             </tbody>
@@ -254,12 +257,14 @@ function ProductRow({
   onDelete,
   onDuplicate,
   readOnly = false,
+  isLastRow = false,
 }: {
   product: ProdukWithDetails;
   onEdit: (product: ProdukWithDetails) => void;
   onDelete: (product: ProdukWithDetails) => void;
   onDuplicate: (product: ProdukWithDetails) => void;
   readOnly?: boolean;
+  isLastRow?: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -375,7 +380,11 @@ function ProductRow({
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 z-20 mt-1 w-40 rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
+            <div
+              className={`absolute right-0 z-20 mt-1 w-40 rounded-lg border border-gray-200 bg-white py-1 shadow-lg ${
+                isLastRow ? 'bottom-full mb-1' : 'top-full'
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => {
