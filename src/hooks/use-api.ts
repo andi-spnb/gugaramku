@@ -794,8 +794,11 @@ export function useSavePriceLevel() {
 
   return useMutation({
     mutationFn: async (params: UpdatePriceLevelParams) => {
-      // PUT saat tingkat sudah ada, POST saat tingkat baru.
-      const isUpdate = params.tingkat <= 4;
+      // PUT saat tingkat sudah ada (dibaca dari cache DB), POST saat tingkat baru.
+      // Jangan pakai params.tingkat <= 4: rename tingkat 5+ yang sudah ada
+      // dikirim sebagai POST dan selalu ditolak server "Tingkat N sudah ada".
+      const existing = queryClient.getQueryData<PriceLevel[]>(['price-levels']);
+      const isUpdate = !!existing?.some((l) => l.tingkat === params.tingkat);
       const response = isUpdate
         ? await updatePriceLevel(params)
         : await createPriceLevel(params);
