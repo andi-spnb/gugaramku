@@ -737,7 +737,6 @@ export function KasirPage() {
           isQuickSale: item.produkId.startsWith('qs-'),
         })),
       };
-
       // Snapshot untuk struk (cart dikosongkan setelah sukses)
       const receiptSnapshot = cartItems.map((item) => ({
         namaBarang: item.nama,
@@ -752,6 +751,41 @@ export function KasirPage() {
       const paymentSubtotal = subtotal;
       const paymentDiskon = diskonTotal;
       const paymentKodeHarga = buildKodeHarga(cartItems);
+
+      // Pengaman offline: TanStack Query default 'online' bisa menggantung
+      // mutateAsync tanpa reject (ref macet true, klik berikutnya ditelan).
+      // Lewati mutation dan langsung masukkan ke antrean Dexie.
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        try {
+          const createdAt = new Date().toISOString();
+          await enqueueTransaction({
+            payload: transactionData,
+            itemCount: cartItems.length,
+            total: paymentTotal,
+          });
+          const queue = await getPendingTransactions();
+          setPendingOffline(queue);
+          setLastReceipt(
+            buildPendingReceipt({ payload: transactionData, total: paymentTotal, createdAt })
+          );
+          setIsReceiptOpen(true);
+          toast.error(
+            `Mode offline: transaksi tersimpan di antrean (${queue.length} menunggu). Struk sementara bisa dicetak, nomor resmi menyusul saat online.`,
+            { duration: 4000 }
+          );
+          setCartItems([]);
+          setDiskonTotal(0);
+        } catch (offlineError) {
+          console.error('Offline queue error:', offlineError);
+          toast.error(
+            'Gagal menyimpan transaksi offline. Keranjang tetap ada, coba bayar ulang.',
+            { duration: 3500 }
+          );
+        }
+        setIsPaymentOpen(false);
+        isSubmittingRef.current = false;
+        return;
+      }
 
       try {
         const result = await createTransactionMutation.mutateAsync(transactionData);

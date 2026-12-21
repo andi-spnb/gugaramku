@@ -13,6 +13,13 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
             refetchOnWindowFocus: false,
             retry: 1,
           },
+          mutations: {
+            // Tanpa ini (default 'online'), mutateAsync menggantung tanpa reject
+            // saat offline: guard isSubmittingRef di kasir macet true, tombol
+            // pembayaran berikutnya "ditelan" tanpa respon. 'offlineFirst'
+            // tetap mencoba fetch, gagal -> NETWORK_ERROR -> antrean offline.
+            networkMode: 'offlineFirst',
+          },
         },
       })
   );
