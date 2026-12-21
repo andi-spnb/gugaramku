@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { X, Minus, Plus, Package } from 'lucide-react';
 import { cn, formatRupiah } from '@/lib/utils';
-import { getPriceByLevel } from '@/lib/constants/price-levels';
+import { getPriceByLevel, getH2Price } from '@/lib/constants/price-levels';
 import type { ProdukWithDetails, ProdukSatuan } from '@/types';
 
 interface UnitSelectionDialogProps {
@@ -66,7 +66,11 @@ export function UnitSelectionDialog({
       : Math.max(0, stokSatuan - Math.floor(qtyInCartBase / konversi));
   const maxQty = sisaStokSatuan === undefined ? undefined : Math.max(1, sisaStokSatuan);
 
-  const harga = selectedSatuan ? getPriceByLevel(selectedSatuan, tingkatHarga) : 0;
+  const harga = selectedSatuan
+    ? tingkatHarga === 2
+      ? getH2Price(selectedSatuan, qtyInCartBase + jumlah * konversi)
+      : getPriceByLevel(selectedSatuan, tingkatHarga)
+    : 0;
   const total = harga * jumlah;
 
   if (!produk) return null;

@@ -182,6 +182,10 @@ export interface CreateProductParams {
     namaSatuan: string;
     konversi: number;
     harga1: number;
+    /** Harga H2 Grosir (qty >= minQtyGrosir); 0 = fallback harga2 */
+    hargaGrosir?: number;
+    /** Batas qty (satuan dasar) untuk H2 Grosir; 0 = nonaktif */
+    minQtyGrosir?: number;
     harga2: number;
     harga3: number;
     harga4: number;

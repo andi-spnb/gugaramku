@@ -5,6 +5,7 @@ import { withTransactionRetry } from '@/lib/db/retry';
 import { requireAuth } from '@/lib/api-auth';
 import { parseBody } from '@/lib/validation/parse';
 import { createTransactionSchema } from '@/lib/validation/schemas';
+import { getH2Price } from '@/lib/constants/price-levels';
 import type { ApiResponse, TransaksiWithDetails } from '@/types';
 import { MetodeBayar, StatusTransaksi, StatusSync, Role, KategoriPelanggan } from '@/types';
 import { logActivity } from '@/lib/audit-log';
@@ -86,6 +87,18 @@ export async function POST(request: NextRequest) {
     const satuanMap = new Map(satuanRecords.map((s) => [s.id, s]));
 
     const tingkat = Number(body.tingkatHarga) || 1;
+
+    // Total qty satuan dasar per produk dalam transaksi ini (untuk evaluasi
+    // H1 grosir: 1 pack = 6 pcs dihitung 6, bukan 1).
+    const qtyDasarPerProduk = new Map<string, number>();
+    for (const item of body.items) {
+      if (item.isQuickSale || !item.produkSatuanId) continue;
+      const satuan = satuanMap.get(item.produkSatuanId);
+      if (!satuan) continue;
+      const konversi = Number(satuan.konversi) || 1;
+      const prev = qtyDasarPerProduk.get(satuan.produkId) ?? 0;
+      qtyDasarPerProduk.set(satuan.produkId, prev + Number(item.jumlah) * konversi);
+    }
 
     // Tingkat 5+: harga tersimpan di kolom JSON `hargaTingkat` ({"5": 25000}).
     // Fallback berantai: tingkat diminta -> tingkat lebih rendah -> harga4..harga1.
@@ -172,7 +185,20 @@ export async function POST(request: NextRequest) {
       // Harga resmi dari DB sesuai tingkat harga ASLI item (bukan tingkat global),
       // agar transaksi hasil resume hold tetap memakai level harga saat item ditambahkan.
       const itemTingkat = Number(item.tingkatHarga ?? tingkat) || 1;
-      const hargaJual = hargaUntukTingkat(satuan, itemTingkat);
+      // H2: evaluasi tingkatan normal/grosir berdasarkan TOTAL qty dasar produk
+      // ini dalam transaksi (lintas satuan, hasil konversi). Tingkat lain biasa.
+      const totalQtyDasar = qtyDasarPerProduk.get(satuan.produkId) ?? 0;
+      const hargaJual =
+        itemTingkat === 2
+          ? getH2Price(
+              {
+                harga2: Number(satuan.harga2) || 0,
+                hargaGrosir: Number(satuan.hargaGrosir) || 0,
+                minQtyGrosir: Number(satuan.minQtyGrosir) || 0,
+              },
+              totalQtyDasar
+            )
+          : hargaUntukTingkat(satuan, itemTingkat);
       // Modal per satuan: pakai modal khusus satuan bila terisi (> 0);
       // fallback rumus lama (modal produk x konversi) untuk data lama.
       const konversiSatuan = Number(satuan.konversi) || 1;

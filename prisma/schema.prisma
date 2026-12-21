@@ -125,6 +125,12 @@ model ProdukSatuan {
   // 0 = belum diisi -> fallback ke produk.hargaModal * konversi (data lama).
   hargaModal   Decimal  @default(0) @map("harga_modal") @db.Decimal(14, 2)
   harga1       Decimal  @default(0) @map("harga_1") @db.Decimal(14, 2)
+  // Harga H1 Grosir: berlaku otomatis saat qty (satuan dasar) >= minQtyGrosir.
+  // 0 = belum diisi -> fallback ke harga1 (H1 Normal).
+  hargaGrosir  Decimal  @default(0) @map("harga_grosir") @db.Decimal(14, 2)
+  // Batas kuantitas minimum (dalam satuan dasar, hasil konversi) untuk harga
+  // grosir. 0 / NULL = nonaktif (selalu harga Normal).
+  minQtyGrosir Decimal  @default(0) @map("min_qty_grosir") @db.Decimal(14, 3)
   harga2       Decimal  @default(0) @map("harga_2") @db.Decimal(14, 2)
   harga3       Decimal  @default(0) @map("harga_3") @db.Decimal(14, 2)
   harga4       Decimal  @default(0) @map("harga_4") @db.Decimal(14, 2)

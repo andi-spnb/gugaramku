@@ -341,6 +341,13 @@ function ProductRow({
         {defaultSatuan && (
           <span className="ml-1 text-xs text-gray-500">/{defaultSatuan.namaSatuan}</span>
         )}
+        {/* Info H2 Grosir bila diisi */}
+        {defaultSatuan && Number(defaultSatuan.hargaGrosir) > 0 && Number(defaultSatuan.minQtyGrosir) > 0 && (
+          <div className="mt-0.5 text-xs text-gray-500 tabular-nums">
+            Grosir: {formatRupiah(Number(defaultSatuan.hargaGrosir))} /{defaultSatuan.namaSatuan}
+            {' '}(≥ {Number(defaultSatuan.minQtyGrosir)} {product.satuanDasar})
+          </div>
+        )}
       </td>
 
       <td className="px-4 py-3 text-center">

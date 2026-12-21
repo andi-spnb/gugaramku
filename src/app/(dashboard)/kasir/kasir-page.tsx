@@ -26,7 +26,7 @@ import { CameraScanDialog } from '@/components/kasir/camera-scan-dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { toast } from 'sonner';
 import { generateUUID } from '@/lib/utils';
-import { getPriceByLevel, getDynamicLevelConfig } from '@/lib/constants/price-levels';
+import { getPriceByLevel, getDynamicLevelConfig, getH2Price } from '@/lib/constants/price-levels';
 import {
   useCreateTransaction,
   useHoldTransaction,
@@ -220,7 +220,11 @@ export function KasirPage() {
       prevItems.map((item) => {
         if (item.id !== itemId) return item;
         const unit = item.availableUnits?.find((u) => u.id === item.produkSatuanId);
-        const newHarga = unit ? getPriceByLevel(unit, tingkat) : item.hargaJual;
+        const newHarga = unit
+          ? tingkat === 2
+            ? getH2Price(unit, item.jumlah * (unit.konversi || 1))
+            : getPriceByLevel(unit, tingkat)
+          : item.hargaJual;
         const maxDiskon = item.jumlah * newHarga;
         const newDiskon = Math.min(item.diskon, maxDiskon);
         return {
@@ -238,6 +242,7 @@ export function KasirPage() {
   const getPriceFromItem = useCallback((item: CartItem, level: number): number => {
     const unit = item.availableUnits?.find((u) => u.id === item.produkSatuanId);
     if (!unit) return item.hargaJual; // quick sale: harga tetap
+    if (level === 2) return getH2Price(unit, item.jumlah * (unit.konversi || 1));
     return getPriceByLevel(unit, level);
   }, []);
 
@@ -289,8 +294,19 @@ export function KasirPage() {
   // Add product to cart (dengan validasi stok)
   const handleAddProduct = useCallback(
     (produk: ProdukWithDetails, satuan: ProdukSatuan, jumlah: number = 1) => {
-      const hargaJual = getPriceByLevel(satuan, tingkatHarga);
       const konversi = Number(satuan.konversi) || 1;
+      // Qty dasar produk ini di keranjang SETELAH penambahan ini (untuk
+      // evaluasi H2 grosir berdasarkan total kuantitas, bukan per baris).
+      const qtyDasarExisting = cartItems
+        .filter((item) => item.produkId === produk.id)
+        .reduce((sum, item) => sum + item.jumlah * (item.konversi || 1), 0);
+      const totalQtyDasar = qtyDasarExisting + jumlah * konversi;
+      // H2: tingkatan normal/grosir otomatis berdasarkan total qty dasar.
+      // Tingkat lain (H2-H4, 5+) tetap pakai getPriceByLevel biasa.
+      const hargaJual =
+        tingkatHarga === 2
+          ? getH2Price(satuan, totalQtyDasar)
+          : getPriceByLevel(satuan, tingkatHarga);
 
       const stockRow = CABANG_ID
         ? produk.stok?.find((s) => s.cabangId === CABANG_ID)
@@ -342,6 +358,8 @@ export function KasirPage() {
             ? Number(s.hargaModal)
             : Number(produk.hargaModal) * (Number(s.konversi) || 1),
         harga1: Number(s.harga1),
+        hargaGrosir: Number(s.hargaGrosir) || 0,
+        minQtyGrosir: Number(s.minQtyGrosir) || 0,
         harga2: Number(s.harga2),
         harga3: Number(s.harga3),
         harga4: Number(s.harga4),
@@ -353,10 +371,17 @@ export function KasirPage() {
           prevItems.map((item, index) => {
             if (index !== existingIndex) return item;
             const newJumlah = item.jumlah + jumlah;
+            // Harga bisa berubah saat qty melewati batas grosir (H2) -> hitung ulang
+            const newQtyDasar = newJumlah * (item.konversi || 1);
+            const newHarga =
+              (item.tingkatHarga ?? tingkatHarga) === 2
+                ? getH2Price(satuan, newQtyDasar)
+                : getPriceByLevel(satuan, item.tingkatHarga ?? tingkatHarga);
             return {
               ...item,
               jumlah: newJumlah,
-              subtotal: newJumlah * item.hargaJual - item.diskon,
+              hargaJual: newHarga,
+              subtotal: newJumlah * newHarga - item.diskon,
             };
           })
         );
@@ -486,18 +511,29 @@ export function KasirPage() {
             toast.warning(`Maksimal ${maxQty} ${item.satuan} untuk ${item.nama}`, { duration: 2000 });
             newQuantity = maxQty;
           }
-          const maxSubtotal = newQuantity * item.hargaJual;
+          // H2: harga bisa berubah saat qty melewati batas grosir (naik maupun turun).
+          const unit = item.availableUnits?.find((u) => u.id === item.produkSatuanId);
+          let hargaJual = item.hargaJual;
+          if (unit) {
+            const newQtyDasar = newQuantity * (item.konversi || 1);
+            hargaJual =
+              (item.tingkatHarga ?? tingkatHarga) === 2
+                ? getH2Price(unit, newQtyDasar)
+                : getPriceByLevel(unit, item.tingkatHarga ?? tingkatHarga);
+          }
+          const maxSubtotal = newQuantity * hargaJual;
           const newDiskon = Math.min(item.diskon, maxSubtotal);
           return {
             ...item,
             jumlah: newQuantity,
+            hargaJual,
             diskon: newDiskon,
             subtotal: maxSubtotal - newDiskon,
           };
         })
       );
     },
-    [handleRemoveItem, getMaxQty]
+    [handleRemoveItem, getMaxQty, tingkatHarga]
   );
 
   // Change item unit
@@ -507,7 +543,11 @@ export function KasirPage() {
         prevItems.map((item) => {
           if (item.id !== itemId) return item;
 
-          const newHarga = getPriceByLevel(newUnit, tingkatHarga);
+          // H2: evaluasi grosir berdasarkan qty dasar satuan baru; tingkat lain biasa.
+          const newHarga =
+            tingkatHarga === 2
+              ? getH2Price(newUnit, item.jumlah * (newUnit.konversi || 1))
+              : getPriceByLevel(newUnit, tingkatHarga);
 
           // Batasi qty dengan stok jika diketahui (stok dalam satuan dasar / konversi baru)
           let newJumlah = item.jumlah;
@@ -1075,6 +1115,8 @@ export function KasirPage() {
                 // Level lain diisi harga level terkait bila tersedia; UI
                 // memakai hargaJual untuk item ini.
                 harga1: Number(d.hargaJual),
+                hargaGrosir: 0,
+                minQtyGrosir: 0,
                 harga2: Number(d.hargaJual),
                 harga3: Number(d.hargaJual),
                 harga4: Number(d.hargaJual),

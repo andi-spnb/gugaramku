@@ -33,6 +33,10 @@ interface SatuanForm {
   /** Modal khusus satuan ini (biaya beli per satuan tsb). 0 = fallback modal dasar x konversi. */
   hargaModal: number;
   harga1: number;
+  /** Harga H2 Grosir (qty >= minQtyGrosir); 0 = fallback harga2 */
+  hargaGrosir: number;
+  /** Batas qty (satuan dasar) untuk H2 Grosir; 0 = nonaktif */
+  minQtyGrosir: number;
   harga2: number;
   harga3: number;
   harga4: number;
@@ -207,6 +211,8 @@ export function ProductFormDialog({
         konversi: 1,
         hargaModal: 0,
         harga1: 0,
+        hargaGrosir: 0,
+        minQtyGrosir: 0,
         harga2: 0,
         harga3: 0,
         harga4: 0,
@@ -238,6 +244,8 @@ export function ProductFormDialog({
               ? Number(s.hargaModal)
               : Number(product.hargaModal) * (Number(s.konversi) || 1),
           harga1: Number(s.harga1),
+          hargaGrosir: Number(s.hargaGrosir) || 0,
+          minQtyGrosir: Number(s.minQtyGrosir) || 0,
           harga2: Number(s.harga2),
           harga3: Number(s.harga3),
           harga4: Number(s.harga4),
@@ -268,6 +276,8 @@ export function ProductFormDialog({
                   ? Number(s.hargaModal)
                   : Number(duplicateFrom.hargaModal) * (Number(s.konversi) || 1),
               harga1: Number(s.harga1),
+              hargaGrosir: Number(s.hargaGrosir) || 0,
+              minQtyGrosir: Number(s.minQtyGrosir) || 0,
               harga2: Number(s.harga2),
               harga3: Number(s.harga3),
               harga4: Number(s.harga4),
@@ -281,6 +291,8 @@ export function ProductFormDialog({
                 konversi: 1,
                 hargaModal: Number(duplicateFrom.hargaModal) || 0,
                 harga1: 0,
+                hargaGrosir: 0,
+                minQtyGrosir: 0,
                 harga2: 0,
                 harga3: 0,
                 harga4: 0,
@@ -302,6 +314,8 @@ export function ProductFormDialog({
         konversi: 1,
         hargaModal: 0,
         harga1: 0,
+        hargaGrosir: 0,
+        minQtyGrosir: 0,
         harga2: 0,
         harga3: 0,
         harga4: 0,
@@ -342,6 +356,8 @@ export function ProductFormDialog({
         case 'konversi':
         case 'hargaModal':
         case 'harga1':
+        case 'hargaGrosir':
+        case 'minQtyGrosir':
         case 'harga2':
         case 'harga3':
         case 'harga4':
@@ -486,6 +502,21 @@ export function ProductFormDialog({
       return;
     }
 
+    // Harga efektif tiap tingkat (fallback berantai) untuk cek rugi.
+    // Didefinisikan SEBELUM dipakai rugiRows — sebelumnya ada di bawah,
+    // menyebabkan ReferenceError (TDZ) saat simpan: tombol terasa mati tanpa
+    // toast maupun pesan error.
+    const hargaEfektif = (s: (typeof satuan)[number], tingkat: number): number => {
+      for (let t = tingkat; t >= 1; t--) {
+        const v =
+          t <= 4
+            ? (s[`harga${t}` as 'harga1' | 'harga2' | 'harga3' | 'harga4'] ?? 0)
+            : parseHargaTingkat(s.hargaTingkat, t);
+        if (v > 0) return v;
+      }
+      return 0;
+    };
+
     // Harga kosong mengikuti tingkat sebelumnya (sama seperti saat data dikirim),
     // jadi peringatan rugi mengecek semua tingkatan yang benar-benar dipakai.
     const rugiRows = satuan.filter((s) => {
@@ -503,18 +534,6 @@ export function ProductFormDialog({
 
     const baseSatuan = satuan.find((s) => s.konversi === 1) || satuan[0];
 
-    // Harga efektif tiap tingkat (fallback berantai) untuk cek rugi.
-    const hargaEfektif = (s: (typeof satuan)[number], tingkat: number): number => {
-      for (let t = tingkat; t >= 1; t--) {
-        const v =
-          t <= 4
-            ? (s[`harga${t}` as 'harga1' | 'harga2' | 'harga3' | 'harga4'] ?? 0)
-            : parseHargaTingkat(s.hargaTingkat, t);
-        if (v > 0) return v;
-      }
-      return 0;
-    };
-
     const data = {
       barcode: barcode.trim() || null,
       nama: nama.trim(),
@@ -530,6 +549,8 @@ export function ProductFormDialog({
         konversi: s.konversi,
         hargaModal: s.hargaModal || hargaModal * s.konversi,
         harga1: s.harga1,
+        hargaGrosir: s.hargaGrosir || 0,
+        minQtyGrosir: s.minQtyGrosir || 0,
         harga2: s.harga2 || s.harga1,
         harga3: s.harga3 || s.harga2 || s.harga1,
         harga4: s.harga4 || s.harga3 || s.harga2 || s.harga1,
@@ -921,6 +942,39 @@ export function ProductFormDialog({
                                   fallbackLabel="ikut harga sebelumnya"
                                 />
                               </div>
+
+                              {/* H2 Grosir: harga khusus untuk pembelian banyak (>= 5 pcs).
+                                  Kosong = fallback ke H2 Normal. */}
+                              {tingkatNum === 2 && (
+                                <>
+                                  <label className="mt-2 mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                                    H2 Grosir
+                                    <span className="ml-1 font-normal normal-case text-gray-400">
+                                      (5 pcs ke atas, opsional)
+                                    </span>
+                                  </label>
+                                  <PriceInput
+                                    value={s.hargaGrosir}
+                                    onChange={(v) => {
+                                      handleSatuanChange(index, 'hargaGrosir', v);
+                                      // Threshold tetap 5 pcs sesuai spesifikasi;
+                                      // 0 saat grosir kosong = fitur nonaktif.
+                                      handleSatuanChange(index, 'minQtyGrosir', v > 0 ? 5 : 0);
+                                    }}
+                                    placeholder={rawValue ? String(rawValue) : '0'}
+                                    ariaLabel={`Harga H2 Grosir ${s.namaSatuan || 'satuan'}`}
+                                    className="w-full rounded-lg border border-gray-300 px-2 py-2.5 text-right text-sm tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                  />
+                                  <div className="mt-1">
+                                    <ProfitIndicator
+                                      price={s.hargaGrosir || rawValue || fallbackValue || 0}
+                                      cost={cost}
+                                      isFallback={!s.hargaGrosir}
+                                      fallbackLabel="ikut H2 Normal"
+                                    />
+                                  </div>
+                                </>
+                              )}
                             </div>
                           );
                         })}

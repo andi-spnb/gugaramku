@@ -149,6 +149,10 @@ const produkSatuanSchema = z.object({
   harga1: z
     .number({ error: 'Harga eceran harus berupa angka' })
     .min(1, 'Harga eceran satuan harus lebih dari 0'),
+  // H2 Grosir: harga khusus pembelian >= minQtyGrosir (satuan dasar).
+  // 0 = fitur nonaktif (fallback harga2). Opsional agar payload lama tetap jalan.
+  hargaGrosir: nonNegativeNumber.optional(),
+  minQtyGrosir: nonNegativeNumber.optional(),
   harga2: nonNegativeNumber.optional(),
   harga3: nonNegativeNumber.optional(),
   harga4: nonNegativeNumber.optional(),

@@ -166,7 +166,13 @@ export function ProductSearch({
                   flagged[0] ||
                   produk.produkSatuan?.find((s) => Number(s.harga1) > 0) ||
                   produk.produkSatuan?.[0];
-                const harga = defaultSatuan ? Number(getPriceByLevel(defaultSatuan, tingkatHarga)) : 0;
+                // Harga tampilan di hasil pencarian: H2 pakai harga Normal (qty 1 di keranjang
+                // belum tentu; evaluasi grosir terjadi di handleAddProduct saat qty final).
+                const harga = defaultSatuan
+                  ? tingkatHarga === 2
+                    ? Number(defaultSatuan.harga2) || 0
+                    : Number(getPriceByLevel(defaultSatuan, tingkatHarga))
+                  : 0;
                 const hargaKosong = !defaultSatuan || harga <= 0;
                 const satuanNama = defaultSatuan?.namaSatuan || produk.satuanDasar;
 

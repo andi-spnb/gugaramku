@@ -203,3 +203,43 @@ export function setHargaTingkat(
   }
   return JSON.stringify(parsed);
 }
+
+/**
+ * Harga H2 (Grosir) untuk satu satuan produk berdasarkan kuantitas pembelian.
+ *
+ * Tingkatan H2:
+ * - H2 Normal : harga2 (berlaku saat qty < minQtyGrosir, atau grosir nonaktif)
+ * - H2 Grosir : hargaGrosir (berlaku saat qty >= minQtyGrosir, fallback harga2
+ *               bila grosir belum diisi)
+ *
+ * `qtyDasar` adalah kuantitas dalam SATUAN DASAR (hasil konversi), jadi
+ * pembelian 1 pack (konversi 6) dihitung 6, bukan 1.
+ *
+ * Tingkat harga lain (H1/H3/H4/5+) TIDAK terpengaruh fitur ini.
+ */
+export function getH2Price(
+  produkSatuan: {
+    harga2: number;
+    /** Harga H2 Grosir; 0 = belum diisi -> fallback harga2 */
+    hargaGrosir?: number | null;
+    /** Batas qty (satuan dasar) untuk grosir; 0/undefined = nonaktif */
+    minQtyGrosir?: number | null;
+  },
+  qtyDasar: number
+): number {
+  const normal = Number(produkSatuan.harga2) || 0;
+  const grosir = Number(produkSatuan.hargaGrosir) || 0;
+  const minQty = Number(produkSatuan.minQtyGrosir) || 0;
+
+  // Grosir nonaktif atau belum diisi: selalu harga Normal.
+  if (minQty <= 0 || grosir <= 0) return normal;
+
+  // Qty belum mencapai batas: harga Normal.
+  if (!(qtyDasar >= minQty)) return normal;
+
+  // Harga grosir tidak masuk akal (lebih tinggi dari normal): pakai normal
+  // supaya pelanggan tidak kena harga "grosir" yang lebih mahal.
+  if (grosir >= normal) return normal;
+
+  return grosir;
+}

@@ -118,7 +118,11 @@ export interface ProdukSatuan {
   /** Modal khusus satuan ini (biaya beli per satuan tsb). 0 = fallback modal produk x konversi. */
   hargaModal: number;
   harga1: number; // Eceran
-  harga2: number; // Grosir
+  /** Harga H2 Grosir (qty >= minQtyGrosir); 0 = fallback harga2 */
+  hargaGrosir: number;
+  /** Batas qty (satuan dasar) untuk H2 Grosir; 0 = nonaktif */
+  minQtyGrosir: number;
+  harga2: number; // Grosir / H2 Normal
   harga3: number; // Reseller
   harga4: number; // Distributor
   /** JSON string tingkat 5+: {"5": 25000, "6": 24000} */
@@ -455,6 +459,10 @@ export interface CartItemUnit {
   konversi: number;
   hargaModal: number;
   harga1: number;
+  /** Harga H2 Grosir (qty >= minQtyGrosir); 0 = fallback harga2 */
+  hargaGrosir: number;
+  /** Batas qty (satuan dasar) untuk H2 Grosir; 0 = nonaktif */
+  minQtyGrosir: number;
   harga2: number;
   harga3: number;
   harga4: number;

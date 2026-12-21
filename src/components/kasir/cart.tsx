@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { ShoppingCart, Minus, Plus, Trash2, ChevronDown, Check, Tag, AlertTriangle } from 'lucide-react';
 import { cn, formatRupiah } from '@/lib/utils';
+import { getH2Price } from '@/lib/constants/price-levels';
 import type { CartItem, CartItemUnit } from '@/types';
 
 export interface PriceLevelOption {
@@ -158,6 +159,15 @@ function CartItemRow({
     }
   };
 
+  // Harga untuk dropdown ganti satuan / tingkat di keranjang. H2: harga
+  // grosir dievaluasi dari qty dasar item ini (sudah termasuk konversi).
+  const getPriceForUnitAtQty = (unit: CartItemUnit, tingkat: number, jumlah: number): number => {
+    if (tingkat === 2) {
+      return getH2Price(unit, jumlah * (unit.konversi || 1));
+    }
+    return getPriceForUnit(unit, tingkat);
+  };
+
   const hasMultipleUnits = item.availableUnits && item.availableUnits.length > 1;
   const subtotalBeforeDiscount = item.hargaJual * item.jumlah;
 
@@ -276,7 +286,7 @@ function CartItemRow({
               </div>
               {item.availableUnits.map((unit) => {
                 const isSelected = unit.id === item.produkSatuanId;
-                const unitPrice = getPriceForUnit(unit, itemTingkat);
+                const unitPrice = getPriceForUnitAtQty(unit, itemTingkat, item.jumlah);
 
                 return (
                   <button
@@ -352,7 +362,7 @@ function CartItemRow({
                 // Harga level ini untuk satuan item saat ini
                 const currentUnit = item.availableUnits?.find((u) => u.id === item.produkSatuanId);
                 const levelPrice = currentUnit
-                  ? getPriceForUnit(currentUnit, level.tingkat)
+                  ? getPriceForUnitAtQty(currentUnit, level.tingkat, item.jumlah)
                   : item.hargaJual;
                 return (
                   <button
