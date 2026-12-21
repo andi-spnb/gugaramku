@@ -88,7 +88,7 @@ function ConvertTo-EscPosBytes {
                 $bytes.AddRange([byte[]](0x1D, 0x66, 0x01))   # font A
                 $bytes.AddRange([byte[]](0x1D, 0x6B, 0x49))   # CODE128
                 $b = $enc.GetBytes($value)
-                $bytes.AddRange([byte]$b.Length)
+                $bytes.AddRange([byte[]]@([byte]$b.Length))
                 $bytes.AddRange($b)
                 $bytes.AddRange([byte[]](0x0A))
             }
