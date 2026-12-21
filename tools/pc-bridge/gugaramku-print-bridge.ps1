@@ -119,6 +119,9 @@ function Send-ToPrinter {
             $rawHelper = Join-Path $PSScriptRoot "rawprint.ps1"
             & $rawHelper -FileName $tempFile -PrinterName $Printer
         }
+        # Beri jeda kecil agar spooler Windows sempat menyerap job sebelum
+        # file sementara dihapus; tidak mengubah perilaku cetak.
+        Start-Sleep -Milliseconds 200
     } finally {
         Remove-Item $tempFile -ErrorAction SilentlyContinue
     }
@@ -137,6 +140,10 @@ Write-Host "Polling  : setiap $PollSeconds detik"
 Write-Host ""
 
 $session = $null
+# Set nomor struk yang sudah dicetak pada sesi bridge ini (anti-duplikat:
+# job lama untuk nomor yang sama tidak dicetak ulang meski masih PENDING).
+$printedThisSession = New-Object 'System.Collections.Generic.HashSet[string]'
+
 while ($true) {
     try {
         if ($null -eq $session) {
@@ -153,10 +160,20 @@ while ($true) {
                 $null = Invoke-RestMethod -Uri "$BaseUrl/api/print-jobs/$($job.id)/status" -Method Patch `
                     -Body (@{ status = "PRINTING" } | ConvertTo-Json) -ContentType "application/json" -WebSession $session
                 try {
+                    # Anti-duplikat: kalau nomor ini sudah dicetak pada sesi bridge
+                    # ini (job lama masih PENDING karena bridge sempat mati),
+                    # jangan cetak ulang; tandai FAILED agar keluar dari antrean.
+                    if ($printedThisSession.Contains($job.nomor)) {
+                        $null = Invoke-RestMethod -Uri "$BaseUrl/api/print-jobs/$($job.id)/status" -Method Patch `
+                            -Body (@{ status = "FAILED"; error = "Duplikat: nomor sudah dicetak sesi ini" } | ConvertTo-Json) -ContentType "application/json" -WebSession $session
+                        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Duplikat $($job.nomor) dilewati (sudah dicetak sesi ini)" -ForegroundColor Yellow
+                        continue
+                    }
                     $bytes = ConvertTo-EscPosBytes -PayloadJson $job.payload -Columns (Get-PrinterColumns)
                     Send-ToPrinter -Data $bytes -Printer $PrinterName
                     $null = Invoke-RestMethod -Uri "$BaseUrl/api/print-jobs/$($job.id)/status" -Method Patch `
                         -Body (@{ status = "DONE"; printerName = $PrinterName } | ConvertTo-Json) -ContentType "application/json" -WebSession $session
+                    $printedThisSession.Add($job.nomor) | Out-Null
                     Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Job $($job.nomor) DONE" -ForegroundColor Green
                 } catch {
                     $err = $_.Exception.Message

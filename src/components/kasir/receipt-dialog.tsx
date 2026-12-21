@@ -200,7 +200,13 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
         payload: job.items,
       });
       if (!response.success) throw new Error(response.error?.message || 'Gagal membuat job cetak');
-      setPrinterState('Job cetak dikirim ke antrean. PC printer (agent) akan mencetak dalam beberapa detik.');
+      // Server mengembalikan job yang sudah ada bila transaksi ini masih
+      // punya job aktif (anti-duplikat). Tunjukkan pesannya ke kasir.
+      setPrinterState(
+        response.message
+          ? `${response.message}. PC printer (agent) akan mencetak dalam beberapa detik.`
+          : 'Job cetak dikirim ke antrean. PC printer (agent) akan mencetak dalam beberapa detik.'
+      );
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Gagal mengirim job cetak.';
       setPrinterState(`Cetak via PC gagal: ${message}. Pastikan agent di PC printer berjalan.`);

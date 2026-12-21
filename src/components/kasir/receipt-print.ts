@@ -31,18 +31,39 @@ function cleanText(value: unknown, fallback = ''): string {
 }
 
 function lineItems(item: ReceiptLine): PrintItem[] {
+  // Format sesuai template kasir: nama item, lalu "2 x Rp harga" kiri dan
+  // subtotal kanan pada baris yang sama (38 kolom agar muat di kertas 76mm).
+  const qty = `${item.jumlah} ${cleanText(item.satuan)} x ${formatRupiah(item.hargaJual)}`;
+  const sub = formatRupiah(item.subtotal);
+  const gap = Math.max(1, 38 - qty.length - sub.length);
   const lines: PrintItem[] = [
     { type: 'text', value: cleanText(item.namaBarang), style: { bold: true } },
-    { type: 'text', value: `${item.jumlah} ${cleanText(item.satuan)} x ${formatRupiah(item.hargaJual)} = ${formatRupiah(item.subtotal)}` },
+    { type: 'text', value: `${qty}${' '.repeat(gap)}${sub}` },
   ];
   if (item.diskon > 0) lines.push({ type: 'text', value: `Diskon item: -${formatRupiah(item.diskon)}` });
   return lines;
 }
 
+// Label metode pembayaran seperti tampilan di dialog struk kasir.
+const METODE_LABEL: Record<string, string> = {
+  TUNAI: 'Tunai',
+  QRIS: 'QRIS',
+  TRANSFER: 'Transfer',
+  HUTANG: 'Hutang',
+  SPLIT: 'Split',
+};
+
 export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptStoreSettings | null): ReceiptPrintJob {
   validateReceiptPrintJob(receipt, settings);
   const centered = { align: 'center' as const };
   const items: PrintItem[] = [];
+
+  // Baris dua kolom: label kiri, nilai kanan (rata kanan) sesuai template kasir.
+  const twoCol = (label: string, value: string, bold = false): PrintItem => ({
+    type: 'text',
+    value: `${label}${' '.repeat(Math.max(1, 38 - label.length - value.length))}${value}`,
+    style: bold ? { bold: true } : undefined,
+  });
 
   // Logo toko (gambar hitam-putih, dipusatkan) bila sudah diunggah di pengaturan.
   if (settings?.logo) {
@@ -61,18 +82,21 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   if (settings?.alamat) items.push({ type: 'text', value: cleanText(settings.alamat), style: centered });
   if (settings?.telepon) items.push({ type: 'text', value: cleanText(settings.telepon), style: centered });
   items.push({ type: 'divider', char: '-' });
-  items.push({ type: 'text', value: `No: ${cleanText(receipt.nomor)}` });
-  items.push({ type: 'text', value: `Tanggal: ${receipt.tanggal.toLocaleString('id-ID')}` });
+  // Baris No + tanggal dalam satu baris seperti template kasir.
+  const tgl = new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
+  }).format(receipt.tanggal);
+  items.push(twoCol(`No: ${cleanText(receipt.nomor)}`, tgl));
   if (receipt.kasirNama) items.push({ type: 'text', value: `Kasir: ${cleanText(receipt.kasirNama)}` });
   if (receipt.kodeHarga) items.push({ type: 'text', value: `KODE: ${cleanText(receipt.kodeHarga)}` });
   items.push({ type: 'divider', char: '-' });
   for (const line of receipt.items) items.push(...lineItems(line));
   items.push({ type: 'divider', char: '-' });
-  items.push({ type: 'text', value: `Subtotal: ${formatRupiah(receipt.subtotal)}` });
-  if (receipt.diskon > 0) items.push({ type: 'text', value: `Diskon: -${formatRupiah(receipt.diskon)}` });
-  items.push({ type: 'text', value: `TOTAL: ${formatRupiah(receipt.total)}`, style: { bold: true, widthMultiplier: 2 } });
-  items.push({ type: 'text', value: `${cleanText(receipt.metodeBayar)}: ${formatRupiah(receipt.jumlahBayar)}` });
-  if (receipt.metodeBayar === 'TUNAI') items.push({ type: 'text', value: `Kembalian: ${formatRupiah(receipt.kembalian)}` });
+  items.push(twoCol('Subtotal', formatRupiah(receipt.subtotal)));
+  if (receipt.diskon > 0) items.push(twoCol('Diskon', `-${formatRupiah(receipt.diskon)}`));
+  items.push(twoCol('TOTAL', formatRupiah(receipt.total), true));
+  items.push(twoCol(METODE_LABEL[receipt.metodeBayar] || cleanText(receipt.metodeBayar), formatRupiah(receipt.jumlahBayar)));
+  if (receipt.metodeBayar === 'TUNAI') items.push(twoCol('Kembalian', formatRupiah(receipt.kembalian)));
 
   // Footer resi.
   items.push({ type: 'divider', char: '-' });

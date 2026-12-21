@@ -70,6 +70,22 @@ export async function POST(request: NextRequest) {
         };
         return NextResponse.json(response, { status: 404 });
       }
+
+      // Anti-duplikat: satu transaksi maksimal 1 job aktif (PENDING/PRINTING).
+      // Backlog lama saat bridge error membuat banyak struk tercetak serentak
+      // begitu agent kembali jalan; dedupe ini mencegahnya terulang.
+      const activeJob = await prisma.printJob.findFirst({
+        where: { transaksiId: body.transaksiId, status: { in: ['PENDING', 'PRINTING'] } },
+        select: { id: true, createdAt: true },
+      });
+      if (activeJob) {
+        const response: ApiResponse<typeof activeJob> = {
+          success: true,
+          data: activeJob as never,
+          message: 'Job cetak untuk transaksi ini sudah ada di antrean',
+        };
+        return NextResponse.json(response, { status: 200 });
+      }
     }
 
     const job = await prisma.printJob.create({
