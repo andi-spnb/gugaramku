@@ -52,6 +52,7 @@ export async function GET() {
       printerSize: settings.printerSize,
       receiptFont: settings.receiptFont,
       receiptTextScale: settings.receiptTextScale,
+      autoPrintStruk: settings.autoPrintStruk,
       autoLogoutMenit: settings.autoLogoutMenit,
       qrisImage: settings.qrisImage,
       rekeningBank,
@@ -99,6 +100,7 @@ export async function PUT(request: NextRequest) {
       printerSize,
       receiptFont,
       receiptTextScale,
+      autoPrintStruk,
       autoLogoutMenit,
       qrisImage,
       rekeningBank,
@@ -118,6 +120,7 @@ export async function PUT(request: NextRequest) {
     if (printerSize !== undefined) updateData.printerSize = printerSize;
     if (receiptFont !== undefined) updateData.receiptFont = receiptFont;
     if (receiptTextScale !== undefined) updateData.receiptTextScale = receiptTextScale;
+    if (autoPrintStruk !== undefined) updateData.autoPrintStruk = autoPrintStruk;
     if (autoLogoutMenit !== undefined) updateData.autoLogoutMenit = autoLogoutMenit;
     if (qrisImage !== undefined) updateData.qrisImage = qrisImage || null;
     if (rekeningBank !== undefined) {
@@ -176,6 +179,7 @@ export async function PUT(request: NextRequest) {
       printerSize: settings.printerSize,
       receiptFont: settings.receiptFont,
       receiptTextScale: settings.receiptTextScale,
+      autoPrintStruk: settings.autoPrintStruk,
       autoLogoutMenit: settings.autoLogoutMenit,
       qrisImage: settings.qrisImage,
       rekeningBank: parsedRekeningBank,

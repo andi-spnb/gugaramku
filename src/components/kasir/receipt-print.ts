@@ -21,7 +21,7 @@ export function validateReceiptPrintJob(receipt: ReceiptData, settings: ReceiptS
     ...receipt.items.flatMap((item: ReceiptLine) => [item.jumlah, item.hargaJual, item.diskon, item.subtotal])];
   if (numbers.some((value) => !Number.isFinite(value) || value < 0)) throw new Error('Struk memiliki angka yang tidak valid.');
   if (!(receipt.tanggal instanceof Date) || !Number.isFinite(receipt.tanggal.getTime())) throw new Error('Tanggal struk tidak valid.');
-  const textValues = [receipt.nomor, receipt.metodeBayar, receipt.kasirNama ?? '', settings?.namaToko ?? '', settings?.alamat ?? '', settings?.telepon ?? '', settings?.footerStruk ?? '', ...receipt.items.flatMap((item) => [item.namaBarang, item.satuan])];
+  const textValues = [receipt.nomor, receipt.metodeBayar, receipt.kasirNama ?? '', receipt.kodeHarga ?? '', settings?.namaToko ?? '', settings?.alamat ?? '', settings?.telepon ?? '', settings?.footerStruk ?? '', ...receipt.items.flatMap((item) => [item.namaBarang, item.satuan])];
   if (textValues.some((value) => typeof value !== 'string' || value.length > MAX_TEXT_LENGTH) ||
     textValues.reduce((total, value) => total + value.length, 0) > MAX_TOTAL_TEXT_LENGTH) throw new Error('Teks struk tidak valid atau terlalu panjang.');
 }
@@ -64,6 +64,7 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   items.push({ type: 'text', value: `No: ${cleanText(receipt.nomor)}` });
   items.push({ type: 'text', value: `Tanggal: ${receipt.tanggal.toLocaleString('id-ID')}` });
   if (receipt.kasirNama) items.push({ type: 'text', value: `Kasir: ${cleanText(receipt.kasirNama)}` });
+  if (receipt.kodeHarga) items.push({ type: 'text', value: `KODE: ${cleanText(receipt.kodeHarga)}` });
   items.push({ type: 'divider', char: '-' });
   for (const line of receipt.items) items.push(...lineItems(line));
   items.push({ type: 'divider', char: '-' });

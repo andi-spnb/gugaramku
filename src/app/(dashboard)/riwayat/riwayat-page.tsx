@@ -12,7 +12,7 @@ import {
   X,
   Printer,
 } from 'lucide-react';
-import { useSettings, useTransactions } from '@/hooks/use-api';
+import { useSettings, useTransactions, usePriceLevels } from '@/hooks/use-api';
 import { useCurrentUser } from '@/hooks/use-auth';
 import { formatRupiah } from '@/lib/utils';
 import { Pagination } from '@/components/ui/pagination';
@@ -57,6 +57,14 @@ export function RiwayatPage() {
   const [detail, setDetail] = useState<TransaksiWithDetails | null>(null);
   const [reprint, setReprint] = useState<ReceiptData | null>(null);
   const { data: storeSettings } = useSettings();
+  const { data: dbPriceLevels } = usePriceLevels();
+
+  // Peta tingkat -> nama untuk baris KODE di resi (cetak ulang).
+  const levelNameByTingkat = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const level of dbPriceLevels ?? []) map.set(level.tingkat, level.nama);
+    return map;
+  }, [dbPriceLevels]);
 
   const query = useMemo(
     () => ({
@@ -107,25 +115,36 @@ export function RiwayatPage() {
    * Sebelumnya tombol cetak hanya memanggil window.print() sehingga yang tercetak
    * adalah seluruh halaman riwayat, bukan resi.
    */
-  const buildReceipt = (trx: TransaksiWithDetails): ReceiptData => ({
-    nomor: trx.nomor,
-    tanggal: new Date(trx.tanggal),
-    items: trx.detailTransaksi.map((item) => ({
+  const buildReceipt = (trx: TransaksiWithDetails): ReceiptData => {
+    const items = trx.detailTransaksi.map((item) => ({
       namaBarang: item.namaBarang,
       jumlah: Number(item.jumlah),
       satuan: item.satuan,
       hargaJual: Number(item.hargaJual),
       diskon: Number(item.diskon),
       subtotal: Number(item.subtotal),
-    })),
-    subtotal: Number(trx.subtotal),
-    diskon: Number(trx.diskon),
-    total: Number(trx.total),
-    metodeBayar: trx.metodeBayar,
-    jumlahBayar: Number(trx.jumlahBayar),
-    kembalian: Number(trx.kembalian),
-    kasirNama: trx.kasir?.nama ?? null,
-  });
+      tingkatHarga: Number(item.tingkatHarga),
+    }));
+    // Kode tingkat harga unik, urut nomor tingkat, dipisah koma (KODE: E1, E2).
+    const kodeHarga = [...new Set(items.map((item) => item.tingkatHarga).filter((t) => Number.isInteger(t) && t >= 1))]
+      .sort((a, b) => a - b)
+      .map((t) => levelNameByTingkat.get(t))
+      .filter((nama): nama is string => Boolean(nama))
+      .join(', ') || null;
+    return {
+      nomor: trx.nomor,
+      tanggal: new Date(trx.tanggal),
+      items,
+      subtotal: Number(trx.subtotal),
+      diskon: Number(trx.diskon),
+      total: Number(trx.total),
+      metodeBayar: trx.metodeBayar,
+      jumlahBayar: Number(trx.jumlahBayar),
+      kembalian: Number(trx.kembalian),
+      kasirNama: trx.kasir?.nama ?? null,
+      kodeHarga,
+    };
+  };
 
   return (
     // pb-40 (160px) di mobile: banner "Pasang Aplikasi" fixed setinggi 130px + jarak 16px,

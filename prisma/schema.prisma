@@ -94,7 +94,7 @@ model Produk {
   barcode     String?  @unique
   nama        String
   kategoriId  String?  @map("kategori_id")
-  hargaModal  Decimal  @default(0) @db.Decimal(14, 2) @map("harga_modal")
+  hargaModal  Decimal  @default(0) @map("harga_modal") @db.Decimal(14, 2)
   satuanDasar String   @map("satuan_dasar")
   gambar      String?
   isActive    Boolean  @default(true) @map("is_active")
@@ -116,26 +116,26 @@ model Produk {
 }
 
 model ProdukSatuan {
-  id         String  @id @default(uuid())
-  produkId   String  @map("produk_id")
-  namaSatuan String  @map("nama_satuan")
-  konversi   Decimal @default(1) @db.Decimal(14, 3)
+  id           String   @id @default(uuid())
+  produkId     String   @map("produk_id")
+  namaSatuan   String   @map("nama_satuan")
+  konversi     Decimal  @default(1) @db.Decimal(14, 3)
   // Harga modal khusus satuan ini (biaya beli per satuan tsb, bukan hasil kali
   // konversi). Contoh: pcs 34.800, pack 345.000 walaupun konversinya sama.
   // 0 = belum diisi -> fallback ke produk.hargaModal * konversi (data lama).
-  hargaModal Decimal @default(0) @db.Decimal(14, 2) @map("harga_modal")
-  harga1     Decimal @default(0) @db.Decimal(14, 2) @map("harga_1")
-  harga2     Decimal @default(0) @db.Decimal(14, 2) @map("harga_2")
-  harga3     Decimal @default(0) @db.Decimal(14, 2) @map("harga_3")
-  harga4     Decimal @default(0) @db.Decimal(14, 2) @map("harga_4")
+  hargaModal   Decimal  @default(0) @map("harga_modal") @db.Decimal(14, 2)
+  harga1       Decimal  @default(0) @map("harga_1") @db.Decimal(14, 2)
+  harga2       Decimal  @default(0) @map("harga_2") @db.Decimal(14, 2)
+  harga3       Decimal  @default(0) @map("harga_3") @db.Decimal(14, 2)
+  harga4       Decimal  @default(0) @map("harga_4") @db.Decimal(14, 2)
   // Tingkat harga tambahan (5+) sebagai JSON: {"5": 25000, "6": 24000}.
   // Tingkat 1-4 tetap memakai kolom reguler di atas; fallback berantai
   // di getPriceByLevel() membuat tingkat kosong mengikuti tingkat sebelumnya.
-  hargaTingkat String? @map("harga_tingkat")
-  isDefault  Boolean @default(false) @map("is_default")
-  urutan     Int     @default(0)
-  createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt  DateTime @updatedAt @map("updated_at")
+  hargaTingkat String?  @map("harga_tingkat")
+  isDefault    Boolean  @default(false) @map("is_default")
+  urutan       Int      @default(0)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
 
   // Relations
   produk          Produk            @relation(fields: [produkId], references: [id], onDelete: Cascade)
@@ -147,17 +147,17 @@ model ProdukSatuan {
 }
 
 model Stok {
-  id          String  @id @default(uuid())
-  produkId    String  @map("produk_id")
-  cabangId    String  @map("cabang_id")
-  jumlah      Decimal @default(0) @db.Decimal(14, 3)
-  stokMinimum Decimal @default(0) @db.Decimal(14, 3) @map("stok_minimum")
+  id                String   @id @default(uuid())
+  produkId          String   @map("produk_id")
+  cabangId          String   @map("cabang_id")
+  jumlah            Decimal  @default(0) @db.Decimal(14, 3)
+  stokMinimum       Decimal  @default(0) @map("stok_minimum") @db.Decimal(14, 3)
   // true = stok tidak dilacak (owner belum pernah input stok awal). Kasir bisa
   // jual bebas tanpa cek stok; angka "jumlah" diabaikan. Flag otomatis mati
   // (jadi terpantau normal) saat owner pertama kali input stok via
   // adjustment/opname.
-  stokTidakTerbatas Boolean @default(false) @map("stok_tidak_terbatas")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  stokTidakTerbatas Boolean  @default(false) @map("stok_tidak_terbatas")
+  updatedAt         DateTime @updatedAt @map("updated_at")
 
   // Relations
   produk Produk @relation(fields: [produkId], references: [id], onDelete: Cascade)
@@ -173,9 +173,9 @@ model StokMutasi {
   produkId      String   @map("produk_id")
   cabangId      String   @map("cabang_id")
   jumlah        Decimal  @db.Decimal(14, 3)
-  jumlahSebelum Decimal  @db.Decimal(14, 3) @map("jumlah_sebelum")
-  jumlahSesudah Decimal  @db.Decimal(14, 3) @map("jumlah_sesudah")
-  tipe          String   // MASUK, KELUAR, ADJUSTMENT_PLUS, etc.
+  jumlahSebelum Decimal  @map("jumlah_sebelum") @db.Decimal(14, 3)
+  jumlahSesudah Decimal  @map("jumlah_sesudah") @db.Decimal(14, 3)
+  tipe          String // MASUK, KELUAR, ADJUSTMENT_PLUS, etc.
   referensiTipe String?  @map("referensi_tipe")
   referensiId   String?  @map("referensi_id")
   keterangan    String?
@@ -200,8 +200,8 @@ model Pelanggan {
   telepon      String?
   alamat       String?
   kategori     String   @default("RETAIL") // RETAIL, RESELLER, DISTRIBUTOR
-  maxHutang    Decimal  @default(0) @db.Decimal(14, 2) @map("max_hutang")
-  totalBelanja Decimal  @default(0) @db.Decimal(14, 2) @map("total_belanja")
+  maxHutang    Decimal  @default(0) @map("max_hutang") @db.Decimal(14, 2)
+  totalBelanja Decimal  @default(0) @map("total_belanja") @db.Decimal(14, 2)
   catatan      String?
   isActive     Boolean  @default(true) @map("is_active")
   createdAt    DateTime @default(now()) @map("created_at")
@@ -229,7 +229,7 @@ model Transaksi {
   diskon       Decimal  @default(0) @db.Decimal(14, 2)
   total        Decimal  @db.Decimal(14, 2)
   metodeBayar  String   @map("metode_bayar") // TUNAI, QRIS, TRANSFER, HUTANG, SPLIT
-  jumlahBayar  Decimal  @db.Decimal(14, 2) @map("jumlah_bayar")
+  jumlahBayar  Decimal  @map("jumlah_bayar") @db.Decimal(14, 2)
   kembalian    Decimal  @default(0) @db.Decimal(14, 2)
   catatan      String?
   status       String   @default("SELESAI") // SELESAI, BATAL, HOLD
@@ -257,22 +257,22 @@ model Transaksi {
 }
 
 model DetailTransaksi {
-  id             String  @id @default(uuid())
-  transaksiId    String  @map("transaksi_id")
-  produkId       String? @map("produk_id")
-  produkSatuanId String? @map("produk_satuan_id")
-  namaBarang     String  @map("nama_barang")
+  id             String   @id @default(uuid())
+  transaksiId    String   @map("transaksi_id")
+  produkId       String?  @map("produk_id")
+  produkSatuanId String?  @map("produk_satuan_id")
+  namaBarang     String   @map("nama_barang")
   barcode        String?
-  jumlah         Decimal @db.Decimal(14, 3)
+  jumlah         Decimal  @db.Decimal(14, 3)
   satuan         String
-  konversi       Decimal @db.Decimal(14, 3)
-  hargaModal     Decimal @db.Decimal(14, 2) @map("harga_modal")
-  hargaJual      Decimal @db.Decimal(14, 2) @map("harga_jual")
-  tingkatHarga   Int     @map("tingkat_harga")
-  diskon         Decimal @default(0) @db.Decimal(14, 2)
-  subtotal       Decimal @db.Decimal(14, 2)
-  laba           Decimal @db.Decimal(14, 2)
-  isQuickSale    Boolean @default(false) @map("is_quick_sale")
+  konversi       Decimal  @db.Decimal(14, 3)
+  hargaModal     Decimal  @map("harga_modal") @db.Decimal(14, 2)
+  hargaJual      Decimal  @map("harga_jual") @db.Decimal(14, 2)
+  tingkatHarga   Int      @map("tingkat_harga")
+  diskon         Decimal  @default(0) @db.Decimal(14, 2)
+  subtotal       Decimal  @db.Decimal(14, 2)
+  laba           Decimal  @db.Decimal(14, 2)
+  isQuickSale    Boolean  @default(false) @map("is_quick_sale")
   createdAt      DateTime @default(now()) @map("created_at")
 
   // Relations
@@ -312,7 +312,7 @@ model HutangPembayaran {
   id        String   @id @default(uuid())
   hutangId  String   @map("hutang_id")
   jumlah    Decimal  @db.Decimal(14, 2)
-  metode    String   // TUNAI, QRIS, TRANSFER
+  metode    String // TUNAI, QRIS, TRANSFER
   catatan   String?
   userId    String   @map("user_id")
   createdAt DateTime @default(now()) @map("created_at")
@@ -340,11 +340,11 @@ model Kas {
 model KasMutasi {
   id            String   @id @default(uuid())
   cabangId      String   @map("cabang_id")
-  jenis         String   // MASUK, KELUAR
+  jenis         String // MASUK, KELUAR
   kategori      String
   nominal       Decimal  @db.Decimal(14, 2)
-  saldoSebelum  Decimal  @db.Decimal(14, 2) @map("saldo_sebelum")
-  saldoSesudah  Decimal  @db.Decimal(14, 2) @map("saldo_sesudah")
+  saldoSebelum  Decimal  @map("saldo_sebelum") @db.Decimal(14, 2)
+  saldoSesudah  Decimal  @map("saldo_sesudah") @db.Decimal(14, 2)
   keterangan    String?
   referensiTipe String?  @map("referensi_tipe")
   referensiId   String?  @map("referensi_id")
@@ -365,11 +365,11 @@ model Shift {
   id             String    @id @default(uuid())
   cabangId       String    @map("cabang_id")
   kasirId        String    @map("kasir_id")
-  modalAwal      Decimal   @db.Decimal(14, 2) @map("modal_awal")
-  totalPenjualan Decimal   @default(0) @db.Decimal(14, 2) @map("total_penjualan")
+  modalAwal      Decimal   @map("modal_awal") @db.Decimal(14, 2)
+  totalPenjualan Decimal   @default(0) @map("total_penjualan") @db.Decimal(14, 2)
   totalTransaksi Int       @default(0) @map("total_transaksi")
-  kasAkhirSistem Decimal?  @db.Decimal(14, 2) @map("kas_akhir_sistem")
-  kasAkhirAktual Decimal?  @db.Decimal(14, 2) @map("kas_akhir_aktual")
+  kasAkhirSistem Decimal?  @map("kas_akhir_sistem") @db.Decimal(14, 2)
+  kasAkhirAktual Decimal?  @map("kas_akhir_aktual") @db.Decimal(14, 2)
   selisih        Decimal?  @db.Decimal(14, 2)
   catatan        String?
   waktuBuka      DateTime  @map("waktu_buka")
@@ -393,9 +393,9 @@ model Retur {
   cabangId        String   @map("cabang_id")
   userId          String   @map("user_id")
   tanggal         DateTime
-  totalRefund     Decimal  @db.Decimal(14, 2) @map("total_refund")
+  totalRefund     Decimal  @map("total_refund") @db.Decimal(14, 2)
   metodeRefund    String   @map("metode_refund") // TUNAI, TUKAR_BARANG
-  alasan          String   // RUSAK, SALAH, EXPIRED, LAINNYA
+  alasan          String // RUSAK, SALAH, EXPIRED, LAINNYA
   catatan         String?
   createdAt       DateTime @default(now()) @map("created_at")
 
@@ -411,11 +411,11 @@ model Retur {
 }
 
 model ReturDetail {
-  id                String  @id @default(uuid())
-  returId           String  @map("retur_id")
-  detailTransaksiId String  @map("detail_transaksi_id")
-  jumlah            Decimal @db.Decimal(14, 3)
-  nilaiRefund       Decimal @db.Decimal(14, 2) @map("nilai_refund")
+  id                String   @id @default(uuid())
+  returId           String   @map("retur_id")
+  detailTransaksiId String   @map("detail_transaksi_id")
+  jumlah            Decimal  @db.Decimal(14, 3)
+  nilaiRefund       Decimal  @map("nilai_refund") @db.Decimal(14, 2)
   createdAt         DateTime @default(now()) @map("created_at")
 
   // Relations
@@ -437,20 +437,21 @@ model PengaturanHarga {
 }
 
 model PengaturanToko {
-  id              String   @id @default(uuid())
-  namaToko        String   @map("nama_toko")
-  alamat          String?
-  telepon         String?
-  email           String?
-  logo            String?
-  footerStruk     String?  @map("footer_struk")
-  printerSize     String   @default("58mm") @map("printer_size") // 58mm, 80mm
-  receiptFont     String   @default("monospace") @map("receipt_font") // monospace, sans, serif
-  receiptTextScale Decimal @default(1.0) @map("receipt_text_scale") @db.Decimal(3, 2)
-  autoLogoutMenit Int      @default(30) @map("auto_logout_menit")
-  qrisImage       String?  @map("qris_image")
-  rekeningBank    String?  @map("rekening_bank") // JSON string
-  updatedAt       DateTime @updatedAt @map("updated_at")
+  id               String   @id @default(uuid())
+  namaToko         String   @map("nama_toko")
+  alamat           String?
+  telepon          String?
+  email            String?
+  logo             String?
+  footerStruk      String?  @map("footer_struk")
+  printerSize      String   @default("58mm") @map("printer_size") // 58mm, 80mm
+  receiptFont      String   @default("monospace") @map("receipt_font") // monospace, sans, serif
+  receiptTextScale Decimal  @default(1.0) @map("receipt_text_scale") @db.Decimal(3, 2)
+  autoPrintStruk   Boolean  @default(false) @map("auto_print_struk")
+  autoLogoutMenit  Int      @default(30) @map("auto_logout_menit")
+  qrisImage        String?  @map("qris_image")
+  rekeningBank     String?  @map("rekening_bank") // JSON string
+  updatedAt        DateTime @updatedAt @map("updated_at")
 
   @@map("pengaturan_toko")
 }

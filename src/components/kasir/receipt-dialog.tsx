@@ -17,6 +17,8 @@ export interface ReceiptStoreSettings {
   receiptFont?: 'monospace' | 'sans' | 'serif';
   /** Skala teks struk saat cetak lewat browser/PDF (default 1). */
   receiptTextScale?: number;
+  /** Cetak otomatis saat dialog resi terbuka (pengaturan toko). */
+  autoPrintStruk?: boolean;
 }
 
 export interface ReceiptItem {
@@ -26,6 +28,8 @@ export interface ReceiptItem {
   hargaJual: number;
   diskon: number;
   subtotal: number;
+  /** Tingkat harga item (1-10); untuk baris KODE di resi. */
+  tingkatHarga?: number;
 }
 
 export interface ReceiptData {
@@ -39,6 +43,8 @@ export interface ReceiptData {
   jumlahBayar: number;
   kembalian: number;
   kasirNama?: string | null;
+  /** Kode tingkat harga yang dipakai transaksi, mis. "E1, E2" (baris KODE). */
+  kodeHarga?: string | null;
   /**
    * Transaksi belum tersinkron ke server (dibayar saat offline).
    * Struk tetap dicetak sebagai bukti sementara; nomor resmi menyusul.
@@ -184,6 +190,27 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
       };
     }
   }, [open]);
+
+  // Cetak otomatis (pengaturan toko: autoPrintStruk). Dijalankan sekali per
+  // pembukaan dialog; gagal cetak TIDAK memengaruhi status transaksi.
+  const autoPrintRef = useRef('');
+  useEffect(() => {
+    if (!open || !data || !settings?.autoPrintStruk) return;
+    const stamp = `${data.nomor}-${data.tanggal instanceof Date ? data.tanggal.getTime() : data.tanggal}`;
+    if (autoPrintRef.current === stamp) return;
+    autoPrintRef.current = stamp;
+    const timer = setTimeout(() => {
+      if (nativeAvailable) {
+        void handleNativePrint();
+      } else {
+        handlePrint();
+      }
+    }, 400);
+    return () => clearTimeout(timer);
+    // handlePrint/handleNativePrint/data/settings digunakan pada saat trigger;
+    // stamp memastikan cetak hanya sekali per resi walau dependency berubah.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, data, settings?.autoPrintStruk, nativeAvailable]);
 
   if (!open || !data) return null;
 
@@ -402,6 +429,7 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
               <span className="whitespace-nowrap">{formatTanggal(data.tanggal)}</span>
             </div>
             {data.kasirNama && <p>Kasir: {data.kasirNama}</p>}
+            {data.kodeHarga && <p className="whitespace-nowrap">KODE: {data.kodeHarga}</p>}
           </div>
 
           <div className="my-2 border-t border-dashed border-gray-400" />

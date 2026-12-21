@@ -373,6 +373,7 @@ export const updateSettingsSchema = z.object({
   printerSize: z.enum(['58mm', '80mm']).optional(),
   receiptFont: z.enum(['monospace', 'sans', 'serif']).optional(),
   receiptTextScale: z.number().min(0.75).max(2).optional(),
+  autoPrintStruk: z.boolean().optional(),
   autoLogoutMenit: z
     .number({ error: 'Auto logout harus berupa angka' })
     .int()

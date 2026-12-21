@@ -1004,6 +1004,7 @@ export interface StoreSettings {
   printerSize: '58mm' | '80mm';
   receiptFont?: 'monospace' | 'sans' | 'serif';
   receiptTextScale?: number;
+  autoPrintStruk?: boolean;
   autoLogoutMenit: number;
   qrisImage: string | null;
   rekeningBank: RekeningBank[];
@@ -1060,6 +1061,7 @@ export interface UpdateSettingsParams {
   printerSize?: '58mm' | '80mm';
   receiptFont?: 'monospace' | 'sans' | 'serif';
   receiptTextScale?: number;
+  autoPrintStruk?: boolean;
   autoLogoutMenit?: number;
   qrisImage?: string | null;
   rekeningBank?: RekeningBank[];

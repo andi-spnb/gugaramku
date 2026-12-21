@@ -268,6 +268,24 @@ export function KasirPage() {
     toast.success(`Tingkat harga diubah ke ${levelName}`, { duration: 1500 });
   }, [pendingTingkatHarga, getPriceFromItem, priceLevels]);
 
+  /**
+   * Kode tingkat harga yang dipakai keranjang, untuk baris KODE di resi.
+   * Unik, urut nomor tingkat, dipisah koma (contoh: "E1, E2").
+   */
+  const buildKodeHarga = useCallback(
+    (items: Array<{ tingkatHarga?: number }>): string | null => {
+      const tingkatan = [...new Set(items.map((item) => item.tingkatHarga ?? tingkatHarga))]
+        .filter((t) => Number.isInteger(t) && t >= 1)
+        .sort((a, b) => a - b);
+      if (tingkatan.length === 0) return null;
+      const names = tingkatan
+        .map((t) => priceLevels.find((l) => l.tingkat === t)?.nama)
+        .filter((nama): nama is string => Boolean(nama));
+      return names.length ? names.join(', ') : null;
+    },
+    [priceLevels, tingkatHarga]
+  );
+
   // Add product to cart (dengan validasi stok)
   const handleAddProduct = useCallback(
     (produk: ProdukWithDetails, satuan: ProdukSatuan, jumlah: number = 1) => {
@@ -639,6 +657,7 @@ export function KasirPage() {
         satuan?: string;
         hargaJual?: number;
         diskon?: number;
+        tingkatHarga?: number;
       };
       const payload = pending.payload as {
         items?: PendingItem[];
@@ -658,6 +677,7 @@ export function KasirPage() {
           hargaJual,
           diskon,
           subtotal: jumlah * hargaJual - diskon,
+          tingkatHarga: item.tingkatHarga,
         };
       });
       const subtotal = items.reduce((sum, item) => sum + item.jumlah * item.hargaJual, 0);
@@ -677,11 +697,12 @@ export function KasirPage() {
         jumlahBayar,
         kembalian: Math.max(0, jumlahBayar - pending.total),
         kasirNama: user?.name ?? null,
+        kodeHarga: buildKodeHarga(items),
         pending: true,
         clientRef,
       };
     },
-    [user]
+    [user, buildKodeHarga]
   );
 
   // Process payment (dengan guard anti transaksi ganda)
@@ -725,10 +746,12 @@ export function KasirPage() {
         hargaJual: item.hargaJual,
         diskon: item.diskon,
         subtotal: item.subtotal,
+        tingkatHarga: item.tingkatHarga ?? tingkatHarga,
       }));
       const paymentTotal = total;
       const paymentSubtotal = subtotal;
       const paymentDiskon = diskonTotal;
+      const paymentKodeHarga = buildKodeHarga(cartItems);
 
       try {
         const result = await createTransactionMutation.mutateAsync(transactionData);
@@ -744,6 +767,7 @@ export function KasirPage() {
           jumlahBayar: paymentData.jumlahBayar,
           kembalian: Math.max(0, paymentData.jumlahBayar - paymentTotal),
           kasirNama: user?.name || null,
+          kodeHarga: paymentKodeHarga,
         });
         setIsReceiptOpen(true);
 
@@ -814,6 +838,7 @@ export function KasirPage() {
       createTransactionMutation,
       user,
       buildPendingReceipt,
+      buildKodeHarga,
     ]
   );
 

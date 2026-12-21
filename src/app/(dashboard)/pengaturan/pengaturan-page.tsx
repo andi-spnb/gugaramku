@@ -48,6 +48,7 @@ export function PengaturanPage() {
   const [printerSize, setPrinterSize] = useState<'58mm' | '80mm'>('58mm');
   const [receiptFont, setReceiptFont] = useState<'monospace' | 'sans' | 'serif'>('monospace');
   const [receiptTextScale, setReceiptTextScale] = useState(1);
+  const [autoPrintStruk, setAutoPrintStruk] = useState(false);
   const [autoLogoutMenit, setAutoLogoutMenit] = useState(30);
   const [rekeningBank, setRekeningBank] = useState<RekeningBank[]>([]);
   const [qrisImage, setQrisImage] = useState<string | null>(null);
@@ -78,6 +79,7 @@ export function PengaturanPage() {
         printerSize !== (settings.printerSize || '58mm') ||
         receiptFont !== ((settings as { receiptFont?: 'monospace' | 'sans' | 'serif' }).receiptFont || 'monospace') ||
         receiptTextScale !== ((settings as { receiptTextScale?: number }).receiptTextScale || 1) ||
+        autoPrintStruk !== Boolean((settings as { autoPrintStruk?: boolean }).autoPrintStruk) ||
         autoLogoutMenit !== (settings.autoLogoutMenit || 30) ||
         (qrisImage || '') !== (settings.qrisImage || '') ||
         JSON.stringify(rekeningBank) !== JSON.stringify(settings.rekeningBank || []))
@@ -114,6 +116,7 @@ export function PengaturanPage() {
       setPrinterSize(settings.printerSize || '58mm');
       setReceiptFont((settings as { receiptFont?: 'monospace' | 'sans' | 'serif' }).receiptFont || 'monospace');
       setReceiptTextScale((settings as { receiptTextScale?: number }).receiptTextScale || 1);
+      setAutoPrintStruk(Boolean((settings as { autoPrintStruk?: boolean }).autoPrintStruk));
       setAutoLogoutMenit(settings.autoLogoutMenit || 30);
       setRekeningBank(settings.rekeningBank || []);
       setQrisImage(settings.qrisImage || null);
@@ -136,6 +139,7 @@ export function PengaturanPage() {
         printerSize,
         receiptFont,
         receiptTextScale,
+        autoPrintStruk,
         autoLogoutMenit,
         rekeningBank,
         qrisImage,
@@ -414,6 +418,33 @@ export function PengaturanPage() {
                   Naikkan bila hasil cetak thermal terasa terlalu kecil. Pratinjau struk ikut berubah.
                 </p>
               </div>
+            </div>
+
+            {/* Cetak otomatis setelah transaksi berhasil */}
+            <div className="flex items-start justify-between gap-4 rounded-lg border border-gray-200 p-4">
+              <div>
+                <p className="text-sm font-medium text-gray-700">Cetak Otomatis Resi</p>
+                <p className="mt-0.5 text-xs text-gray-500">
+                  Saat transaksi berhasil, resi langsung dikirim ke printer (thermal di aplikasi
+                  Android, atau dialog cetak browser) tanpa menekan tombol cetak.
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={autoPrintStruk}
+                aria-label="Cetak otomatis resi"
+                onClick={() => setAutoPrintStruk((v) => !v)}
+                className={`relative mt-1 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                  autoPrintStruk ? 'bg-primary' : 'bg-gray-300'
+                }`}
+              >
+                <span
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                    autoPrintStruk ? 'translate-x-[22px]' : 'translate-x-0.5'
+                  }`}
+                />
+              </button>
             </div>
 
             {/* Footer Struk */}

@@ -59,4 +59,17 @@ describe('receipt print job', () => {
     expect(JSON.stringify(items).includes(String.fromCharCode(0))).toBe(false);
     expect(JSON.stringify(items).includes(String.fromCharCode(27))).toBe(false);
   });
+
+  it('adds KODE price level line after Kasir in native job and browser preview data', () => {
+    const withKode = { ...receipt, kodeHarga: 'E1, E2' };
+    const job = createReceiptPrintJob(withKode, settings);
+    const values = job.items.map((item) => (item as { value?: string }).value ?? '');
+    const kasirIdx = values.findIndex((v) => v.startsWith('Kasir:'));
+    const kodeIdx = values.findIndex((v) => v.startsWith('KODE:'));
+    expect(kodeIdx).toBeGreaterThan(kasirIdx);
+    expect(values[kodeIdx]).toBe('KODE: E1, E2');
+    // Tanpa kodeHarga: baris KODE tidak muncul (transaksi lama).
+    const without = createReceiptPrintJob(receipt, settings);
+    expect(JSON.stringify(without.items).includes('KODE:')).toBe(false);
+  });
 });
