@@ -85,6 +85,7 @@ import {
   type GetBranchesParams,
   type CreateBranchParams,
   type UpdateBranchParams,
+  createPrintJob,
 } from '@/lib/api';
 import type { ProdukWithDetails, Kategori } from '@/types';
 
@@ -1034,6 +1035,25 @@ export function useActivityLogs(params: import('@/types').GetActivityLogsParams 
         logs: response.data || [],
         meta: response.meta,
       };
+    },
+  });
+}
+
+// ==========================================
+// PRINT JOBS HOOKS (PC bridge ke printer Epson USB)
+// ==========================================
+
+export function useCreatePrintJob() {
+  return useMutation({
+    mutationFn: async (params: { transaksiId?: string | null; nomor: string; payload: unknown[] }) => {
+      const response = await createPrintJob(params);
+      if (!response.success) {
+        throw new ApiRequestError(
+          response.error?.message || 'Gagal membuat job cetak',
+          response.error?.code || 'UNKNOWN_ERROR'
+        );
+      }
+      return response.data!;
     },
   });
 }

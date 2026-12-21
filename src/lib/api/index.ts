@@ -1303,3 +1303,44 @@ export async function getActivityLogs(
   if (params.endDate) searchParams.set('endDate', params.endDate);
   return fetchApi<LogAktivitas[]>(`/activity-logs?${searchParams.toString()}`);
 }
+
+// ==========================================
+// PRINT JOBS API (PC bridge ke printer Epson USB)
+// ==========================================
+
+export interface PrintJob {
+  id: string;
+  transaksiId: string | null;
+  nomor: string;
+  cabangId: string;
+  payload: string; // JSON PrintItem[]
+  status: 'PENDING' | 'PRINTING' | 'DONE' | 'FAILED';
+  attempts: number;
+  lastError: string | null;
+  printerName: string | null;
+  printedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export async function createPrintJob(params: {
+  transaksiId?: string | null;
+  nomor: string;
+  payload: unknown[];
+}): Promise<ApiResponse<PrintJob>> {
+  return fetchApi<PrintJob>('/print-jobs', {
+    method: 'POST',
+    body: JSON.stringify(params),
+  });
+}
+
+export async function getPrintJobs(params: {
+  status?: string;
+  take?: number;
+}): Promise<ApiResponse<PrintJob[]>> {
+  const query = new URLSearchParams();
+  if (params.status) query.set('status', params.status);
+  if (params.take) query.set('take', String(params.take));
+  const qs = query.toString();
+  return fetchApi<PrintJob[]>(`/print-jobs${qs ? `?${qs}` : ''}`);
+}

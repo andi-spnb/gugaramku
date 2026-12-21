@@ -21,7 +21,8 @@ export type AuditAksi =
   | 'SETTINGS_UPDATE'
   | 'TRANSAKSI_CREATE'
   | 'TRANSAKSI_HOLD'
-  | 'HOLD_DELETE';
+  | 'HOLD_DELETE'
+  | 'PRINT_JOB_CREATE';
 
 interface LogActivityParams {
   userId: string;

@@ -3,6 +3,7 @@
 import { useRef, useEffect, useState } from 'react';
 import { X, Printer, CheckCircle2, CloudOff } from 'lucide-react';
 import { formatRupiah } from '@/lib/utils';
+import { createPrintJob } from '@/lib/api';
 import { validateDiscoveredPrinter } from './receipt-print';
 import type { DiscoveredPrinter } from '@delicity/capacitor-thermal-printer';
 
@@ -52,6 +53,8 @@ export interface ReceiptData {
   pending?: boolean;
   /** Kunci idempotensi; dipakai mencocokkan struk sementara dengan nomor resmi. */
   clientRef?: string | null;
+  /** ID transaksi server (untuk job cetak via PC bridge). */
+  transaksiId?: string | null;
 }
 
 interface ReceiptDialogProps {
@@ -74,6 +77,7 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
   const [nativeAvailable, setNativeAvailable] = useState(false);
   const [printerState, setPrinterState] = useState('Memeriksa dukungan aplikasi...');
   const [isPrintingNative, setIsPrintingNative] = useState(false);
+  const [isPrintingBridge, setIsPrintingBridge] = useState(false);
   const [discoveredPrinters, setDiscoveredPrinters] = useState<Array<Pick<DiscoveredPrinter, 'id' | 'name' | 'transport' | 'adapter'>>>([]);
   const [isDiscovering, setIsDiscovering] = useState(false);
 
@@ -179,6 +183,29 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
       setPrinterState(`Cetak gagal: ${message}`);
     } finally {
       setIsPrintingNative(false);
+    }
+  };
+
+  // Cetak via PC bridge: kirim job ke antrean server, agent Windows di PC yang
+  // terhubung printer Epson USB polling lalu mencetak. Dipakai dari HP/browser.
+  const handleBridgePrint = async () => {
+    if (!data || isPrintingBridge) return;
+    setIsPrintingBridge(true);
+    try {
+      const { createReceiptPrintJob } = await import('./receipt-print');
+      const job = createReceiptPrintJob(data, settings);
+      const response = await createPrintJob({
+        transaksiId: data.transaksiId ?? null,
+        nomor: data.nomor,
+        payload: job.items,
+      });
+      if (!response.success) throw new Error(response.error?.message || 'Gagal membuat job cetak');
+      setPrinterState('Job cetak dikirim ke antrean. PC printer (agent) akan mencetak dalam beberapa detik.');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Gagal mengirim job cetak.';
+      setPrinterState(`Cetak via PC gagal: ${message}. Pastikan agent di PC printer berjalan.`);
+    } finally {
+      setIsPrintingBridge(false);
     }
   };
 
@@ -557,6 +584,15 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
             >
               <Printer className="h-4 w-4" />
               {isPrintingNative ? 'Mengirim...' : 'Cetak Printer'}
+            </button>
+            <button
+              type="button"
+              onClick={handleBridgePrint}
+              disabled={isPrintingBridge}
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Printer className="h-4 w-4" />
+              {isPrintingBridge ? 'Mengirim...' : 'Cetak via PC Printer'}
             </button>
           </div>
           <button

@@ -768,6 +768,7 @@ export function KasirPage() {
           kembalian: Math.max(0, paymentData.jumlahBayar - paymentTotal),
           kasirNama: user?.name || null,
           kodeHarga: paymentKodeHarga,
+          transaksiId: result.id,
         });
         setIsReceiptOpen(true);
 

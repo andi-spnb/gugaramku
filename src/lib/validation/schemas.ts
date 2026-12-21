@@ -383,3 +383,18 @@ export const updateSettingsSchema = z.object({
   qrisImage: z.string().nullish(),
   rekeningBank: rekeningBankSchema.optional(),
 });
+
+// Antrean cetak struk ke PC bridge (Epson TM-U220 via USB).
+export const createPrintJobSchema = z.object({
+  transaksiId: id.nullish(),
+  nomor: z.string().min(1, 'Nomor struk wajib diisi').max(64),
+  payload: z.array(z.record(z.string(), z.unknown()))
+    .min(1, 'Payload struk minimal 1 item')
+    .max(400, 'Payload struk terlalu besar'),
+});
+
+export const updatePrintJobStatusSchema = z.object({
+  status: z.enum(['PRINTING', 'DONE', 'FAILED']),
+  error: z.string().max(1000).optional(),
+  printerName: z.string().max(200).optional(),
+});

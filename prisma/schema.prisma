@@ -477,3 +477,23 @@ model LogAktivitas {
   @@index([aksi])
   @@map("log_aktivitas")
 }
+
+// Antrean cetak struk dari HP/browser ke PC bridge (agent Windows PowerShell
+// polling job siap cetak lalu kirim ESC/POS ke printer Epson via USB).
+model PrintJob {
+  id          String    @id @default(uuid())
+  transaksiId String?   @map("transaksi_id") // null bila struk uji (bukan transaksi)
+  nomor       String // nomor transaksi atau "TEST-<timestamp>"
+  cabangId    String    @map("cabang_id")
+  payload     String // JSON PrintItem[] (receipt-print.ts createReceiptPrintJob)
+  status      String    @default("PENDING") // PENDING, PRINTING, DONE, FAILED
+  attempts    Int       @default(0)
+  lastError   String?   @map("last_error")
+  printerName String?   @map("printer_name") // nama printer Windows yang dipakai agent
+  printedAt   DateTime? @map("printed_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@map("print_jobs")
+}
