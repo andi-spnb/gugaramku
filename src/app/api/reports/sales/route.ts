@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db/prisma';
 import type { ApiResponse } from '@/types';
 import { requireAuth } from '@/lib/api-auth';
+import { getReturAggregates } from '@/lib/report-retur';
 
 export const dynamic = 'force-dynamic';
 
@@ -78,21 +79,28 @@ export async function GET(request: NextRequest) {
       orderBy: { tanggal: 'desc' },
     });
 
-    // Calculate summary
+    // Agregat retur dalam periode yang sama (dihitung per tanggal retur,
+    // bukan tanggal transaksi asal) untuk mengurangi angka kotor.
+    const returAgg = await getReturAggregates(cabangId, dateStart, dateEnd);
+
+    // Calculate summary (bersih retur)
+    const grossPenjualan = transactions.reduce((sum, t) => sum + Number(t.total), 0);
+    const grossLaba = transactions.reduce(
+      (sum, t) => sum + t.detailTransaksi.reduce((s, d) => s + Number(d.laba), 0),
+      0
+    );
+    const grossItem = transactions.reduce(
+      (sum, t) => sum + t.detailTransaksi.reduce((s, d) => s + Number(d.jumlah), 0),
+      0
+    );
     const summary = {
-      totalPenjualan: transactions.reduce((sum, t) => sum + Number(t.total), 0),
+      totalPenjualan: grossPenjualan - returAgg.totalRefund,
       totalTransaksi: transactions.length,
-      totalLaba: transactions.reduce(
-        (sum, t) => sum + t.detailTransaksi.reduce((s, d) => s + Number(d.laba), 0),
-        0
-      ),
-      totalItem: transactions.reduce(
-        (sum, t) => sum + t.detailTransaksi.reduce((s, d) => s + Number(d.jumlah), 0),
-        0
-      ),
+      totalLaba: grossLaba - returAgg.totalLaba,
+      totalItem: grossItem - returAgg.totalQty,
       totalDiskon: transactions.reduce((sum, t) => sum + Number(t.diskon), 0),
       rataRataPerTransaksi: transactions.length > 0
-        ? transactions.reduce((sum, t) => sum + Number(t.total), 0) / transactions.length
+        ? grossPenjualan / transactions.length
         : 0,
     };
 
@@ -116,6 +124,15 @@ export async function GET(request: NextRequest) {
       byDate[dateKey].penjualan += Number(t.total);
       byDate[dateKey].laba += t.detailTransaksi.reduce((s, d) => s + Number(d.laba), 0);
       byDate[dateKey].transaksi++;
+    });
+
+    // Koreksi chart dengan retur per tanggal retur
+    returAgg.perTanggal.forEach((day, dateKey) => {
+      if (!byDate[dateKey]) {
+        byDate[dateKey] = { date: dateKey, penjualan: 0, laba: 0, transaksi: 0 };
+      }
+      byDate[dateKey].penjualan -= day.refund;
+      byDate[dateKey].laba -= day.laba;
     });
 
     // Convert to array and sort by date

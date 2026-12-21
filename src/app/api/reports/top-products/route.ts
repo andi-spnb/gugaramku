@@ -73,6 +73,44 @@ export async function GET(request: NextRequest) {
       },
     });
 
+    // Agregat retur per produk dalam periode yang sama (per tanggal retur)
+    // untuk mengurangi angka kotor per produk.
+    const returRows = await prisma.returDetail.findMany({
+      where: {
+        retur: {
+          cabangId,
+          tanggal: {
+            gte: dateStart,
+            lte: dateEnd,
+          },
+        },
+        detailTransaksi: {
+          produkId: { not: null },
+        },
+      },
+      select: {
+        jumlah: true,
+        detailTransaksi: {
+          select: { produkId: true, laba: true, subtotal: true, jumlah: true, konversi: true },
+        },
+      },
+    });
+
+    const returPerProduk: Record<string, { terjual: number; pendapatan: number; laba: number }> = {};
+    for (const row of returRows) {
+      const produkId = row.detailTransaksi.produkId;
+      if (!produkId) continue;
+      const jumlahRetur = Number(row.jumlah);
+      const jumlahAsli = Number(row.detailTransaksi.jumlah) || 1;
+      const proporsi = jumlahRetur / jumlahAsli;
+      if (!returPerProduk[produkId]) {
+        returPerProduk[produkId] = { terjual: 0, pendapatan: 0, laba: 0 };
+      }
+      returPerProduk[produkId].terjual += jumlahRetur * (Number(row.detailTransaksi.konversi) || 1);
+      returPerProduk[produkId].pendapatan += Number(row.detailTransaksi.subtotal) * proporsi;
+      returPerProduk[produkId].laba += Number(row.detailTransaksi.laba) * proporsi;
+    }
+
     // Aggregate by product
     const productMap: Record<string, {
       produkId: string;
@@ -103,9 +141,10 @@ export async function GET(request: NextRequest) {
 
       // Convert to base unit
       const qtyInBaseUnit = Number(d.jumlah) * Number(d.konversi);
-      productMap[d.produkId].totalTerjual += qtyInBaseUnit;
-      productMap[d.produkId].totalPendapatan += Number(d.subtotal);
-      productMap[d.produkId].totalLaba += Number(d.laba);
+      const retur = returPerProduk[d.produkId];
+      productMap[d.produkId].totalTerjual += qtyInBaseUnit - (retur?.terjual || 0);
+      productMap[d.produkId].totalPendapatan += Number(d.subtotal) - (retur?.pendapatan || 0);
+      productMap[d.produkId].totalLaba += Number(d.laba) - (retur?.laba || 0);
       productMap[d.produkId].transaksiCount++;
     });
 

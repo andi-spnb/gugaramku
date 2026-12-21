@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db/prisma';
 import type { ApiResponse } from '@/types';
 import { requireAuth } from '@/lib/api-auth';
+import { getReturAggregates } from '@/lib/report-retur';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,28 +62,32 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    // Calculate today's stats
+    // Calculate today's stats (bersih retur hari ini)
+    const returHariIni = await getReturAggregates(cabangId, today, tomorrow);
     const todayStats = {
-      totalPenjualan: todayTransactions.reduce((sum, t) => sum + Number(t.total), 0),
+      totalPenjualan: todayTransactions.reduce((sum, t) => sum + Number(t.total), 0)
+        - returHariIni.totalRefund,
       totalTransaksi: todayTransactions.length,
       totalLaba: todayTransactions.reduce(
         (sum, t) => sum + t.detailTransaksi.reduce((s, d) => s + Number(d.laba), 0),
         0
-      ),
+      ) - returHariIni.totalLaba,
       totalItem: todayTransactions.reduce(
         (sum, t) => sum + t.detailTransaksi.reduce((s, d) => s + Number(d.jumlah), 0),
         0
-      ),
+      ) - returHariIni.totalQty,
     };
 
-    // Calculate yesterday's stats for comparison
+    // Calculate yesterday's stats for comparison (bersih retur kemarin)
+    const returKemarin = await getReturAggregates(cabangId, yesterday, today);
     const yesterdayStats = {
-      totalPenjualan: yesterdayTransactions.reduce((sum, t) => sum + Number(t.total), 0),
+      totalPenjualan: yesterdayTransactions.reduce((sum, t) => sum + Number(t.total), 0)
+        - returKemarin.totalRefund,
       totalTransaksi: yesterdayTransactions.length,
       totalLaba: yesterdayTransactions.reduce(
         (sum, t) => sum + t.detailTransaksi.reduce((s, d) => s + Number(d.laba), 0),
         0
-      ),
+      ) - returKemarin.totalLaba,
     };
 
     // Calculate percentage changes
