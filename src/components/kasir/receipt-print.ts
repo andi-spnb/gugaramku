@@ -30,17 +30,17 @@ function cleanText(value: unknown, fallback = ''): string {
   return String(value ?? fallback).replace(CONTROL_CHARACTERS, '').replace(/\r?\n/g, ' ').slice(0, MAX_TEXT_LENGTH);
 }
 
-function lineItems(item: ReceiptLine, cols: number): PrintItem[] {
-  // Format sesuai template kasir: nama item, lalu "2 x Rp harga" kiri dan
-  // subtotal kanan pada baris yang sama (rata kanan sesuai lebar kertas).
+function lineItems(item: ReceiptLine, cols: number, twoCol: (label: string, value: string) => PrintItem): PrintItem[] {
+  // Format sesuai template kasir: nama item (tanpa bold, mengikuti preview),
+  // lalu "2 x Rp harga" kiri dan subtotal kanan pada baris yang sama.
   const qty = `${item.jumlah} ${cleanText(item.satuan)} x ${formatRupiah(item.hargaJual)}`;
   const sub = formatRupiah(item.subtotal);
   const gap = Math.max(1, cols - qty.length - sub.length);
   const lines: PrintItem[] = [
-    { type: 'text', value: cleanText(item.namaBarang), style: { bold: true } },
+    { type: 'text', value: cleanText(item.namaBarang) },
     { type: 'text', value: `${qty}${' '.repeat(gap)}${sub}` },
   ];
-  if (item.diskon > 0) lines.push({ type: 'text', value: `Diskon item: -${formatRupiah(item.diskon)}` });
+  if (item.diskon > 0) lines.push(twoCol('Diskon', `-${formatRupiah(item.diskon)}`));
   return lines;
 }
 
@@ -92,7 +92,7 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   if (receipt.kasirNama) items.push({ type: 'text', value: `Kasir: ${cleanText(receipt.kasirNama)}` });
   if (receipt.kodeHarga) items.push({ type: 'text', value: `KODE: ${cleanText(receipt.kodeHarga)}` });
   items.push({ type: 'divider', char: '-' });
-  for (const line of receipt.items) items.push(...lineItems(line, cols));
+  for (const line of receipt.items) items.push(...lineItems(line, cols, twoCol));
   items.push({ type: 'divider', char: '-' });
   items.push(twoCol('Subtotal', formatRupiah(receipt.subtotal)));
   if (receipt.diskon > 0) items.push(twoCol('Diskon', `-${formatRupiah(receipt.diskon)}`));
@@ -112,18 +112,9 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
     { type: 'text', value: 'dikembalikan kecuali sesuai ketentuan toko.', style: centered },
   );
 
-  // Barcode nomor transaksi supaya mudah dipindai saat penukaran/retur.
-  const nomorResi = cleanText(receipt.nomor);
-  if (/^[A-Z0-9-]{4,20}$/.test(nomorResi)) {
-    items.push({
-      type: 'barcode',
-      value: nomorResi,
-      symbology: 'CODE128',
-      height: 60,
-      hri: 'below',
-      align: 'center',
-    });
-  }
+  // Barcode dihilangkan dari struk cetak: preview di layar tidak menampilkannya
+  // (dan bridge PC belum bisa render CODE128 native TM-U220 dengan andal).
+  // Kalau nanti mau ditambahkan lagi, aktifkan blok ini + handler barcode di bridge.
 
   if (receipt.pending) {
     items.push({ type: 'text', value: 'STRUK SEMENTARA - BELUM TERSINKRON', style: { ...centered, bold: true } });

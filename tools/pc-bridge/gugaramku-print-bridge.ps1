@@ -102,7 +102,6 @@ function ConvertTo-EscPosBytes {
             default { }
         }
     }
-    $bytes.AddRange([byte[]](0x0A, 0x0A, 0x0A))
     return $bytes.ToArray()
 }
 
