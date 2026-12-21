@@ -347,6 +347,11 @@ export function ProductFormDialog({
         case 'harga4':
           item[field] = value as number;
           break;
+        case 'hargaTingkat':
+          // Tingkat 5+ (JSON string dari setHargaTingkat). Tanpa case ini
+          // harga tingkat 5+ tidak pernah tersimpan ke database.
+          item.hargaTingkat = value as string;
+          break;
         case 'isDefault':
           item.isDefault = value as boolean;
           break;
