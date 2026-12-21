@@ -30,12 +30,12 @@ function cleanText(value: unknown, fallback = ''): string {
   return String(value ?? fallback).replace(CONTROL_CHARACTERS, '').replace(/\r?\n/g, ' ').slice(0, MAX_TEXT_LENGTH);
 }
 
-function lineItems(item: ReceiptLine): PrintItem[] {
+function lineItems(item: ReceiptLine, cols: number): PrintItem[] {
   // Format sesuai template kasir: nama item, lalu "2 x Rp harga" kiri dan
-  // subtotal kanan pada baris yang sama (38 kolom agar muat di kertas 76mm).
+  // subtotal kanan pada baris yang sama (rata kanan sesuai lebar kertas).
   const qty = `${item.jumlah} ${cleanText(item.satuan)} x ${formatRupiah(item.hargaJual)}`;
   const sub = formatRupiah(item.subtotal);
-  const gap = Math.max(1, 38 - qty.length - sub.length);
+  const gap = Math.max(1, cols - qty.length - sub.length);
   const lines: PrintItem[] = [
     { type: 'text', value: cleanText(item.namaBarang), style: { bold: true } },
     { type: 'text', value: `${qty}${' '.repeat(gap)}${sub}` },
@@ -57,11 +57,13 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   validateReceiptPrintJob(receipt, settings);
   const centered = { align: 'center' as const };
   const items: PrintItem[] = [];
+  // Lebar kolom sesuai kertas: 58mm = 32 kolom, 80mm = 42 kolom (font A).
+  const cols = settings?.printerSize === '80mm' ? 42 : 32;
 
   // Baris dua kolom: label kiri, nilai kanan (rata kanan) sesuai template kasir.
   const twoCol = (label: string, value: string, bold = false): PrintItem => ({
     type: 'text',
-    value: `${label}${' '.repeat(Math.max(1, 38 - label.length - value.length))}${value}`,
+    value: `${label}${' '.repeat(Math.max(1, cols - label.length - value.length))}${value}`,
     style: bold ? { bold: true } : undefined,
   });
 
@@ -90,7 +92,7 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   if (receipt.kasirNama) items.push({ type: 'text', value: `Kasir: ${cleanText(receipt.kasirNama)}` });
   if (receipt.kodeHarga) items.push({ type: 'text', value: `KODE: ${cleanText(receipt.kodeHarga)}` });
   items.push({ type: 'divider', char: '-' });
-  for (const line of receipt.items) items.push(...lineItems(line));
+  for (const line of receipt.items) items.push(...lineItems(line, cols));
   items.push({ type: 'divider', char: '-' });
   items.push(twoCol('Subtotal', formatRupiah(receipt.subtotal)));
   if (receipt.diskon > 0) items.push(twoCol('Diskon', `-${formatRupiah(receipt.diskon)}`));
