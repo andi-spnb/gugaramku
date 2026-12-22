@@ -30,15 +30,15 @@ function cleanText(value: unknown, fallback = ''): string {
   return String(value ?? fallback).replace(CONTROL_CHARACTERS, '').replace(/\r?\n/g, ' ').slice(0, MAX_TEXT_LENGTH);
 }
 
-function lineItems(item: ReceiptLine, cols: number, twoCol: (label: string, value: string) => PrintItem): PrintItem[] {
+function lineItems(item: ReceiptLine, cols: number, twoCol: (label: string, value: string) => PrintItem, text: (value: string, style?: Record<string, unknown>) => PrintItem): PrintItem[] {
   // Format sesuai template kasir: nama item (tanpa bold, mengikuti preview),
   // lalu "2 x Rp harga" kiri dan subtotal kanan pada baris yang sama.
   const qty = `${item.jumlah} ${cleanText(item.satuan)} x ${formatRupiah(item.hargaJual)}`;
   const sub = formatRupiah(item.subtotal);
   const gap = Math.max(1, cols - qty.length - sub.length);
   const lines: PrintItem[] = [
-    { type: 'text', value: cleanText(item.namaBarang) },
-    { type: 'text', value: `${qty}${' '.repeat(gap)}${sub}` },
+    text(cleanText(item.namaBarang)),
+    text(`${qty}${' '.repeat(gap)}${sub}`),
   ];
   if (item.diskon > 0) lines.push(twoCol('Diskon', `-${formatRupiah(item.diskon)}`));
   return lines;
@@ -60,12 +60,27 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   // Lebar kolom sesuai kertas: 58mm = 32 kolom, 80mm = 42 kolom (font A).
   const cols = settings?.printerSize === '80mm' ? 42 : 32;
 
+  // Skala teks dari pengaturan (0.75-2). ESC/POS hanya mendukung multiplier
+  // bilangan bulat 1..8: <1.5 -> 1x, >=1.5 -> 2x. Nama toko (2x2) tetap 2x
+  // kecuali scale >= 1.5 lalu jadi 2x lebar & 2x tinggi tetap (max 2 agar muat).
+  const scale = Math.min(2, Math.max(0.75, Number(settings?.receiptTextScale) || 1));
+  const mul = scale >= 1.5 ? 2 : 1;
+
+  /** Terapkan skala ke style text item (tinggi x, lebar tetap agar tidak terpotong). */
+  const scaled = (style?: Record<string, unknown>): Record<string, unknown> | undefined => {
+    if (mul === 1) return style;
+    const base = { ...(style ?? {}) };
+    base.heightMultiplier = Math.min(8, Math.max(1, Number(base.heightMultiplier) || 1) * mul);
+    return base;
+  };
+
+  const text = (value: string, style?: Record<string, unknown>): PrintItem =>
+    ({ type: 'text', value, style: scaled(style) });
+
   // Baris dua kolom: label kiri, nilai kanan (rata kanan) sesuai template kasir.
-  const twoCol = (label: string, value: string, bold = false): PrintItem => ({
-    type: 'text',
-    value: `${label}${' '.repeat(Math.max(1, cols - label.length - value.length))}${value}`,
-    style: bold ? { bold: true } : undefined,
-  });
+  const twoCol = (label: string, value: string, bold = false): PrintItem =>
+    text(`${label}${' '.repeat(Math.max(1, cols - label.length - value.length))}${value}`,
+      bold ? { bold: true } : undefined);
 
   // Logo toko (gambar hitam-putih, dipusatkan) bila sudah diunggah di pengaturan.
   if (settings?.logo) {
@@ -76,15 +91,15 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
     });
   }
 
-  items.push({ type: 'text', value: cleanText(settings?.namaToko, 'TK.HAMZAH').toLocaleUpperCase('id-ID'), style: { ...centered, bold: true, widthMultiplier: 2, heightMultiplier: 2 } });
-  if (settings?.alamat) items.push({ type: 'text', value: cleanText(settings.alamat), style: centered });
-  if (settings?.telepon) items.push({ type: 'text', value: cleanText(settings.telepon), style: centered });
+  items.push(text(cleanText(settings?.namaToko, 'TK.HAMZAH').toLocaleUpperCase('id-ID'), { ...centered, bold: true, widthMultiplier: 2, heightMultiplier: Math.min(4, 2 * mul) }));
+  if (settings?.alamat) items.push(text(cleanText(settings.alamat), centered));
+  if (settings?.telepon) items.push(text(cleanText(settings.telepon), centered));
   items.push({ type: 'divider', char: '-' });
   // Penanda struk sementara (offline): preview tampilkan kotak peringatan di
   // atas sebelum info transaksi; cetak thermal ikut sertakan.
   if (receipt.pending) {
-    items.push({ type: 'text', value: 'STRUK SEMENTARA', style: { ...centered, bold: true } });
-    items.push({ type: 'text', value: 'BELUM TERSINKRON KE SERVER', style: centered });
+    items.push(text('STRUK SEMENTARA', { ...centered, bold: true }));
+    items.push(text('BELUM TERSINKRON KE SERVER', centered));
     items.push({ type: 'divider', char: '-' });
   }
   // Baris No + tanggal dalam satu baris seperti template kasir.
@@ -92,10 +107,10 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
     day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
   }).format(receipt.tanggal);
   items.push(twoCol(`No: ${cleanText(receipt.nomor)}`, tgl));
-  if (receipt.kasirNama) items.push({ type: 'text', value: `Kasir: ${cleanText(receipt.kasirNama)}` });
-  if (receipt.kodeHarga) items.push({ type: 'text', value: `KODE: ${cleanText(receipt.kodeHarga)}` });
+  if (receipt.kasirNama) items.push(text(`Kasir: ${cleanText(receipt.kasirNama)}`));
+  if (receipt.kodeHarga) items.push(text(`KODE: ${cleanText(receipt.kodeHarga)}`));
   items.push({ type: 'divider', char: '-' });
-  for (const line of receipt.items) items.push(...lineItems(line, cols, twoCol));
+  for (const line of receipt.items) items.push(...lineItems(line, cols, twoCol, text));
   items.push({ type: 'divider', char: '-' });
   items.push(twoCol('Subtotal', formatRupiah(receipt.subtotal)));
   if (receipt.diskon > 0) items.push(twoCol('Diskon', `-${formatRupiah(receipt.diskon)}`));
@@ -105,14 +120,14 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
 
   // Footer resi: urutan & isi sama persis dengan preview di dialog struk.
   items.push({ type: 'divider', char: '-' });
-  items.push({ type: 'text', value: 'TERIMA KASIH TELAH BERBELANJA', style: { ...centered, bold: true } });
+  items.push(text('TERIMA KASIH TELAH BERBELANJA', { ...centered, bold: true }));
   if (settings?.footerStruk && settings.footerStruk.trim() !== 'Terima kasih telah berbelanja') {
-    items.push({ type: 'text', value: cleanText(settings.footerStruk), style: centered });
+    items.push(text(cleanText(settings.footerStruk), centered));
   }
   items.push(
-    { type: 'text', value: 'Struk ini adalah bukti pembayaran yang sah.', style: centered },
-    { type: 'text', value: 'Barang yang sudah dibeli tidak dapat', style: centered },
-    { type: 'text', value: 'dikembalikan kecuali sesuai ketentuan toko.', style: centered },
+    text('Struk ini adalah bukti pembayaran yang sah.', centered),
+    text('Barang yang sudah dibeli tidak dapat', centered),
+    text('dikembalikan kecuali sesuai ketentuan toko.', centered),
   );
 
   // Barcode dihilangkan dari struk cetak: preview di layar tidak menampilkannya
@@ -120,8 +135,8 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   // Kalau nanti mau ditambahkan lagi, aktifkan blok ini + handler barcode di bridge.
 
   if (receipt.pending) {
-    items.push({ type: 'text', value: 'Simpan struk ini. Nomor resmi muncul', style: centered });
-    items.push({ type: 'text', value: 'setelah transaksi terkirim ke server.', style: centered });
+    items.push(text('Simpan struk ini. Nomor resmi muncul', centered));
+    items.push(text('setelah transaksi terkirim ke server.', centered));
   }
 
   items.push({ type: 'feed', lines: 3 }, { type: 'cut', mode: 'partial', feedBefore: 3 });

@@ -50,7 +50,19 @@ function ConvertTo-EscPosBytes {
     }
 
     function Add-Divider {
-        $line = "-" * $Columns
+        # Panjang garis mengikuti baris teks terpanjang yang sudah dibuat
+        # server (job dibuat dengan kolom sesuai pengaturan printerSize).
+        $maxLen = 0
+        foreach ($it in $items) {
+            if ($it.type -eq "text" -and $it.value) {
+                foreach ($ln in ($it.value -split "`n")) {
+                    if ($ln.Length -gt $maxLen) { $maxLen = $ln.Length }
+                }
+            }
+        }
+        if ($maxLen -lt 16) { $maxLen = 16 }
+        if ($maxLen -gt 48) { $maxLen = 48 }
+        $line = "-" * $maxLen
         $enc = [System.Text.Encoding]::GetEncoding(858)
         $bytes.AddRange($enc.GetBytes($line + "`n"))
     }

@@ -96,7 +96,6 @@ export async function POST(request: NextRequest) {
         payload: JSON.stringify(body.payload),
       },
     });
-
     await logActivity({
       userId: sessionUser.id,
       aksi: 'PRINT_JOB_CREATE',
