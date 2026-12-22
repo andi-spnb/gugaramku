@@ -76,14 +76,17 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
     });
   }
 
-  items.push(
-    // Nama toko paling besar: 2x lebar + 2x tinggi (ESC/POS max 8x, 2x2 sudah
-    // cukup besar dan aman untuk nama toko panjang di kertas 58mm).
-    { type: 'text', value: cleanText(settings?.namaToko, 'TK.HAMZAH').toLocaleUpperCase('id-ID'), style: { ...centered, bold: true, widthMultiplier: 2, heightMultiplier: 2 } },
-  );
+  items.push({ type: 'text', value: cleanText(settings?.namaToko, 'TK.HAMZAH').toLocaleUpperCase('id-ID'), style: { ...centered, bold: true, widthMultiplier: 2, heightMultiplier: 2 } });
   if (settings?.alamat) items.push({ type: 'text', value: cleanText(settings.alamat), style: centered });
   if (settings?.telepon) items.push({ type: 'text', value: cleanText(settings.telepon), style: centered });
   items.push({ type: 'divider', char: '-' });
+  // Penanda struk sementara (offline): preview tampilkan kotak peringatan di
+  // atas sebelum info transaksi; cetak thermal ikut sertakan.
+  if (receipt.pending) {
+    items.push({ type: 'text', value: 'STRUK SEMENTARA', style: { ...centered, bold: true } });
+    items.push({ type: 'text', value: 'BELUM TERSINKRON KE SERVER', style: centered });
+    items.push({ type: 'divider', char: '-' });
+  }
   // Baris No + tanggal dalam satu baris seperti template kasir.
   const tgl = new Intl.DateTimeFormat('id-ID', {
     day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
@@ -100,10 +103,10 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   items.push(twoCol(METODE_LABEL[receipt.metodeBayar] || cleanText(receipt.metodeBayar), formatRupiah(receipt.jumlahBayar)));
   if (receipt.metodeBayar === 'TUNAI') items.push(twoCol('Kembalian', formatRupiah(receipt.kembalian)));
 
-  // Footer resi.
+  // Footer resi: urutan & isi sama persis dengan preview di dialog struk.
   items.push({ type: 'divider', char: '-' });
   items.push({ type: 'text', value: 'TERIMA KASIH TELAH BERBELANJA', style: { ...centered, bold: true } });
-  if (settings?.footerStruk && settings.footerStruk !== 'Terima kasih telah berbelanja') {
+  if (settings?.footerStruk && settings.footerStruk.trim() !== 'Terima kasih telah berbelanja') {
     items.push({ type: 'text', value: cleanText(settings.footerStruk), style: centered });
   }
   items.push(
@@ -117,7 +120,8 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   // Kalau nanti mau ditambahkan lagi, aktifkan blok ini + handler barcode di bridge.
 
   if (receipt.pending) {
-    items.push({ type: 'text', value: 'STRUK SEMENTARA - BELUM TERSINKRON', style: { ...centered, bold: true } });
+    items.push({ type: 'text', value: 'Simpan struk ini. Nomor resmi muncul', style: centered });
+    items.push({ type: 'text', value: 'setelah transaksi terkirim ke server.', style: centered });
   }
 
   items.push({ type: 'feed', lines: 3 }, { type: 'cut', mode: 'partial', feedBefore: 3 });
