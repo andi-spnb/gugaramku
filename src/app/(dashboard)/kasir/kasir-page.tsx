@@ -1091,25 +1091,6 @@ export function KasirPage() {
 
   return (
     <div className="flex h-[calc(100dvh-6rem)] flex-col sm:h-[calc(100dvh-7rem)]">
-      {/* Toolbar atas: tingkat harga + akses keranjang */}
-      <div className="mb-2 flex shrink-0 items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <PriceLevelSelector
-            levels={priceLevels}
-            selected={tingkatHarga}
-            onChange={handlePriceLevelChange}
-          />
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {!showCart && (
-            <CartTriggerButton
-              itemCount={cartItems.length}
-              total={total}
-              onClick={() => setIsCartOpen(true)}
-            />
-          )}
-        </div>
-      </div>
 
       {/* Dialog pilih satuan & jumlah sebelum masuk keranjang */}
       <UnitSelectionDialog
@@ -1140,6 +1121,25 @@ export function KasirPage() {
         className={`flex min-h-0 flex-1 gap-4 ${!showCart && cartItems.length > 0 ? 'pb-16 lg:pb-0' : ''}`}
       >
         <div className="flex min-w-0 flex-1 flex-col">
+          {/* Toolbar tingkat harga: di dalam kolom daftar produk, sejajar lebar daftar */}
+          <div className="mb-2 flex shrink-0 items-start gap-3">
+            <div className="min-w-0 flex-1">
+              <PriceLevelSelector
+                levels={priceLevels}
+                selected={tingkatHarga}
+                onChange={handlePriceLevelChange}
+              />
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {!showCart && (
+                <CartTriggerButton
+                  itemCount={cartItems.length}
+                  total={total}
+                  onClick={() => setIsCartOpen(true)}
+                />
+              )}
+            </div>
+          </div>
           <ProductSearch
             onSelectProduct={handleAddProduct}
             onOpenProduct={setProductForUnit}
