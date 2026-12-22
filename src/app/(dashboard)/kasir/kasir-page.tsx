@@ -1101,10 +1101,6 @@ export function KasirPage() {
           />
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <div className="hidden items-center gap-2 rounded-lg border border-gray-200 bg-[#fdfbf7] px-3 py-2.5 text-sm shadow-sm md:flex">
-            <Store className="h-4 w-4 text-gray-400" />
-            <span className="font-medium text-gray-700">{user?.cabangNama || 'Cabang'}</span>
-          </div>
           {!showCart && (
             <CartTriggerButton
               itemCount={cartItems.length}

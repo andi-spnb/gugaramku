@@ -142,7 +142,7 @@ export function CartDrawer({
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="flex items-center gap-1.5 text-xs text-gray-600">
               <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: priceLevelColor }} />
-              Harga: <span className="font-semibold">{priceLevelName}</span>
+              Semua item pakai harga <span className="font-semibold">{priceLevelName} (Tingkat {tingkatHarga})</span>
             </span>
             {heldCount > 0 && (
               <button
