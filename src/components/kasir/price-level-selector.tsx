@@ -25,9 +25,9 @@ export function PriceLevelSelector({
   // F2 sebelumnya dipakai dua kali (fokus pencarian + ganti ke harga Grosir) sehingga
   // kasir bisa mengubah harga tanpa sadar. Ganti tingkatan harga cukup via klik.
   return (
-    <div className="rounded-lg border border-gray-200 bg-[#fdfbf7] p-1.5 shadow-sm sm:p-2">
+    <div className="rounded-lg border border-gray-200 bg-[#fdfbf7] px-1 py-1 shadow-sm">
       {/* Mobile: satu baris bisa digeser; Desktop: wrap */}
-      <div className="-mx-0.5 flex gap-1.5 overflow-x-auto px-0.5 pb-0.5 sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden">
+      <div className="-mx-0.5 flex gap-1 overflow-x-auto px-0.5 sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden">
         {levels.map((level) => {
           const isActive = selected === level.tingkat;
 
@@ -40,7 +40,7 @@ export function PriceLevelSelector({
               data-level={level.tingkat}
               data-active={isActive}
               className={cn(
-                'relative flex h-10 min-w-fit shrink-0 items-center justify-center gap-1.5 rounded-lg border-2 px-3 transition-all duration-200 sm:h-9 sm:min-w-[84px] sm:flex-col sm:gap-0',
+                'relative flex h-8 min-w-fit shrink-0 items-center justify-center gap-1 rounded-md border-2 px-2 transition-all duration-200 sm:h-7 sm:min-w-[64px] sm:gap-1',
                 'focus:outline-none focus:ring-2 focus:ring-offset-1',
                 isActive
                   ? 'text-white shadow-sm'
@@ -54,7 +54,7 @@ export function PriceLevelSelector({
             >
               <span
                 className={cn(
-                  'text-[10px] font-bold',
+                  'text-[9px] font-bold',
                   isActive ? 'text-white/80' : 'text-gray-400'
                 )}
               >
@@ -62,7 +62,7 @@ export function PriceLevelSelector({
               </span>
               <span
                 className={cn(
-                  'whitespace-nowrap text-sm font-semibold',
+                  'whitespace-nowrap text-xs font-semibold',
                   isActive ? 'text-white' : 'text-gray-700'
                 )}
               >

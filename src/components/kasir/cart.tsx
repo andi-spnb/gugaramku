@@ -98,6 +98,7 @@ function CartItemRow({
   onChangeItemPriceLevel,
 }: CartItemRowProps) {
   const [qtyDraft, setQtyDraft] = useState<string | null>(null);
+  const [isLevelMenuOpen, setIsLevelMenuOpen] = useState(false);
 
   // Tingkat harga item ini: pakai milik item jika sudah di-set, fallback ke global
   const itemTingkat = item.tingkatHarga ?? tingkatHarga;
@@ -134,7 +135,19 @@ function CartItemRow({
           {index}
         </span>
         <div className="min-w-0 flex-1">
-          <h4 className="truncate text-sm font-semibold text-gray-900">{item.nama}</h4>
+          <div className="flex items-center gap-1">
+            <h4 className="truncate text-sm font-semibold text-gray-900">{item.nama}</h4>
+            <button
+              type="button"
+              onClick={() => setIsLevelMenuOpen((v) => !v)}
+              className="shrink-0 rounded px-1 text-[10px] font-bold text-white"
+              style={{ backgroundColor: itemLevel?.warna || '#6b7280' }}
+              title="Ganti tingkat harga item ini"
+              aria-label={`Tingkat harga ${item.nama}`}
+            >
+              {itemLevel?.nama || `T${itemTingkat}`}
+            </button>
+          </div>
           <p className="truncate text-[11px] leading-tight text-gray-500">
             {item.satuan} · @{formatRupiah(item.hargaJual)}
             {maxQty !== undefined && (
@@ -198,6 +211,32 @@ function CartItemRow({
           <Trash2 className="h-4 w-4" />
         </button>
       </div>
+
+      {/* Menu pilih tingkat harga item ini (multi tingkat dalam 1 transaksi) */}
+      {isLevelMenuOpen && (
+        <div className="ml-6 mt-1 flex flex-wrap gap-1 rounded-md border border-gray-200 bg-[#fdfbf7] p-1.5 shadow-sm">
+          {priceLevels.map((level) => {
+            const active = itemTingkat === level.tingkat;
+            return (
+              <button
+                key={level.tingkat}
+                type="button"
+                onClick={() => {
+                  onChangeItemPriceLevel(item.id, level.tingkat);
+                  setIsLevelMenuOpen(false);
+                }}
+                className={cn(
+                  'flex items-center gap-1 rounded px-2 py-1 text-xs font-medium transition-colors',
+                  active ? 'text-white' : 'text-gray-700 hover:bg-[#f5f2ec]'
+                )}
+                style={active ? { backgroundColor: level.warna } : undefined}
+              >
+                {level.nama} (T{level.tingkat})
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
