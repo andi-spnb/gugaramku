@@ -87,9 +87,15 @@ export function ProductSearch({
                   const first = products[0];
                   const anyStock = getStockInfo ? getStockInfo(first).total : 1;
                   if (anyStock > 0) {
-                    // Enter/scan: langsung tambah satuan default tanpa dialog
-                    const def =
-                      first.produkSatuan?.find((s) => s.isDefault) || first.produkSatuan?.[0];
+                    // Enter/scan: >1 satuan -> buka dialog pilih satuan; 1 satuan -> langsung tambah
+                    const defs = first.produkSatuan || [];
+                    if (defs.length > 1) {
+                      if (onOpenProduct) { onOpenProduct(first); return; }
+                      const def0 = defs.find((s) => s.isDefault) || defs[0];
+                      if (def0) onSelectProduct(first, def0, 1);
+                      return;
+                    }
+                    const def = defs.find((s) => s.isDefault) || defs[0];
                     if (def) onSelectProduct(first, def, 1);
                   }
                 }

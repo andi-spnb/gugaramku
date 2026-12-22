@@ -434,9 +434,21 @@ export function KasirPage() {
           return;
         }
 
-        const defaultSatuan =
-          produk.produkSatuan?.find((s) => s.isDefault) || produk.produkSatuan?.[0];
+        const satuans = produk.produkSatuan || [];
+        if (satuans.length === 0) {
+          toast.error(`Produk "${produk.nama}" belum memiliki satuan/harga`);
+          return;
+        }
 
+        // Produk punya lebih dari 1 satuan: tampilkan dulu dialog pilih satuan
+        // agar kasir bisa memilih (mis. pcs vs lusin) sebelum masuk keranjang.
+        // Produk 1 satuan: langsung tambah satuan default (perilaku cepat).
+        if (satuans.length > 1) {
+          setProductForUnit(produk);
+          return;
+        }
+
+        const defaultSatuan = satuans.find((s) => s.isDefault) || satuans[0];
         if (!defaultSatuan) {
           toast.error(`Produk "${produk.nama}" belum memiliki satuan/harga`);
           return;
