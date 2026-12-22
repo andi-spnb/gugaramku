@@ -117,13 +117,10 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   const tgl = new Intl.DateTimeFormat('id-ID', {
     day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
   }).format(receipt.tanggal);
-  const noLabel = `No: ${cleanText(receipt.nomor)}`;
-  if (noLabel.length + tgl.length + 1 > cols) {
-    items.push(text(noLabel));
-    items.push(text(tgl));
-  } else {
-    items.push(twoCol(noLabel, tgl));
-  }
+  // Preview menampilkan No dan tanggal di baris flex yang sama; di printer pecah 2 baris
+  // agar tidak pernah wrap di 42 kolom dan tampilannya konsisten dengan preview.
+  items.push(text(`No: ${cleanText(receipt.nomor)}`));
+  items.push(text(tgl));
   if (receipt.kasirNama) items.push(text(`Kasir: ${cleanText(receipt.kasirNama)}`));
   if (receipt.kodeHarga) items.push(text(`KODE: ${cleanText(receipt.kodeHarga)}`));
   items.push({ type: 'divider', char: '-' });
