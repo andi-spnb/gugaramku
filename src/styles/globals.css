@@ -198,9 +198,16 @@
   }
 
   /* Tampilkan hanya area struk dan posisinya di kiri-atas */
+  .print-area-root,
   .receipt-print-area,
   .receipt-print-area * {
     visibility: visible !important;
+  }
+
+  .print-area-root {
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .receipt-print-area {

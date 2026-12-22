@@ -2,9 +2,9 @@
 
 import { useRef, useEffect, useState } from 'react';
 import { X, Printer, CheckCircle2, CloudOff } from 'lucide-react';
-import { formatRupiah } from '@/lib/utils';
 import { createPrintJob } from '@/lib/api';
 import { validateDiscoveredPrinter } from './receipt-print';
+import { ReceiptPreview } from './receipt-preview';
 import type { DiscoveredPrinter } from '@delicity/capacitor-thermal-printer';
 
 export interface ReceiptStoreSettings {
@@ -63,14 +63,6 @@ interface ReceiptDialogProps {
   data: ReceiptData | null;
   settings: ReceiptStoreSettings | null;
 }
-
-const METODE_LABEL: Record<string, string> = {
-  TUNAI: 'Tunai',
-  QRIS: 'QRIS',
-  TRANSFER: 'Transfer',
-  HUTANG: 'Hutang',
-  SPLIT: 'Split',
-};
 
 export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogProps) {
   const printRef = useRef<HTMLDivElement>(null);
@@ -334,7 +326,8 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
         @page { size: ${width} auto; margin: 0; }
         html, body { margin: 0; padding: 0; background: #fff; }
         body { width: ${width}; padding: 2mm; font-family: ${font}; font-size: ${scalePx}px; line-height: 1.25; color: #000; }
-        .receipt-print-area { width: 100% !important; padding: 0 !important; margin: 0 !important; overflow: visible !important; }
+        .print-area-root { display: block !important; margin: 0 !important; padding: 0 !important; }
+        .receipt-print-area { width: 100% !important; max-width: 100% !important; margin: 0 !important; overflow: visible !important; }
         ${inlineRules.join('\n')}
       </style>
       </head><body>${area.outerHTML}</body></html>`;
@@ -377,15 +370,6 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
 
   };
 
-  const formatTanggal = (date: Date) =>
-    new Date(date).toLocaleString('id-ID', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
       {/* Backdrop */}
@@ -415,130 +399,8 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
         </div>
 
         {/* Receipt preview */}
-        <div
-          ref={printRef}
-          className="receipt-print-area mx-auto my-4 overflow-y-auto bg-white text-gray-900"
-          style={{
-            width: paperWidth,
-            fontFamily: settings?.receiptFont === 'sans'
-              ? "'Roboto', 'Arial', sans-serif"
-              : settings?.receiptFont === 'serif'
-                ? "'Tinos', 'Times New Roman', serif"
-                : "'Courier New', monospace",
-            fontSize: `${12 * (Math.min(2, Math.max(0.75, Number(settings?.receiptTextScale)) || 1))}px`,
-            lineHeight: 1.25,
-          }}
-        >
-          {/* Header toko */}
-          <div className="text-center">
-            {settings?.logo && (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
-                src={settings.logo}
-                alt="Logo toko"
-                className="mx-auto mb-2 h-14 w-auto max-w-full object-contain"
-              />
-            )}
-            <p className="font-bold uppercase" style={{ fontSize: '1.6em', lineHeight: 1.15 }}>{settings?.namaToko || 'TK.HAMZAH'}</p>
-            {settings?.alamat && <p className="mt-0.5">{settings.alamat}</p>}
-            {settings?.telepon && <p>{settings.telepon}</p>}
-          </div>
-
-          <div className="my-2 border-t border-dashed border-gray-400" />
-
-          {/* Penanda struk sementara (penjualan offline) */}
-          {data.pending && (
-            <div className="mb-2 border border-dashed border-amber-500 px-1.5 py-1 text-center text-[10px] font-bold uppercase text-amber-700">
-              Struk sementara
-              <br />
-              belum tersinkron ke server
-            </div>
-          )}
-
-          {/* Info transaksi */}
-          <div className="space-y-0.5">
-            <div className="flex justify-between gap-2">
-              <span>No: {data.nomor}</span>
-              <span className="whitespace-nowrap">{formatTanggal(data.tanggal)}</span>
-            </div>
-            {data.kasirNama && <p>Kasir: {data.kasirNama}</p>}
-            {data.kodeHarga && <p className="whitespace-nowrap">KODE: {data.kodeHarga}</p>}
-          </div>
-
-          <div className="my-2 border-t border-dashed border-gray-400" />
-
-          {/* Items */}
-          <div className="space-y-1.5">
-            {data.items.map((item, idx) => (
-              <div key={idx}>
-                <p className="font-medium">{item.namaBarang}</p>
-                <div className="flex justify-between tabular-nums">
-                  <span>
-                    {item.jumlah} {item.satuan} x {formatRupiah(item.hargaJual)}
-                  </span>
-                  <span>{formatRupiah(item.subtotal)}</span>
-                </div>
-                {item.diskon > 0 && (
-                  <div className="flex justify-between text-gray-600 tabular-nums">
-                    <span>Diskon</span>
-                    <span>-{formatRupiah(item.diskon)}</span>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-
-          <div className="my-2 border-t border-dashed border-gray-400" />
-
-          {/* Totals */}
-          <div className="space-y-0.5">
-            <div className="flex justify-between">
-              <span>Subtotal</span>
-              <span className="tabular-nums">{formatRupiah(data.subtotal)}</span>
-            </div>
-            {data.diskon > 0 && (
-              <div className="flex justify-between">
-                <span>Diskon</span>
-                <span className="tabular-nums">-{formatRupiah(data.diskon)}</span>
-              </div>
-            )}
-            <div className="flex justify-between text-sm font-bold">
-              <span>TOTAL</span>
-              <span className="tabular-nums">{formatRupiah(data.total)}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>{METODE_LABEL[data.metodeBayar] || data.metodeBayar}</span>
-              <span className="tabular-nums">{formatRupiah(data.jumlahBayar)}</span>
-            </div>
-            {data.metodeBayar === 'TUNAI' && (
-              <div className="flex justify-between">
-                <span>Kembalian</span>
-                <span className="tabular-nums">{formatRupiah(data.kembalian)}</span>
-              </div>
-            )}
-          </div>
-
-          <div className="my-2 border-t border-dashed border-gray-400" />
-
-          {/* Footer resi */}
-          <div className="text-center">
-            <p className="font-bold uppercase">Terima kasih telah berbelanja</p>
-            {settings?.footerStruk && settings.footerStruk.trim() !== 'Terima kasih telah berbelanja' && (
-              <p className="mt-0.5 whitespace-pre-line">{settings.footerStruk}</p>
-            )}
-            <p className="mt-1 text-[10px] leading-snug">
-              Struk ini adalah bukti pembayaran yang sah.
-              <br />
-              Barang yang sudah dibeli tidak dapat dikembalikan
-              kecuali sesuai ketentuan toko.
-            </p>
-          </div>
-
-          {data.pending && (
-            <p className="mt-2 text-center text-[10px] leading-snug">
-              Simpan struk ini. Nomor resmi muncul setelah transaksi terkirim ke server.
-            </p>
-          )}
+        <div ref={printRef} className="print-area-root">
+          <ReceiptPreview data={data} settings={settings} width={paperWidth} />
         </div>
 
         {/* Actions (hidden on print) */}

@@ -20,6 +20,7 @@ import { useSettings, useUpdateSettings } from '@/hooks/use-api';
 import { toast } from 'sonner';
 import type { RekeningBank } from '@/lib/api';
 import { PengaturanHargaTab } from '@/components/pengaturan/pengaturan-harga-tab';
+import { ReceiptPreview } from '@/components/kasir/receipt-preview';
 
 type Tab = 'toko' | 'struk' | 'pembayaran' | 'harga';
 
@@ -464,39 +465,39 @@ export function PengaturanPage() {
               </p>
             </div>
 
-            {/* Struk Preview */}
+            {/* Struk Preview: komponen sama dengan dialog setelah pembayaran */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Preview Struk
               </label>
               <div className="bg-[#ece8df] rounded-lg p-4 max-w-[300px]">
-                <div className="bg-[#fdfbf7] p-4 font-mono text-xs shadow">
-                  <div className="text-center mb-3">
-                    <p className="font-bold text-sm">{namaToko || 'Nama Toko'}</p>
-                    {alamat && <p className="text-[10px]">{alamat}</p>}
-                    {telepon && <p className="text-[10px]">{telepon}</p>}
-                  </div>
-                  <div className="border-t border-dashed border-gray-300 my-2" />
-                  <div className="space-y-1">
-                    <div className="flex justify-between">
-                      <span>Produk Contoh</span>
-                      <span>10.000</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Produk Lain x2</span>
-                      <span>20.000</span>
-                    </div>
-                  </div>
-                  <div className="border-t border-dashed border-gray-300 my-2" />
-                  <div className="flex justify-between font-bold">
-                    <span>TOTAL</span>
-                    <span>30.000</span>
-                  </div>
-                  <div className="border-t border-dashed border-gray-300 my-2" />
-                  <p className="text-center text-[10px] text-gray-500">
-                    {footerStruk || 'Terima kasih'}
-                  </p>
-                </div>
+                <ReceiptPreview
+                  data={{
+                    nomor: 'TRX-CONTOH-0001',
+                    tanggal: new Date(),
+                    items: [
+                      { namaBarang: 'Produk Contoh', jumlah: 1, satuan: 'pcs', hargaJual: 10000, diskon: 0, subtotal: 10000 },
+                      { namaBarang: 'Produk Lain', jumlah: 2, satuan: 'pcs', hargaJual: 10000, diskon: 0, subtotal: 20000 },
+                    ],
+                    subtotal: 30000,
+                    diskon: 0,
+                    total: 30000,
+                    metodeBayar: 'TUNAI',
+                    jumlahBayar: 30000,
+                    kembalian: 0,
+                  }}
+                  settings={{
+                    namaToko: namaToko || 'TK.HAMZAH',
+                    alamat: alamat || null,
+                    telepon: telepon || null,
+                    logo: settings?.logo || null,
+                    footerStruk: footerStruk || null,
+                    printerSize,
+                    receiptFont,
+                    receiptTextScale,
+                  }}
+                  width={printerSize === '80mm' ? '76mm' : '48mm'}
+                />
               </div>
             </div>
           </div>
