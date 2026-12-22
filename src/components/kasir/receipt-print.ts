@@ -35,11 +35,16 @@ function lineItems(item: ReceiptLine, cols: number, twoCol: (label: string, valu
   // lalu "2 x Rp harga" kiri dan subtotal kanan pada baris yang sama.
   const qty = `${item.jumlah} ${cleanText(item.satuan)} x ${formatRupiah(item.hargaJual)}`;
   const sub = formatRupiah(item.subtotal);
-  const gap = Math.max(1, cols - qty.length - sub.length);
-  const lines: PrintItem[] = [
-    text(cleanText(item.namaBarang)),
-    text(`${qty}${' '.repeat(gap)}${sub}`),
-  ];
+  const lines: PrintItem[] = [text(cleanText(item.namaBarang))];
+  if (qty.length + sub.length + 1 > cols) {
+    // Terlalu panjang utk 1 baris: qty di baris sendiri, subtotal rata kanan.
+    lines.push(text(qty));
+    const gap = Math.max(1, cols - sub.length);
+    lines.push(text(`${' '.repeat(gap)}${sub}`));
+  } else {
+    const gap = Math.max(1, cols - qty.length - sub.length);
+    lines.push(text(`${qty}${' '.repeat(gap)}${sub}`));
+  }
   if (item.diskon > 0) lines.push(twoCol('Diskon', `-${formatRupiah(item.diskon)}`));
   return lines;
 }
@@ -91,8 +96,14 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
     });
   }
 
-  items.push(text(cleanText(settings?.namaToko, 'TK.HAMZAH').toLocaleUpperCase('id-ID'), { ...centered, bold: true, widthMultiplier: 2, heightMultiplier: Math.min(4, 2 * mul) }));
-  if (settings?.alamat) items.push(text(cleanText(settings.alamat), centered));
+  items.push(text(cleanText(settings?.namaToko, 'TK.HAMZAH').toLocaleUpperCase('id-ID'), { ...centered, bold: true, widthMultiplier: 2, heightMultiplier: 2 }));
+  if (settings?.alamat) {
+    // Alamat panjang: pecah per ~40 char agar tidak terpotong di printer 42 kolom.
+    const alamat = cleanText(settings.alamat);
+    for (let i = 0; i < alamat.length; i += 40) {
+      items.push(text(alamat.slice(i, i + 40), centered));
+    }
+  }
   if (settings?.telepon) items.push(text(cleanText(settings.telepon), centered));
   items.push({ type: 'divider', char: '-' });
   // Penanda struk sementara (offline): preview tampilkan kotak peringatan di
@@ -106,7 +117,13 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   const tgl = new Intl.DateTimeFormat('id-ID', {
     day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
   }).format(receipt.tanggal);
-  items.push(twoCol(`No: ${cleanText(receipt.nomor)}`, tgl));
+  const noLabel = `No: ${cleanText(receipt.nomor)}`;
+  if (noLabel.length + tgl.length + 1 > cols) {
+    items.push(text(noLabel));
+    items.push(text(tgl));
+  } else {
+    items.push(twoCol(noLabel, tgl));
+  }
   if (receipt.kasirNama) items.push(text(`Kasir: ${cleanText(receipt.kasirNama)}`));
   if (receipt.kodeHarga) items.push(text(`KODE: ${cleanText(receipt.kodeHarga)}`));
   items.push({ type: 'divider', char: '-' });
