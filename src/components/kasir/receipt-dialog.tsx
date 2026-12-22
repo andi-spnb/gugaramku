@@ -22,6 +22,27 @@ export interface ReceiptStoreSettings {
   autoPrintStruk?: boolean;
 }
 
+/** Kunci localStorage untuk override cetak otomatis per perangkat. */
+const AUTO_PRINT_DEVICE_KEY = 'gugaramku_auto_print_device';
+/** Nilai override per perangkat: 'on' | 'off'. */
+export type DeviceAutoPrint = 'on' | 'off';
+
+/** Baca override cetak otomatis perangkat ini dari localStorage. */
+export function getDeviceAutoPrint(): DeviceAutoPrint | null {
+  try {
+    const v = localStorage.getItem(AUTO_PRINT_DEVICE_KEY);
+    return v === 'on' || v === 'off' ? v : null;
+  } catch { return null; }
+}
+
+/** Simpan override cetak otomatis perangkat ini (null = ikut pengaturan toko). */
+export function setDeviceAutoPrint(value: DeviceAutoPrint | null): void {
+  try {
+    if (value === null) localStorage.removeItem(AUTO_PRINT_DEVICE_KEY);
+    else localStorage.setItem(AUTO_PRINT_DEVICE_KEY, value);
+  } catch { /* storage tidak tersedia (mis. private mode) - abaikan */ }
+}
+
 export interface ReceiptItem {
   namaBarang: string;
   jumlah: number;
@@ -67,6 +88,21 @@ interface ReceiptDialogProps {
 export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogProps) {
   const printRef = useRef<HTMLDivElement>(null);
   const [nativeAvailable, setNativeAvailable] = useState(false);
+  // Override cetak otomatis per perangkat: null = ikut pengaturan toko.
+  const [deviceAutoPrint, setDeviceAutoPrintState] = useState<DeviceAutoPrint | null>(null);
+  useEffect(() => {
+    setDeviceAutoPrintState(getDeviceAutoPrint());
+  }, [open]);
+
+  /** Keputusan cetak otomatis: override perangkat menang atas pengaturan toko. */
+  const autoPrintEffective = deviceAutoPrint !== null
+    ? deviceAutoPrint === 'on'
+    : Boolean(settings?.autoPrintStruk);
+
+  const applyDeviceAutoPrint = (value: DeviceAutoPrint | null) => {
+    setDeviceAutoPrint(value);
+    setDeviceAutoPrintState(value);
+  };
   const [printerState, setPrinterState] = useState('Memeriksa dukungan aplikasi...');
   const [isPrintingNative, setIsPrintingNative] = useState(false);
   const [isPrintingBridge, setIsPrintingBridge] = useState(false);
@@ -220,7 +256,7 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
   // pembukaan dialog; gagal cetak TIDAK memengaruhi status transaksi.
   const autoPrintRef = useRef('');
   useEffect(() => {
-    if (!open || !data || !settings?.autoPrintStruk) return;
+    if (!open || !data || !autoPrintEffective) return;
     const stamp = `${data.nomor}-${data.tanggal instanceof Date ? data.tanggal.getTime() : data.tanggal}`;
     if (autoPrintRef.current === stamp) return;
     autoPrintRef.current = stamp;
@@ -235,7 +271,7 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
     // handlePrint/handleNativePrint/data/settings digunakan pada saat trigger;
     // stamp memastikan cetak hanya sekali per resi walau dependency berubah.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, data, settings?.autoPrintStruk, nativeAvailable]);
+  }, [open, data, autoPrintEffective, nativeAvailable]);
 
   if (!open || !data) return null;
 
@@ -405,6 +441,32 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
 
         {/* Actions (hidden on print) */}
         <div className="print:hidden flex flex-col gap-3 border-t border-gray-200 bg-[#f5f2ec] px-5 py-4">
+          {/* Override cetak otomatis per perangkat */}
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 bg-[#fdfbf7] px-3 py-2">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-gray-700">Cetak otomatis di perangkat ini</p>
+              <p className="text-[11px] text-gray-500">
+                {deviceAutoPrint === null
+                  ? `Ikut pengaturan toko: ${settings?.autoPrintStruk ? 'aktif' : 'nonaktif'}`
+                  : deviceAutoPrint === 'on'
+                    ? 'Aktif di perangkat ini (override toko)'
+                    : 'Nonaktif di perangkat ini (override toko)'}
+              </p>
+            </div>
+            <select
+              aria-label="Cetak otomatis di perangkat ini"
+              value={deviceAutoPrint ?? ''}
+              onChange={(e) => {
+                const v = e.target.value;
+                applyDeviceAutoPrint(v === '' ? null : (v as DeviceAutoPrint));
+              }}
+              className="shrink-0 rounded-md border border-gray-300 bg-[#fdfbf7] px-2 py-1.5 text-xs text-gray-700"
+            >
+              <option value="">Ikut toko</option>
+              <option value="on">Selalu</option>
+              <option value="off">Tidak</option>
+            </select>
+          </div>
           <p className="text-xs text-gray-600" role="status">{printerState}</p>
           {nativeAvailable && (
             <div className="flex gap-2">
