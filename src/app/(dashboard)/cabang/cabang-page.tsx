@@ -194,7 +194,7 @@ export function CabangPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg border border-gray-200 p-4">
+      <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-4">
         <div className="flex flex-col sm:flex-row gap-4">
           {/* Search */}
           <div className="relative flex-1">
@@ -212,7 +212,7 @@ export function CabangPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-white min-w-[150px]"
+            className="px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-[#fdfbf7] min-w-[150px]"
           >
             <option value="">Semua Status</option>
             <option value="true">Aktif</option>
@@ -227,12 +227,12 @@ export function CabangPage() {
           <Loader2 className="h-8 w-8 text-primary animate-spin" />
         </div>
       ) : isError ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
           <Building2 className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">Gagal memuat data cabang</p>
         </div>
       ) : !data?.branches.length ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
           <Building2 className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">Belum ada data cabang</p>
           <button
@@ -249,7 +249,7 @@ export function CabangPage() {
           {data.branches.map((branch) => (
             <div
               key={branch.id}
-              className={`bg-white rounded-xl border ${
+              className={`bg-[#fdfbf7] rounded-xl border ${
                 branch.isActive ? 'border-gray-200' : 'border-gray-100 opacity-60'
               } p-5 relative`}
             >
@@ -258,7 +258,7 @@ export function CabangPage() {
                 <button
                   type="button"
                   onClick={() => setMenuOpenId(menuOpenId === branch.id ? null : branch.id)}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                  className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-[#ece8df] hover:text-gray-600"
                 >
                   <MoreVertical className="h-4 w-4" />
                 </button>
@@ -269,11 +269,11 @@ export function CabangPage() {
                       className="fixed inset-0 z-10"
                       onClick={() => setMenuOpenId(null)}
                     />
-                    <div className="absolute right-0 top-full mt-1 w-44 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-20">
+                    <div className="absolute right-0 top-full mt-1 w-44 bg-[#fdfbf7] rounded-lg shadow-lg border border-gray-200 py-1 z-20">
                       <button
                         type="button"
                         onClick={() => handleOpenEdit(branch)}
-                        className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm text-gray-700 hover:bg-gray-50"
+                        className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm text-gray-700 hover:bg-[#f5f2ec]"
                       >
                         <Edit className="h-4 w-4" />
                         Edit
@@ -281,7 +281,7 @@ export function CabangPage() {
                       <button
                         type="button"
                         onClick={() => handleToggleActive(branch)}
-                        className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm text-gray-700 hover:bg-gray-50"
+                        className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm text-gray-700 hover:bg-[#f5f2ec]"
                       >
                         {branch.isActive ? (
                           <>
@@ -314,7 +314,7 @@ export function CabangPage() {
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="min-h-10 rounded-lg px-3 text-xs text-gray-600 hover:bg-gray-100"
+                              className="min-h-10 rounded-lg px-3 text-xs text-gray-600 hover:bg-[#ece8df]"
                             >
                               Batal
                             </button>
@@ -342,7 +342,7 @@ export function CabangPage() {
                 </div>
                 <div className="flex-1 min-w-0 pr-8">
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs font-mono">
+                    <span className="px-2 py-0.5 bg-[#ece8df] text-gray-600 rounded text-xs font-mono">
                       {branch.kode}
                     </span>
                     {branch.isActive ? (
@@ -350,7 +350,7 @@ export function CabangPage() {
                         Aktif
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 bg-gray-100 text-gray-500 rounded text-xs">
+                      <span className="px-2 py-0.5 bg-[#ece8df] text-gray-500 rounded text-xs">
                         Nonaktif
                       </span>
                     )}
@@ -408,7 +408,7 @@ export function CabangPage() {
       {dialogMode && (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
           <div className="fixed inset-0 bg-black/50" onClick={handleCloseDialog} />
-          <div className="relative flex max-h-[92dvh] w-full max-w-md flex-col rounded-t-2xl bg-white shadow-xl sm:max-h-[90dvh] sm:rounded-xl">
+          <div className="relative flex max-h-[92dvh] w-full max-w-md flex-col rounded-t-2xl bg-[#fdfbf7] shadow-xl sm:max-h-[90dvh] sm:rounded-xl">
             <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
               <h3 className="text-lg font-semibold text-gray-900">
                 {dialogMode === 'create' ? 'Tambah Cabang' : 'Edit Cabang'}
@@ -418,7 +418,7 @@ export function CabangPage() {
                 onClick={handleCloseDialog}
                 disabled={isPending}
                 aria-label="Tutup"
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-[#ece8df] hover:text-gray-600"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -484,12 +484,12 @@ export function CabangPage() {
                 />
               </div>
             </div>
-            <div className="flex shrink-0 justify-end gap-3 border-t border-gray-200 bg-gray-50 px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:rounded-b-xl sm:px-6 sm:py-4">
+            <div className="flex shrink-0 justify-end gap-3 border-t border-gray-200 bg-[#f5f2ec] px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:rounded-b-xl sm:px-6 sm:py-4">
               <button
                 type="button"
                 onClick={handleCloseDialog}
                 disabled={isPending}
-                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-[#ece8df] rounded-lg transition-colors"
               >
                 Batal
               </button>

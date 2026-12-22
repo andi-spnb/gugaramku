@@ -86,7 +86,7 @@ export function HutangPage() {
       )}
 
       {/* Filters */}
-      <div className="bg-white rounded-lg border border-gray-200 p-4">
+      <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-4">
         <div className="flex flex-col sm:flex-row gap-4">
           <select
             value={statusFilter}
@@ -94,7 +94,7 @@ export function HutangPage() {
               setStatusFilter(e.target.value as typeof statusFilter);
               setPage(1);
             }}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-white min-w-[180px]"
+            className="px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-[#fdfbf7] min-w-[180px]"
           >
             <option value="">Semua Status</option>
             <option value="BELUM_LUNAS">Belum Lunas</option>
@@ -109,12 +109,12 @@ export function HutangPage() {
           <Loader2 className="h-8 w-8 text-primary animate-spin" />
         </div>
       ) : isError ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
           <CreditCard className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">Gagal memuat data hutang</p>
         </div>
       ) : !data?.debts.length ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
           <CreditCard className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">
             {statusFilter === 'BELUM_LUNAS' ? 'Tidak ada hutang belum lunas' : 'Tidak ada data hutang'}
@@ -123,7 +123,7 @@ export function HutangPage() {
       ) : (
         <div className="space-y-4">
           {data.debts.map((debt) => (
-            <div key={debt.id} className="bg-white rounded-lg border border-gray-200 p-4">
+            <div key={debt.id} className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 {/* Info */}
                 <div className="flex-1">
@@ -193,7 +193,7 @@ export function HutangPage() {
                               minute: '2-digit',
                             })}
                           </span>
-                          <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs">{p.metode}</span>
+                          <span className="px-2 py-0.5 bg-[#ece8df] text-gray-600 rounded text-xs">{p.metode}</span>
                         </div>
                         <span className="font-medium text-green-600">+{formatRupiah(p.jumlah)}</span>
                       </div>
@@ -210,14 +210,14 @@ export function HutangPage() {
       {isPaymentOpen && selectedDebt && (
         <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto">
           <div className="fixed inset-0 bg-black/50" onClick={() => !payMutation.isPending && setIsPaymentOpen(false)} />
-          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md">
+          <div className="relative bg-[#fdfbf7] rounded-xl shadow-xl w-full max-w-md">
             <div className="px-6 py-4 border-b border-gray-200">
               <h3 className="text-lg font-semibold text-gray-900">Bayar Hutang</h3>
               <p className="text-sm text-gray-500 mt-1">{selectedDebt.pelanggan.nama}</p>
             </div>
             <div className="px-6 py-4 space-y-4">
               {/* Debt Info */}
-              <div className="bg-gray-50 rounded-lg p-4">
+              <div className="bg-[#f5f2ec] rounded-lg p-4">
                 <div className="flex justify-between text-sm mb-2">
                   <span className="text-gray-500">Total Hutang</span>
                   <span className="font-medium">{formatRupiah(selectedDebt.jumlah)}</span>
@@ -256,7 +256,7 @@ export function HutangPage() {
                   <button
                     type="button"
                     onClick={() => setPaymentAmount(Math.round(selectedDebt.sisa / 2))}
-                    className="px-3 py-1 text-xs bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200"
+                    className="px-3 py-1 text-xs bg-[#ece8df] text-gray-600 rounded-lg hover:bg-gray-200"
                   >
                     50%
                   </button>
@@ -275,7 +275,7 @@ export function HutangPage() {
                       className={`px-3 py-2 rounded-lg border text-sm font-medium transition-colors ${
                         paymentMethod === method
                           ? 'border-primary bg-primary/10 text-primary'
-                          : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                          : 'border-gray-200 text-gray-600 hover:bg-[#f5f2ec]'
                       }`}
                     >
                       {method}
@@ -296,12 +296,12 @@ export function HutangPage() {
                 />
               </div>
             </div>
-            <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-xl">
+            <div className="px-6 py-4 border-t border-gray-200 bg-[#f5f2ec] flex justify-end gap-3 rounded-b-xl">
               <button
                 type="button"
                 onClick={() => setIsPaymentOpen(false)}
                 disabled={payMutation.isPending}
-                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-[#ece8df] rounded-lg transition-colors"
               >
                 Batal
               </button>

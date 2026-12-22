@@ -110,7 +110,7 @@ export function ProfilPage() {
         </nav>
       </div>
 
-      <div className="space-y-6 rounded-xl border border-gray-200 bg-white p-6">
+      <div className="space-y-6 rounded-xl border border-gray-200 bg-[#fdfbf7] p-6">
         {activeTab === 'profil' ? (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="md:col-span-2">
@@ -144,7 +144,7 @@ export function ProfilPage() {
                 type="text"
                 readOnly
                 value={profile ? getRoleLabel(profile.role) : '-'}
-                className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-600"
+                className="w-full rounded-lg border border-gray-200 bg-[#f5f2ec] px-3 py-2.5 text-sm text-gray-600"
               />
             </div>
             <div>
@@ -153,7 +153,7 @@ export function ProfilPage() {
                 type="text"
                 readOnly
                 value={profile?.cabang?.nama ?? '-'}
-                className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-600"
+                className="w-full rounded-lg border border-gray-200 bg-[#f5f2ec] px-3 py-2.5 text-sm text-gray-600"
               />
             </div>
           </div>

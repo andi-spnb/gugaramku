@@ -34,7 +34,7 @@ export function TerlarisPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg border border-gray-200 p-4">
+      <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-4">
         <div className="flex flex-wrap gap-2">
           {(['harian', 'mingguan', 'bulanan', 'tahunan'] as Periode[]).map((p) => (
             <button
@@ -44,7 +44,7 @@ export function TerlarisPage() {
               className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
                 periode === p
                   ? 'bg-primary text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  : 'bg-[#ece8df] text-gray-600 hover:bg-gray-200'
               }`}
             >
               {p.charAt(0).toUpperCase() + p.slice(1)}
@@ -142,7 +142,7 @@ export function TerlarisPage() {
           <Loader2 className="h-8 w-8 text-primary animate-spin" />
         </div>
       ) : isError ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
           <Package className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">Gagal memuat data produk</p>
         </div>
@@ -150,11 +150,11 @@ export function TerlarisPage() {
         <>
           {/* Terlaris Tab */}
           {activeTab === 'terlaris' && (
-            <div className="bg-white rounded-xl border border-gray-200">
+            <div className="bg-[#fdfbf7] rounded-xl border border-gray-200">
               {data?.topProducts && data.topProducts.length > 0 ? (
                 <div className="overflow-x-auto">
                   <table className="w-full">
-                    <thead className="bg-gray-50 border-b border-gray-200">
+                    <thead className="bg-[#f5f2ec] border-b border-gray-200">
                       <tr>
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-16">
                           #
@@ -178,7 +178,7 @@ export function TerlarisPage() {
                     </thead>
                     <tbody className="divide-y divide-gray-100">
                       {data.topProducts.map((product, index) => (
-                        <tr key={product.produkId} className="hover:bg-gray-50">
+                        <tr key={product.produkId} className="hover:bg-[#f5f2ec]">
                           <td className="px-6 py-4 whitespace-nowrap">
                             <div
                               className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold ${
@@ -188,7 +188,7 @@ export function TerlarisPage() {
                                   ? 'bg-gray-200 text-gray-600'
                                   : index === 2
                                   ? 'bg-amber-100 text-amber-700'
-                                  : 'bg-gray-50 text-gray-500'
+                                  : 'bg-[#f5f2ec] text-gray-500'
                               }`}
                             >
                               {index + 1}
@@ -233,7 +233,7 @@ export function TerlarisPage() {
 
           {/* Slow Moving Tab */}
           {activeTab === 'slowMoving' && (
-            <div className="bg-white rounded-xl border border-gray-200">
+            <div className="bg-[#fdfbf7] rounded-xl border border-gray-200">
               <div className="px-6 py-4 border-b border-gray-200 bg-amber-50">
                 <p className="text-sm text-amber-800">
                   Produk dengan penjualan rendah. Pertimbangkan untuk memberi promo atau diskon.
@@ -242,7 +242,7 @@ export function TerlarisPage() {
               {data?.slowProducts && data.slowProducts.length > 0 ? (
                 <div className="overflow-x-auto">
                   <table className="w-full">
-                    <thead className="bg-gray-50 border-b border-gray-200">
+                    <thead className="bg-[#f5f2ec] border-b border-gray-200">
                       <tr>
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                           Produk
@@ -260,7 +260,7 @@ export function TerlarisPage() {
                     </thead>
                     <tbody className="divide-y divide-gray-100">
                       {data.slowProducts.map((product) => (
-                        <tr key={product.produkId} className="hover:bg-gray-50">
+                        <tr key={product.produkId} className="hover:bg-[#f5f2ec]">
                           <td className="px-6 py-4">
                             <div>
                               <p className="font-medium text-gray-900">{product.nama}</p>
@@ -296,7 +296,7 @@ export function TerlarisPage() {
 
           {/* Never Sold Tab */}
           {activeTab === 'neverSold' && (
-            <div className="bg-white rounded-xl border border-gray-200">
+            <div className="bg-[#fdfbf7] rounded-xl border border-gray-200">
               <div className="px-6 py-4 border-b border-gray-200 bg-red-50">
                 <p className="text-sm text-red-800">
                   Produk yang tidak terjual sama sekali pada periode ini.
@@ -305,7 +305,7 @@ export function TerlarisPage() {
               {data?.neverSold && data.neverSold.length > 0 ? (
                 <div className="overflow-x-auto">
                   <table className="w-full">
-                    <thead className="bg-gray-50 border-b border-gray-200">
+                    <thead className="bg-[#f5f2ec] border-b border-gray-200">
                       <tr>
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                           Produk
@@ -320,7 +320,7 @@ export function TerlarisPage() {
                     </thead>
                     <tbody className="divide-y divide-gray-100">
                       {data.neverSold.map((product) => (
-                        <tr key={product.produkId} className="hover:bg-gray-50">
+                        <tr key={product.produkId} className="hover:bg-[#f5f2ec]">
                           <td className="px-6 py-4">
                             <div>
                               <p className="font-medium text-gray-900">{product.nama}</p>
@@ -356,7 +356,7 @@ export function TerlarisPage() {
           )}
 
           {/* Summary */}
-          <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-600">
+          <div className="bg-[#f5f2ec] rounded-lg p-4 text-sm text-gray-600">
             Total {data?.totalProducts || 0} produk tercatat penjualannya pada periode ini.
           </div>
         </>

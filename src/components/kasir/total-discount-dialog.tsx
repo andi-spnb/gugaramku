@@ -151,7 +151,7 @@ export function TotalDiscountDialog({
       />
       
       {/* Dialog */}
-      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-sm overflow-hidden animate-fade-in">
+      <div className="relative bg-[#fdfbf7] rounded-xl shadow-xl w-full max-w-sm overflow-hidden animate-fade-in">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
           <div>
@@ -161,7 +161,7 @@ export function TotalDiscountDialog({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-[#ece8df] rounded-lg transition-colors"
           >
             <X className="h-5 w-5" />
           </button>
@@ -170,7 +170,7 @@ export function TotalDiscountDialog({
         {/* Content */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {/* Subtotal Info */}
-          <div className="p-3 bg-gray-50 rounded-lg">
+          <div className="p-3 bg-[#f5f2ec] rounded-lg">
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Subtotal</span>
               <span className="font-semibold text-gray-900 tabular-nums">{formatRupiah(subtotal)}</span>
@@ -192,7 +192,7 @@ export function TotalDiscountDialog({
                     'py-2 px-3 text-sm font-medium rounded-lg border transition-colors',
                     discountType === 'percent' && discountValue === percent.toString()
                       ? 'bg-primary text-white border-primary'
-                      : 'bg-white text-gray-700 border-gray-200 hover:border-primary hover:text-primary'
+                      : 'bg-[#fdfbf7] text-gray-700 border-gray-200 hover:border-primary hover:text-primary'
                   )}
                 >
                   {percent}%
@@ -206,7 +206,7 @@ export function TotalDiscountDialog({
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Atau Input Manual
             </label>
-            <div className="flex rounded-lg bg-gray-100 p-1">
+            <div className="flex rounded-lg bg-[#ece8df] p-1">
               <button
                 type="button"
                 onClick={() => {
@@ -217,7 +217,7 @@ export function TotalDiscountDialog({
                 className={cn(
                   'flex-1 flex items-center justify-center gap-2 py-2 px-3 text-sm font-medium rounded-md transition-colors',
                   discountType === 'nominal'
-                    ? 'bg-white text-gray-900 shadow-sm'
+                    ? 'bg-[#fdfbf7] text-gray-900 shadow-sm'
                     : 'text-gray-600 hover:text-gray-900'
                 )}
               >
@@ -234,7 +234,7 @@ export function TotalDiscountDialog({
                 className={cn(
                   'flex-1 flex items-center justify-center gap-2 py-2 px-3 text-sm font-medium rounded-md transition-colors',
                   discountType === 'percent'
-                    ? 'bg-white text-gray-900 shadow-sm'
+                    ? 'bg-[#fdfbf7] text-gray-900 shadow-sm'
                     : 'text-gray-600 hover:text-gray-900'
                 )}
               >
@@ -306,12 +306,12 @@ export function TotalDiscountDialog({
         </form>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-gray-50 border-t border-gray-200 flex gap-3">
+        <div className="px-6 py-4 bg-[#f5f2ec] border-t border-gray-200 flex gap-3">
           {currentDiscount > 0 && (
             <button
               type="button"
               onClick={handleRemoveDiscount}
-              className="px-4 py-2.5 text-sm font-medium text-red-600 bg-white border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
+              className="px-4 py-2.5 text-sm font-medium text-red-600 bg-[#fdfbf7] border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
             >
               Hapus
             </button>
@@ -320,7 +320,7 @@ export function TotalDiscountDialog({
             type="button"
             onClick={onClose}
             className={cn(
-              'px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors',
+              'px-4 py-2.5 text-sm font-medium text-gray-700 bg-[#fdfbf7] border border-gray-300 rounded-lg hover:bg-[#f5f2ec] transition-colors',
               currentDiscount > 0 ? '' : 'flex-1'
             )}
           >

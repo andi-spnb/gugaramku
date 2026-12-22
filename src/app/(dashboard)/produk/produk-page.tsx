@@ -101,7 +101,7 @@ export function ProdukPage() {
       </div>
 
       {/* Filters */}
-      <div className="rounded-lg border border-gray-200 bg-white p-3 sm:p-4">
+      <div className="rounded-lg border border-gray-200 bg-[#fdfbf7] p-3 sm:p-4">
         <div className="space-y-3">
           {/* Search */}
           <div className="relative">
@@ -128,7 +128,7 @@ export function ProdukPage() {
                   setKategoriFilter(e.target.value);
                   setPage(1);
                 }}
-                className="w-full appearance-none rounded-lg border border-gray-300 bg-white py-2.5 pl-9 pr-8 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className="w-full appearance-none rounded-lg border border-gray-300 bg-[#fdfbf7] py-2.5 pl-9 pr-8 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               >
                 <option value="">Semua Kategori</option>
                 {kategoris?.map((kat) => (
@@ -168,13 +168,13 @@ export function ProdukPage() {
           <Loader2 className="h-8 w-8 text-primary animate-spin" />
         </div>
       ) : isError ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
           <Package className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">Gagal memuat data produk</p>
           <p className="text-sm text-gray-400 mt-1">Silakan coba lagi nanti</p>
         </div>
       ) : !data?.products.length ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
           <Package className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">Belum ada produk</p>
           <p className="text-sm text-gray-400 mt-1">
@@ -207,7 +207,7 @@ export function ProdukPage() {
 
           {/* Pagination */}
           {data.meta && data.meta.totalPages > 1 && (
-            <div className="flex items-center justify-between bg-white rounded-lg border border-gray-200 px-4 py-3">
+            <div className="flex items-center justify-between bg-[#fdfbf7] rounded-lg border border-gray-200 px-4 py-3">
               <p className="text-sm text-gray-500">
                 Menampilkan {((page - 1) * limit) + 1} - {Math.min(page * limit, data.meta.total)} dari {data.meta.total} produk
               </p>
@@ -216,7 +216,7 @@ export function ProdukPage() {
                   type="button"
                   onClick={() => setPage(page - 1)}
                   disabled={page === 1}
-                  className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-[#f5f2ec] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Sebelumnya
                 </button>
@@ -227,7 +227,7 @@ export function ProdukPage() {
                   type="button"
                   onClick={() => setPage(page + 1)}
                   disabled={page >= data.meta.totalPages}
-                  className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-[#f5f2ec] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Selanjutnya
                 </button>

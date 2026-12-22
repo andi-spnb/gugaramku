@@ -50,7 +50,7 @@ const AKSI_OPTIONS = [
 
 const AKSI_META: Record<string, { label: string; icon: typeof LogIn; color: string }> = {
   LOGIN: { label: 'Login', icon: LogIn, color: 'bg-green-100 text-green-700' },
-  LOGOUT: { label: 'Logout', icon: LogIn, color: 'bg-gray-100 text-gray-700' },
+  LOGOUT: { label: 'Logout', icon: LogIn, color: 'bg-[#ece8df] text-gray-700' },
   LOGIN_GAGAL: { label: 'Login Gagal', icon: LogIn, color: 'bg-red-100 text-red-700' },
   USER_CREATE: { label: 'Tambah Karyawan', icon: UserPlus, color: 'bg-blue-100 text-blue-700' },
   USER_UPDATE: { label: 'Ubah Karyawan', icon: UserCog, color: 'bg-amber-100 text-amber-700' },
@@ -64,14 +64,14 @@ const AKSI_META: Record<string, { label: string; icon: typeof LogIn; color: stri
   KAS_KELUAR: { label: 'Kas Keluar', icon: ArrowUpCircle, color: 'bg-red-100 text-red-700' },
   DEBT_PAY: { label: 'Bayar Hutang', icon: HandCoins, color: 'bg-teal-100 text-teal-700' },
   RETUR_CREATE: { label: 'Retur', icon: RotateCcw, color: 'bg-orange-100 text-orange-700' },
-  SETTINGS_UPDATE: { label: 'Ubah Pengaturan', icon: Settings, color: 'bg-gray-100 text-gray-700' },
+  SETTINGS_UPDATE: { label: 'Ubah Pengaturan', icon: Settings, color: 'bg-[#ece8df] text-gray-700' },
   TRANSAKSI_CREATE: { label: 'Transaksi', icon: Receipt, color: 'bg-emerald-100 text-emerald-700' },
   TRANSAKSI_HOLD: { label: 'Hold Transaksi', icon: PauseCircle, color: 'bg-yellow-100 text-yellow-700' },
   HOLD_DELETE: { label: 'Hapus Hold', icon: Trash2, color: 'bg-red-100 text-red-700' },
 };
 
 function aksiMeta(aksi: string) {
-  return AKSI_META[aksi] || { label: aksi, icon: History, color: 'bg-gray-100 text-gray-700' };
+  return AKSI_META[aksi] || { label: aksi, icon: History, color: 'bg-[#ece8df] text-gray-700' };
 }
 
 export function AktivitasPage() {
@@ -116,7 +116,7 @@ export function AktivitasPage() {
       </div>
 
       {/* Filter */}
-      <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+      <div className="rounded-lg border border-gray-200 bg-[#fdfbf7] p-4 shadow-sm">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="mb-1 block text-xs font-medium text-gray-600">Cari</label>
@@ -180,7 +180,7 @@ export function AktivitasPage() {
       </div>
 
       {/* Tabel */}
-      <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-lg border border-gray-200 bg-[#fdfbf7] shadow-sm">
         {isLoading ? (
           <div className="flex items-center justify-center py-16">
             <Loader2 className="h-6 w-6 animate-spin text-primary" />
@@ -198,7 +198,7 @@ export function AktivitasPage() {
           <>
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-sm">
-                <thead className="border-b border-gray-200 bg-gray-50">
+                <thead className="border-b border-gray-200 bg-[#f5f2ec]">
                   <tr>
                     <th className="px-4 py-3 text-left font-semibold text-gray-700">Waktu</th>
                     <th className="px-4 py-3 text-left font-semibold text-gray-700">Pengguna</th>
@@ -212,7 +212,7 @@ export function AktivitasPage() {
                     const m = aksiMeta(log.aksi);
                     const Icon = m.icon;
                     return (
-                      <tr key={log.id} className="hover:bg-gray-50">
+                      <tr key={log.id} className="hover:bg-[#f5f2ec]">
                         <td className="whitespace-nowrap px-4 py-3 text-gray-600">
                           {formatTanggal(new Date(log.createdAt), { showTime: true })}
                         </td>
@@ -286,7 +286,7 @@ export function AktivitasPage() {
             <button
               onClick={() => setPage((p) => Math.max(p - 1, 1))}
               disabled={page <= 1}
-              className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-[#f5f2ec] disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4" />
               Sebelumnya
@@ -297,7 +297,7 @@ export function AktivitasPage() {
             <button
               onClick={() => setPage((p) => Math.min(p + 1, meta.totalPages))}
               disabled={page >= meta.totalPages}
-              className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-[#f5f2ec] disabled:opacity-40"
             >
               Berikutnya
               <ChevronRight className="h-4 w-4" />

@@ -193,7 +193,7 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapsed }: Sideb
       >
         <div
           className={cn(
-            'flex grow flex-col gap-y-4 border-r border-gray-200 bg-white pb-4',
+            'flex grow flex-col gap-y-4 border-r border-gray-200 bg-[#fdfbf7] pb-4',
             collapsed
               ? // Saat ringkas, flyout submenu keluar dari sidebar: jangan dipotong
                 'overflow-visible px-2'
@@ -229,7 +229,7 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapsed }: Sideb
               <button
                 type="button"
                 onClick={onToggleCollapsed}
-                className="rounded-lg p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
+                className="rounded-lg p-2 text-gray-400 transition-colors hover:bg-[#ece8df] hover:text-gray-700"
                 title="Sembunyikan menu"
                 aria-label="Sembunyikan menu samping"
               >
@@ -243,7 +243,7 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapsed }: Sideb
             <button
               type="button"
               onClick={onToggleCollapsed}
-              className="mx-auto rounded-lg p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
+              className="mx-auto rounded-lg p-2 text-gray-400 transition-colors hover:bg-[#ece8df] hover:text-gray-700"
               title="Tampilkan menu"
               aria-label="Tampilkan menu samping"
             >
@@ -274,7 +274,7 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapsed }: Sideb
                               'relative flex h-11 w-full items-center justify-center rounded-lg transition-colors',
                               active
                                 ? 'bg-primary/10 text-primary'
-                                : 'text-gray-500 hover:bg-gray-100 hover:text-gray-900'
+                                : 'text-gray-500 hover:bg-[#ece8df] hover:text-gray-900'
                             )}
                           >
                             <item.icon className="h-5 w-5 shrink-0" />
@@ -289,7 +289,7 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapsed }: Sideb
                           {/* Flyout: terbuka saat hover/fokus atau saat diklik */}
                           <div
                             className={cn(
-                              'absolute left-full top-0 z-50 ml-2 w-52 rounded-lg border border-gray-200 bg-white py-1 shadow-xl',
+                              'absolute left-full top-0 z-50 ml-2 w-52 rounded-lg border border-gray-200 bg-[#fdfbf7] py-1 shadow-xl',
                               flyoutHref === item.href
                                 ? 'block'
                                 : 'hidden group-hover:block group-focus-within:block'
@@ -307,7 +307,7 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapsed }: Sideb
                                   'block px-3 py-2 text-sm transition-colors',
                                   pathname === child.href
                                     ? 'bg-primary/5 font-medium text-primary'
-                                    : 'text-gray-600 hover:bg-gray-50'
+                                    : 'text-gray-600 hover:bg-[#f5f2ec]'
                                 )}
                               >
                                 {child.title}
@@ -323,7 +323,7 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapsed }: Sideb
                             'group relative flex h-11 w-full items-center justify-center rounded-lg transition-colors',
                             active
                               ? 'bg-primary/10 text-primary'
-                              : 'text-gray-500 hover:bg-gray-100 hover:text-gray-900'
+                              : 'text-gray-500 hover:bg-[#ece8df] hover:text-gray-900'
                           )}
                         >
                           <item.icon className="h-5 w-5 shrink-0" />
@@ -346,8 +346,8 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapsed }: Sideb
                           className={cn(
                             'group flex w-full items-center justify-between gap-x-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                             active
-                              ? 'bg-gray-50 text-primary'
-                              : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                              ? 'bg-[#f5f2ec] text-primary'
+                              : 'text-gray-700 hover:bg-[#f5f2ec] hover:text-gray-900'
                           )}
                         >
                           <div className="flex items-center gap-x-3">
@@ -375,8 +375,8 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapsed }: Sideb
                                   className={cn(
                                     'block rounded-lg px-3 py-2 text-sm transition-colors',
                                     pathname === child.href
-                                      ? 'bg-gray-50 font-medium text-primary'
-                                      : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                                      ? 'bg-[#f5f2ec] font-medium text-primary'
+                                      : 'text-gray-600 hover:bg-[#f5f2ec] hover:text-gray-900'
                                   )}
                                 >
                                   {child.title}
@@ -392,8 +392,8 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapsed }: Sideb
                         className={cn(
                           'group flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                           active
-                            ? 'bg-gray-50 text-primary'
-                            : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                            ? 'bg-[#f5f2ec] text-primary'
+                            : 'text-gray-700 hover:bg-[#f5f2ec] hover:text-gray-900'
                         )}
                       >
                         <item.icon
@@ -416,7 +416,7 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapsed }: Sideb
             {user && (
               <div
                 className={cn(
-                  'mb-2 rounded-lg bg-gray-50 px-3 py-2',
+                  'mb-2 rounded-lg bg-[#f5f2ec] px-3 py-2',
                   collapsed && 'flex justify-center px-0'
                 )}
                 title={collapsed ? `${user.name} (${getRoleLabel(user.role)})` : undefined}
@@ -450,7 +450,7 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapsed }: Sideb
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm" onClick={onClose} />
 
           {/* Drawer panel */}
-          <div className="fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-white shadow-xl">
+          <div className="fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-[#fdfbf7] shadow-xl">
             {/* Header */}
             <div className="flex h-16 shrink-0 items-center justify-between border-b border-gray-200 px-4">
               <Link href="/kasir" className="flex items-center gap-2" onClick={onClose}>
@@ -466,7 +466,7 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapsed }: Sideb
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+                className="rounded-lg p-2 text-gray-500 hover:bg-[#ece8df] hover:text-gray-700"
                 aria-label="Tutup menu"
               >
                 <X className="h-5 w-5" />
@@ -475,7 +475,7 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapsed }: Sideb
 
             {/* User info */}
             {user && (
-              <div className="border-b border-gray-200 bg-gray-50 px-4 py-3">
+              <div className="border-b border-gray-200 bg-[#f5f2ec] px-4 py-3">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 font-bold text-primary">
                     {user.name?.charAt(0).toUpperCase()}
@@ -504,7 +504,7 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapsed }: Sideb
                             'flex w-full items-center justify-between gap-x-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
                             isActive(item.href) || isChildActive(item)
                               ? 'bg-primary/10 text-primary'
-                              : 'text-gray-700 hover:bg-gray-100'
+                              : 'text-gray-700 hover:bg-[#ece8df]'
                           )}
                         >
                           <div className="flex items-center gap-3">
@@ -528,7 +528,7 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapsed }: Sideb
                                     'block rounded-lg px-3 py-2 text-sm transition-colors',
                                     pathname === child.href
                                       ? 'bg-primary/10 font-medium text-primary'
-                                      : 'text-gray-600 hover:bg-gray-100'
+                                      : 'text-gray-600 hover:bg-[#ece8df]'
                                   )}
                                 >
                                   {child.title}
@@ -546,7 +546,7 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapsed }: Sideb
                           'flex items-center gap-x-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
                           isActive(item.href)
                             ? 'bg-primary/10 text-primary'
-                            : 'text-gray-700 hover:bg-gray-100'
+                            : 'text-gray-700 hover:bg-[#ece8df]'
                         )}
                       >
                         <item.icon className="h-5 w-5 shrink-0" />

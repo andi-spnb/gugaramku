@@ -189,7 +189,7 @@ export function ReturPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg border border-gray-200 p-4">
+      <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
             <div className="relative min-w-0">
@@ -237,12 +237,12 @@ export function ReturPage() {
           <Loader2 className="h-8 w-8 text-primary animate-spin" />
         </div>
       ) : isError ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
           <RotateCcw className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">Gagal memuat data retur</p>
         </div>
       ) : !data?.returList.length ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
           <RotateCcw className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">Belum ada data retur</p>
           <button
@@ -257,7 +257,7 @@ export function ReturPage() {
       ) : (
         <div className="space-y-4">
           {data.returList.map((retur) => (
-            <div key={retur.id} className="bg-white rounded-lg border border-gray-200 p-4">
+            <div key={retur.id} className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 {/* Info */}
                 <div className="flex items-start gap-3">
@@ -316,7 +316,7 @@ export function ReturPage() {
                   {retur.detail.map((item) => (
                     <span
                       key={item.id}
-                      className="px-3 py-1.5 bg-gray-100 rounded-lg text-sm"
+                      className="px-3 py-1.5 bg-[#ece8df] rounded-lg text-sm"
                     >
                       {item.namaBarang} × {item.jumlah} {item.satuan}
                     </span>
@@ -332,7 +332,7 @@ export function ReturPage() {
       {isDialogOpen && (
         <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto">
           <div className="fixed inset-0 bg-black/50" onClick={handleCloseDialog} />
-          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+          <div className="relative bg-[#fdfbf7] rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
             {/* Header */}
             <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
               <div>
@@ -347,7 +347,7 @@ export function ReturPage() {
                 type="button"
                 onClick={handleCloseDialog}
                 disabled={createReturMutation.isPending}
-                className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100"
+                className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-[#ece8df]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -397,7 +397,7 @@ export function ReturPage() {
                           className={`w-full text-left p-4 border rounded-lg transition-colors ${
                             trx.hasReturnableItems
                               ? 'border-gray-200 hover:border-primary hover:bg-primary/5'
-                              : 'border-gray-100 bg-gray-50 opacity-60 cursor-not-allowed'
+                              : 'border-gray-100 bg-[#f5f2ec] opacity-60 cursor-not-allowed'
                           }`}
                         >
                           <div className="flex items-center justify-between">
@@ -442,7 +442,7 @@ export function ReturPage() {
               ) : (
                 <>
                   {/* Selected Transaction Info */}
-                  <div className="bg-gray-50 rounded-lg p-4">
+                  <div className="bg-[#f5f2ec] rounded-lg p-4">
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="font-medium text-gray-900">{selectedTransaction.nomor}</p>
@@ -479,7 +479,7 @@ export function ReturPage() {
                         return (
                           <div
                             key={item.id}
-                            className={`p-3 ${isDisabled ? 'bg-gray-50 opacity-60' : ''}`}
+                            className={`p-3 ${isDisabled ? 'bg-[#f5f2ec] opacity-60' : ''}`}
                           >
                             <div className="flex items-center gap-3">
                               <button
@@ -515,7 +515,7 @@ export function ReturPage() {
                                         (selectedItem?.jumlah || 1) - 1
                                       )
                                     }
-                                    className="w-8 h-8 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-100"
+                                    className="w-8 h-8 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-[#ece8df]"
                                   >
                                     -
                                   </button>
@@ -537,7 +537,7 @@ export function ReturPage() {
                                         (selectedItem?.jumlah || 1) + 1
                                       )
                                     }
-                                    className="w-8 h-8 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-100"
+                                    className="w-8 h-8 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-[#ece8df]"
                                   >
                                     +
                                   </button>
@@ -621,7 +621,7 @@ export function ReturPage() {
 
             {/* Footer */}
             {selectedTransaction && (
-              <div className="px-6 py-4 border-t border-gray-200 bg-gray-50">
+              <div className="px-6 py-4 border-t border-gray-200 bg-[#f5f2ec]">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-gray-500">Total Refund</p>
@@ -634,7 +634,7 @@ export function ReturPage() {
                       type="button"
                       onClick={handleCloseDialog}
                       disabled={createReturMutation.isPending}
-                      className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                      className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-[#ece8df] rounded-lg transition-colors"
                     >
                       Batal
                     </button>

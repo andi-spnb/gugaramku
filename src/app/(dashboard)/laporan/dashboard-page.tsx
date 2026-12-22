@@ -61,7 +61,7 @@ export function DashboardPage() {
           type="button"
           onClick={handleRefresh}
           disabled={isRefreshing}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-[#fdfbf7] border border-gray-300 rounded-lg hover:bg-[#f5f2ec] transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
           Refresh
@@ -77,7 +77,7 @@ export function DashboardPage() {
           {/* Main Stats */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Penjualan Hari Ini */}
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
+            <div className="bg-[#fdfbf7] rounded-xl border border-gray-200 p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
                   <ShoppingCart className="h-6 w-6 text-blue-600" />
@@ -107,7 +107,7 @@ export function DashboardPage() {
             </div>
 
             {/* Laba Hari Ini */}
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
+            <div className="bg-[#fdfbf7] rounded-xl border border-gray-200 p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
                   <TrendingUp className="h-6 w-6 text-green-600" />
@@ -137,7 +137,7 @@ export function DashboardPage() {
             </div>
 
             {/* Saldo Kas */}
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
+            <div className="bg-[#fdfbf7] rounded-xl border border-gray-200 p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
                   <Wallet className="h-6 w-6 text-purple-600" />
@@ -156,7 +156,7 @@ export function DashboardPage() {
             </div>
 
             {/* Total Piutang */}
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
+            <div className="bg-[#fdfbf7] rounded-xl border border-gray-200 p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center">
                   <CreditCard className="h-6 w-6 text-amber-600" />
@@ -205,7 +205,7 @@ export function DashboardPage() {
           {/* Charts & Lists */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Sales Chart (Simple bar representation) */}
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
+            <div className="bg-[#fdfbf7] rounded-xl border border-gray-200 p-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="font-semibold text-gray-900">Penjualan 7 Hari Terakhir</h2>
                 <Link
@@ -228,7 +228,7 @@ export function DashboardPage() {
                             month: 'short',
                           })}
                         </span>
-                        <div className="flex-1 h-6 bg-gray-100 rounded-full overflow-hidden">
+                        <div className="flex-1 h-6 bg-[#ece8df] rounded-full overflow-hidden">
                           <div
                             className="h-full bg-primary rounded-full transition-all duration-500"
                             style={{ width: `${percentage}%` }}
@@ -268,7 +268,7 @@ export function DashboardPage() {
             </div>
 
             {/* Top Products */}
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
+            <div className="bg-[#fdfbf7] rounded-xl border border-gray-200 p-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="font-semibold text-gray-900">Produk Terlaris Bulan Ini</h2>
                 <Link
@@ -287,10 +287,10 @@ export function DashboardPage() {
                           index === 0
                             ? 'bg-yellow-100 text-yellow-700'
                             : index === 1
-                            ? 'bg-gray-100 text-gray-600'
+                            ? 'bg-[#ece8df] text-gray-600'
                             : index === 2
                             ? 'bg-amber-100 text-amber-700'
-                            : 'bg-gray-50 text-gray-500'
+                            : 'bg-[#f5f2ec] text-gray-500'
                         }`}
                       >
                         {index + 1}
@@ -319,11 +319,11 @@ export function DashboardPage() {
 
           {/* Payment Methods Summary */}
           {salesReport?.byPaymentMethod && salesReport.byPaymentMethod.length > 0 && (
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
+            <div className="bg-[#fdfbf7] rounded-xl border border-gray-200 p-6">
               <h2 className="font-semibold text-gray-900 mb-4">Metode Pembayaran Minggu Ini</h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {salesReport.byPaymentMethod.map((method) => (
-                  <div key={method.method} className="bg-gray-50 rounded-lg p-4">
+                  <div key={method.method} className="bg-[#f5f2ec] rounded-lg p-4">
                     <p className="text-sm text-gray-500 mb-1">{method.method}</p>
                     <p className="font-semibold text-gray-900">{formatRupiah(method.total)}</p>
                     <p className="text-xs text-gray-400 mt-1">{method.count} transaksi</p>

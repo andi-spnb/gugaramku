@@ -79,7 +79,7 @@ const MUTATION_LABEL: Record<string, string> = {
 /** Badge tipe mutasi stok. */
 function MutationTypeBadge({ tipe }: { tipe: string }) {
   return (
-    <span className={`rounded-full px-2 py-1 text-xs font-medium ${MUTATION_STYLE[tipe] || 'bg-gray-100 text-gray-700'}`}>
+    <span className={`rounded-full px-2 py-1 text-xs font-medium ${MUTATION_STYLE[tipe] || 'bg-[#ece8df] text-gray-700'}`}>
       {MUTATION_LABEL[tipe] || tipe}
     </span>
   );
@@ -103,7 +103,7 @@ function StockDetailDialog({ item, canManage, onClose, onAdjust }: StockDetailPr
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
       <div className="fixed inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:rounded-xl">
+      <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-[#fdfbf7] shadow-xl sm:rounded-xl">
         <div className="flex items-start justify-between gap-3 border-b border-gray-200 px-5 py-4">
           <div className="min-w-0">
             <p className="truncate font-semibold text-gray-900">{item.namaProduk}</p>
@@ -116,7 +116,7 @@ function StockDetailDialog({ item, canManage, onClose, onAdjust }: StockDetailPr
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100"
+            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-[#ece8df]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -124,20 +124,20 @@ function StockDetailDialog({ item, canManage, onClose, onAdjust }: StockDetailPr
 
         <div className="space-y-4 overflow-y-auto px-5 py-4">
           <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-lg bg-gray-50 p-2.5">
+            <div className="rounded-lg bg-[#f5f2ec] p-2.5">
               <p className="text-xs text-gray-500">Stok</p>
               <p className="font-bold text-gray-900">
                 {item.stokTidakTerbatas ? '∞' : item.jumlah}{' '}
                 <span className="text-xs font-normal text-gray-500">{item.satuanDasar}</span>
               </p>
             </div>
-            <div className="rounded-lg bg-gray-50 p-2.5">
+            <div className="rounded-lg bg-[#f5f2ec] p-2.5">
               <p className="text-xs text-gray-500">Minimum</p>
               <p className="font-medium text-gray-900">
                 {item.stokMinimum} <span className="text-xs font-normal text-gray-500">{item.satuanDasar}</span>
               </p>
             </div>
-            <div className="rounded-lg bg-gray-50 p-2.5">
+            <div className="rounded-lg bg-[#f5f2ec] p-2.5">
               <p className="text-xs text-gray-500">Status</p>
               <div className="mt-0.5">
                 <StockStatusBadge status={item.status} unlimited={item.stokTidakTerbatas} />
@@ -350,7 +350,7 @@ export function StokPage() {
       {activeTab === 'stock' ? (
         <>
           {/* Filters */}
-          <div className="bg-white rounded-lg border border-gray-200 p-4">
+          <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-4">
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
@@ -374,7 +374,7 @@ export function StokPage() {
                     setKategoriFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="pl-10 pr-8 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-white min-w-[160px]"
+                  className="pl-10 pr-8 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-[#fdfbf7] min-w-[160px]"
                 >
                   <option value="">Semua Kategori</option>
                   {kategoris?.map((kat) => (
@@ -389,7 +389,7 @@ export function StokPage() {
                   setStatusFilter(e.target.value as typeof statusFilter);
                   setPage(1);
                 }}
-                className="px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-white min-w-[140px]"
+                className="px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-[#fdfbf7] min-w-[140px]"
               >
                 <option value="">Semua Status</option>
                 <option value="normal">Normal</option>
@@ -403,12 +403,12 @@ export function StokPage() {
           {isLoading ? (
             <TableSkeleton rows={6} />
           ) : isError ? (
-            <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+            <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
               <Package className="h-12 w-12 text-gray-300 mx-auto mb-3" />
               <p className="text-gray-500">Gagal memuat data stok</p>
             </div>
           ) : !stockData?.items.length ? (
-            <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+            <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
               <Package className="h-12 w-12 text-gray-300 mx-auto mb-3" />
               <p className="text-gray-500">Tidak ada data stok</p>
             </div>
@@ -421,7 +421,7 @@ export function StokPage() {
                     key={item.produkId}
                     type="button"
                     onClick={() => setDetailItem(item)}
-                    className="flex w-full min-h-[44px] items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm active:bg-gray-50"
+                    className="flex w-full min-h-[44px] items-center gap-3 rounded-xl border border-gray-200 bg-[#fdfbf7] p-3 text-left shadow-sm active:bg-[#f5f2ec]"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-gray-900">{item.namaProduk}</p>
@@ -442,11 +442,11 @@ export function StokPage() {
               </div>
 
               {/* Desktop: tabel */}
-              <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-white md:block">
+              <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-[#fdfbf7] md:block">
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="bg-gray-50 border-b border-gray-200">
+                    <tr className="bg-[#f5f2ec] border-b border-gray-200">
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Produk</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kategori</th>
                       <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Stok</th>
@@ -462,7 +462,7 @@ export function StokPage() {
                       <tr
                         key={item.produkId}
                         onClick={() => setDetailItem(item)}
-                        className="cursor-pointer hover:bg-gray-50"
+                        className="cursor-pointer hover:bg-[#f5f2ec]"
                         title="Tekan untuk melihat detail stok"
                       >
                         <td className="px-4 py-3">
@@ -544,16 +544,16 @@ export function StokPage() {
           {isMutationsLoading ? (
             <TableSkeleton rows={6} />
           ) : !mutationsData?.mutations.length ? (
-            <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+            <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
               <ClipboardList className="h-12 w-12 text-gray-300 mx-auto mb-3" />
               <p className="text-gray-500">Belum ada riwayat mutasi</p>
             </div>
           ) : (
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="bg-gray-50 border-b border-gray-200">
+                    <tr className="bg-[#f5f2ec] border-b border-gray-200">
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Waktu</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Produk</th>
                       <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Tipe</th>
@@ -565,7 +565,7 @@ export function StokPage() {
                   </thead>
                   <tbody className="divide-y divide-gray-200">
                     {mutationsData.mutations.map((m) => (
-                      <tr key={m.id} className="hover:bg-gray-50">
+                      <tr key={m.id} className="hover:bg-[#f5f2ec]">
                         <td className="px-4 py-3 text-sm text-gray-500">
                           {new Date(m.createdAt).toLocaleString('id-ID', {
                             day: '2-digit',
@@ -617,14 +617,14 @@ export function StokPage() {
       {canManage && isAdjustmentOpen && selectedProduct && (
         <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto">
           <div className="fixed inset-0 bg-black/50" onClick={() => !adjustmentMutation.isPending && setIsAdjustmentOpen(false)} />
-          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md">
+          <div className="relative bg-[#fdfbf7] rounded-xl shadow-xl w-full max-w-md">
             <div className="px-6 py-4 border-b border-gray-200">
               <h3 className="text-lg font-semibold text-gray-900">Adjustment Stok</h3>
               <p className="text-sm text-gray-500 mt-1">{selectedProduct.namaProduk}</p>
             </div>
             <div className="px-6 py-4 space-y-4">
               {/* Current Stock */}
-              <div className="bg-gray-50 rounded-lg p-3">
+              <div className="bg-[#f5f2ec] rounded-lg p-3">
                 <p className="text-sm text-gray-500">Stok Saat Ini</p>
                 <p className="text-2xl font-bold text-gray-900">
                   {selectedProduct.jumlah} <span className="text-sm font-normal text-gray-500">{selectedProduct.satuanDasar}</span>
@@ -650,7 +650,7 @@ export function StokPage() {
                       className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium transition-colors ${
                         adjustmentType === type.value
                           ? 'border-primary bg-primary/10 text-primary'
-                          : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                          : 'border-gray-200 text-gray-600 hover:bg-[#f5f2ec]'
                       }`}
                     >
                       <type.icon className="h-4 w-4" />
@@ -696,12 +696,12 @@ export function StokPage() {
                 />
               </div>
             </div>
-            <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-xl">
+            <div className="px-6 py-4 border-t border-gray-200 bg-[#f5f2ec] flex justify-end gap-3 rounded-b-xl">
               <button
                 type="button"
                 onClick={() => setIsAdjustmentOpen(false)}
                 disabled={adjustmentMutation.isPending}
-                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-[#ece8df] rounded-lg transition-colors"
               >
                 Batal
               </button>

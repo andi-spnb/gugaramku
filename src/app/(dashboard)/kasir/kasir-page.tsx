@@ -1203,7 +1203,7 @@ export function KasirPage() {
           />
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <div className="hidden items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm shadow-sm md:flex">
+          <div className="hidden items-center gap-2 rounded-lg border border-gray-200 bg-[#fdfbf7] px-3 py-2.5 text-sm shadow-sm md:flex">
             <Store className="h-4 w-4 text-gray-400" />
             <span className="font-medium text-gray-700">{user?.cabangNama || 'Cabang'}</span>
           </div>
@@ -1294,7 +1294,7 @@ export function KasirPage() {
 
       {/* Bar bawah mobile: buka keranjang saat tertutup dan sudah ada item */}
       {!showCart && cartItems.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-gray-200 bg-white p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgba(0,0,0,0.06)] lg:hidden">
+        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-gray-200 bg-[#fdfbf7] p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgba(0,0,0,0.06)] lg:hidden">
           <button
             type="button"
             onClick={() => setIsCartOpen(true)}

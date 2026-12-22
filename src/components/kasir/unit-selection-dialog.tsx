@@ -89,7 +89,7 @@ export function UnitSelectionDialog({
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="fixed inset-0 bg-black/50" onClick={onClose} />
 
-      <div className="relative mx-4 w-full max-w-md rounded-xl bg-white shadow-xl">
+      <div className="relative mx-4 w-full max-w-md rounded-xl bg-[#fdfbf7] shadow-xl">
         {/* Header */}
         <div className="flex items-start justify-between border-b border-gray-200 px-5 py-4">
           <div className="min-w-0">
@@ -101,7 +101,7 @@ export function UnitSelectionDialog({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 transition-colors hover:bg-gray-100"
+            className="rounded-lg p-1.5 transition-colors hover:bg-[#ece8df]"
           >
             <X className="h-5 w-5 text-gray-500" />
           </button>
@@ -136,7 +136,7 @@ export function UnitSelectionDialog({
                       className={cn(
                         'flex items-center justify-between rounded-lg border px-3 py-2.5 text-left transition-colors',
                         habis
-                          ? 'cursor-not-allowed border-gray-200 bg-gray-50 opacity-60'
+                          ? 'cursor-not-allowed border-gray-200 bg-[#f5f2ec] opacity-60'
                           : isSelected
                             ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
                             : 'border-gray-200 hover:border-primary/40 hover:bg-primary/5'
@@ -146,7 +146,7 @@ export function UnitSelectionDialog({
                         <p className="text-sm font-semibold uppercase text-gray-900">
                           {s.namaSatuan}
                           {s.isDefault && (
-                            <span className="ml-2 rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium normal-case text-gray-500">
+                            <span className="ml-2 rounded bg-[#ece8df] px-1.5 py-0.5 text-[10px] font-medium normal-case text-gray-500">
                               Default
                             </span>
                           )}
@@ -189,7 +189,7 @@ export function UnitSelectionDialog({
                 type="button"
                 onClick={() => setJumlah((q) => Math.max(1, q - 1))}
                 disabled={jumlah <= 1}
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 transition-colors hover:bg-gray-50 disabled:opacity-40"
+                className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 transition-colors hover:bg-[#f5f2ec] disabled:opacity-40"
               >
                 <Minus className="h-4 w-4" />
               </button>
@@ -210,7 +210,7 @@ export function UnitSelectionDialog({
                   setJumlah((q) => (maxQty === undefined ? q + 1 : Math.min(maxQty, q + 1)))
                 }
                 disabled={maxQty !== undefined && jumlah >= maxQty}
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 transition-colors hover:bg-gray-50 disabled:opacity-40"
+                className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 transition-colors hover:bg-[#f5f2ec] disabled:opacity-40"
               >
                 <Plus className="h-4 w-4" />
               </button>
@@ -226,7 +226,7 @@ export function UnitSelectionDialog({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-gray-200 bg-gray-50 px-5 py-4">
+        <div className="flex items-center justify-between border-t border-gray-200 bg-[#f5f2ec] px-5 py-4">
           <div>
             <p className="text-xs text-gray-500">Total</p>
             <p className="text-lg font-bold tabular-nums text-gray-900">{formatRupiah(total)}</p>
@@ -235,7 +235,7 @@ export function UnitSelectionDialog({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
+              className="rounded-lg px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-[#ece8df]"
             >
               Batal
             </button>

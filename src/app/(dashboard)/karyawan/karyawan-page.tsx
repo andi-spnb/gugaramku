@@ -38,7 +38,7 @@ import { Pagination } from '@/components/ui/pagination';
 const ROLE_OPTIONS = [
   { value: 'OWNER', label: 'Owner', icon: ShieldCheck, color: 'text-purple-600 bg-purple-100' },
   { value: 'ADMIN_CABANG', label: 'Admin Cabang', icon: Shield, color: 'text-blue-600 bg-blue-100' },
-  { value: 'KASIR', label: 'Kasir', icon: User, color: 'text-gray-600 bg-gray-100' },
+  { value: 'KASIR', label: 'Kasir', icon: User, color: 'text-gray-600 bg-[#ece8df]' },
 ] as const;
 
 type DialogMode = 'create' | 'edit' | 'reset-password' | null;
@@ -264,7 +264,7 @@ export function KaryawanPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg border border-gray-200 p-4">
+      <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-4">
         <div className="flex flex-col sm:flex-row gap-4">
           {/* Search */}
           <div className="relative flex-1">
@@ -282,7 +282,7 @@ export function KaryawanPage() {
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-white min-w-[150px]"
+            className="px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-[#fdfbf7] min-w-[150px]"
           >
             <option value="">Semua Role</option>
             {ROLE_OPTIONS.map((role) => (
@@ -296,7 +296,7 @@ export function KaryawanPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-white min-w-[150px]"
+            className="px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-[#fdfbf7] min-w-[150px]"
           >
             <option value="">Semua Status</option>
             <option value="true">Aktif</option>
@@ -309,12 +309,12 @@ export function KaryawanPage() {
       {isLoading ? (
         <TableSkeleton rows={5} />
       ) : isError ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
           <Users className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">Gagal memuat data karyawan</p>
         </div>
       ) : !data?.users.length ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
           <Users className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">Belum ada data karyawan</p>
           <button
@@ -338,7 +338,7 @@ export function KaryawanPage() {
                   key={user.id}
                   type="button"
                   onClick={() => setDetailUser(user)}
-                  className="flex w-full min-h-[44px] items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm active:bg-gray-50"
+                  className="flex w-full min-h-[44px] items-center gap-3 rounded-xl border border-gray-200 bg-[#fdfbf7] p-3 text-left shadow-sm active:bg-[#f5f2ec]"
                 >
                   <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
                     <span className="font-semibold text-primary">{user.nama.charAt(0).toUpperCase()}</span>
@@ -366,10 +366,10 @@ export function KaryawanPage() {
           </div>
 
           {/* Desktop: tabel */}
-        <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-white md:block">
+        <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-[#fdfbf7] md:block">
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
+              <thead className="bg-[#f5f2ec] border-b border-gray-200">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Karyawan
@@ -400,7 +400,7 @@ export function KaryawanPage() {
                   <tr
                     key={user.id}
                     onClick={() => setDetailUser(user)}
-                    className="cursor-pointer hover:bg-gray-50"
+                    className="cursor-pointer hover:bg-[#f5f2ec]"
                     title="Tekan untuk melihat detail karyawan"
                   >
                     <td className="px-6 py-4">
@@ -462,7 +462,7 @@ export function KaryawanPage() {
                         <button
                           type="button"
                           onClick={() => setMenuOpenId(menuOpenId === user.id ? null : user.id)}
-                          className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                          className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-[#ece8df] hover:text-gray-600"
                         >
                           <MoreVertical className="h-4 w-4" />
                         </button>
@@ -473,11 +473,11 @@ export function KaryawanPage() {
                               className="fixed inset-0 z-10"
                               onClick={() => setMenuOpenId(null)}
                             />
-                            <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-20">
+                            <div className="absolute right-0 top-full mt-1 w-48 bg-[#fdfbf7] rounded-lg shadow-lg border border-gray-200 py-1 z-20">
                               <button
                                 type="button"
                                 onClick={() => handleOpenEdit(user)}
-                                className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                                className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-[#f5f2ec] flex items-center gap-2"
                               >
                                 <Edit className="h-4 w-4" />
                                 Edit
@@ -485,7 +485,7 @@ export function KaryawanPage() {
                               <button
                                 type="button"
                                 onClick={() => handleOpenResetPassword(user)}
-                                className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                                className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-[#f5f2ec] flex items-center gap-2"
                               >
                                 <KeyRound className="h-4 w-4" />
                                 Reset Password
@@ -493,7 +493,7 @@ export function KaryawanPage() {
                               <button
                                 type="button"
                                 onClick={() => handleToggleActive(user)}
-                                className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                                className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-[#f5f2ec] flex items-center gap-2"
                               >
                                 {user.isActive ? (
                                   <>
@@ -536,7 +536,7 @@ export function KaryawanPage() {
       {detailUser && (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
           <div className="fixed inset-0 bg-black/50" onClick={() => setDetailUser(null)} />
-          <div className="relative w-full max-w-md overflow-hidden rounded-t-2xl bg-white shadow-xl sm:rounded-xl">
+          <div className="relative w-full max-w-md overflow-hidden rounded-t-2xl bg-[#fdfbf7] shadow-xl sm:rounded-xl">
             <div className="flex items-start justify-between gap-3 border-b border-gray-200 px-5 py-4">
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
@@ -553,7 +553,7 @@ export function KaryawanPage() {
                 type="button"
                 onClick={() => setDetailUser(null)}
                 aria-label="Tutup"
-                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100"
+                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-[#ece8df]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -561,23 +561,23 @@ export function KaryawanPage() {
 
             <div className="space-y-3 px-5 py-4">
               <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-lg bg-gray-50 p-2.5">
+                <div className="rounded-lg bg-[#f5f2ec] p-2.5">
                   <p className="text-xs text-gray-500">Role</p>
                   <p className="font-medium text-gray-900">{getRoleInfo(detailUser.role).label}</p>
                 </div>
-                <div className="rounded-lg bg-gray-50 p-2.5">
+                <div className="rounded-lg bg-[#f5f2ec] p-2.5">
                   <p className="text-xs text-gray-500">Cabang</p>
                   <p className="truncate font-medium text-gray-900">
                     {detailUser.cabang?.nama ?? 'Tanpa cabang'}
                   </p>
                 </div>
-                <div className="rounded-lg bg-gray-50 p-2.5">
+                <div className="rounded-lg bg-[#f5f2ec] p-2.5">
                   <p className="text-xs text-gray-500">Status</p>
                   <p className={`font-medium ${detailUser.isActive ? 'text-green-600' : 'text-gray-400'}`}>
                     {detailUser.isActive ? 'Aktif' : 'Nonaktif'}
                   </p>
                 </div>
-                <div className="rounded-lg bg-gray-50 p-2.5">
+                <div className="rounded-lg bg-[#f5f2ec] p-2.5">
                   <p className="text-xs text-gray-500">Login terakhir</p>
                   <p className="text-sm font-medium text-gray-900">
                     {detailUser.lastLogin
@@ -607,7 +607,7 @@ export function KaryawanPage() {
                     setDetailUser(null);
                     handleOpenEdit(u);
                   }}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-[#f5f2ec]"
                 >
                   <Edit className="h-4 w-4" /> Edit
                 </button>
@@ -618,7 +618,7 @@ export function KaryawanPage() {
                     setDetailUser(null);
                     handleOpenResetPassword(u);
                   }}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-[#f5f2ec]"
                 >
                   <KeyRound className="h-4 w-4" /> Reset Password
                 </button>
@@ -629,7 +629,7 @@ export function KaryawanPage() {
                     setDetailUser(null);
                     void handleToggleActive(u);
                   }}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-[#f5f2ec]"
                 >
                   {detailUser.isActive ? (
                     <>
@@ -680,7 +680,7 @@ export function KaryawanPage() {
       {(dialogMode === 'create' || dialogMode === 'edit') && (
         <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto">
           <div className="fixed inset-0 bg-black/50" onClick={handleCloseDialog} />
-          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md">
+          <div className="relative bg-[#fdfbf7] rounded-xl shadow-xl w-full max-w-md">
             <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
               <h3 className="text-lg font-semibold text-gray-900">
                 {dialogMode === 'create' ? 'Tambah Karyawan' : 'Edit Karyawan'}
@@ -689,7 +689,7 @@ export function KaryawanPage() {
                 type="button"
                 onClick={handleCloseDialog}
                 disabled={isPending}
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-[#ece8df] hover:text-gray-600"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -803,7 +803,7 @@ export function KaryawanPage() {
                   <select
                     value={formCabangId}
                     onChange={(e) => setFormCabangId(e.target.value)}
-                    className="w-full appearance-none rounded-lg border border-gray-300 bg-white py-2.5 pl-9 pr-8 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full appearance-none rounded-lg border border-gray-300 bg-[#fdfbf7] py-2.5 pl-9 pr-8 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                   >
                     <option value="">Pilih cabang...</option>
                     {branches.map((b) => (
@@ -820,12 +820,12 @@ export function KaryawanPage() {
                 </p>
               </div>
             </div>
-            <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-xl">
+            <div className="px-6 py-4 border-t border-gray-200 bg-[#f5f2ec] flex justify-end gap-3 rounded-b-xl">
               <button
                 type="button"
                 onClick={handleCloseDialog}
                 disabled={isPending}
-                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-[#ece8df] rounded-lg transition-colors"
               >
                 Batal
               </button>
@@ -847,7 +847,7 @@ export function KaryawanPage() {
       {dialogMode === 'reset-password' && selectedUser && (
         <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto">
           <div className="fixed inset-0 bg-black/50" onClick={handleCloseDialog} />
-          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-sm">
+          <div className="relative bg-[#fdfbf7] rounded-xl shadow-xl w-full max-w-sm">
             <div className="px-6 py-4 border-b border-gray-200">
               <h3 className="text-lg font-semibold text-gray-900">Reset Password</h3>
               <p className="text-sm text-gray-500 mt-0.5">{selectedUser.nama}</p>
@@ -875,12 +875,12 @@ export function KaryawanPage() {
                 </div>
               </div>
             </div>
-            <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-xl">
+            <div className="px-6 py-4 border-t border-gray-200 bg-[#f5f2ec] flex justify-end gap-3 rounded-b-xl">
               <button
                 type="button"
                 onClick={handleCloseDialog}
                 disabled={isPending}
-                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-[#ece8df] rounded-lg transition-colors"
               >
                 Batal
               </button>

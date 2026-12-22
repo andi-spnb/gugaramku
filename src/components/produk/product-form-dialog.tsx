@@ -584,7 +584,7 @@ export function ProductFormDialog({
       <div className="fixed inset-0 bg-black/50" onClick={onClose} />
 
       {/* Dialog: full-screen sheet di mobile, modal di desktop */}
-      <div className="relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-white shadow-xl sm:my-6 sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:max-w-4xl sm:rounded-xl">
+      <div className="relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-[#fdfbf7] shadow-xl sm:my-6 sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:max-w-4xl sm:rounded-xl">
         {/* Header */}
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gray-200 px-4 py-3 sm:px-6 sm:py-4">
           <div className="min-w-0">
@@ -599,7 +599,7 @@ export function ProductFormDialog({
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="-mr-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 active:bg-gray-200"
+            className="-mr-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-[#ece8df] active:bg-gray-200"
           >
             <X className="h-5 w-5" />
           </button>
@@ -651,7 +651,7 @@ export function ProductFormDialog({
                     onClick={() => setIsCameraOpen(true)}
                     title="Scan barcode dengan kamera"
                     aria-label="Scan barcode dengan kamera"
-                    className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50"
+                    className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-lg border border-gray-300 text-gray-600 hover:bg-[#f5f2ec]"
                   >
                     <Camera className="h-4 w-4" />
                   </button>
@@ -661,7 +661,7 @@ export function ProductFormDialog({
                     disabled={isCheckingBarcode}
                     title="Buat barcode internal otomatis"
                     aria-label="Buat barcode otomatis"
-                    className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+                    className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-lg border border-gray-300 text-gray-600 hover:bg-[#f5f2ec] disabled:opacity-50"
                   >
                     {isCheckingBarcode ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -689,7 +689,7 @@ export function ProductFormDialog({
                     <select
                       value={kategoriId}
                       onChange={(e) => setKategoriId(e.target.value)}
-                      className={`${inputClass} w-full appearance-none bg-white pr-9`}
+                      className={`${inputClass} w-full appearance-none bg-[#fdfbf7] pr-9`}
                       aria-label="Pilih kategori"
                     >
                       <option value="">Tanpa kategori</option>
@@ -706,7 +706,7 @@ export function ProductFormDialog({
                     onClick={() => setShowNewCategory(true)}
                     aria-label="Tambah kategori baru"
                     title="Tambah kategori baru"
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-gray-300 text-gray-600 transition-colors hover:bg-gray-50 active:bg-gray-100"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-gray-300 text-gray-600 transition-colors hover:bg-[#f5f2ec] active:bg-[#ece8df]"
                   >
                     <Plus className="h-5 w-5" />
                   </button>
@@ -778,7 +778,7 @@ export function ProductFormDialog({
                   return (
                     <div
                       key={s.id}
-                      className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4"
+                      className="rounded-xl border border-gray-200 bg-[#fdfbf7] p-3 shadow-sm sm:p-4"
                     >
                       {/* Baris 1: nama satuan, konversi, default, hapus */}
                       <div className="grid grid-cols-2 gap-2 sm:grid-cols-12 sm:items-end">
@@ -856,7 +856,7 @@ export function ProductFormDialog({
                               key={preset}
                               type="button"
                               onClick={() => handleSatuanChange(index, 'namaSatuan', preset)}
-                              className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs text-gray-600 active:bg-gray-100"
+                              className="rounded-full border border-gray-200 bg-[#f5f2ec] px-3 py-1.5 text-xs text-gray-600 active:bg-[#ece8df]"
                             >
                               {preset}
                             </button>
@@ -1006,12 +1006,12 @@ export function ProductFormDialog({
         </div>
 
         {/* Footer: selalu terlihat */}
-        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-gray-200 bg-white px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:bg-gray-50 sm:px-6 sm:py-4">
+        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-gray-200 bg-[#fdfbf7] px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:bg-[#f5f2ec] sm:px-6 sm:py-4">
           <button
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="h-11 flex-1 rounded-lg px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 active:bg-gray-200 sm:flex-none"
+            className="h-11 flex-1 rounded-lg px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-[#ece8df] active:bg-gray-200 sm:flex-none"
           >
             Batal
           </button>
@@ -1031,7 +1031,7 @@ export function ProductFormDialog({
       {showNewCategory && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center p-4 sm:items-center">
           <div className="fixed inset-0 bg-black/30" onClick={() => setShowNewCategory(false)} />
-          <div className="relative w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
+          <div className="relative w-full max-w-sm rounded-xl bg-[#fdfbf7] p-5 shadow-xl">
             <h3 className="mb-4 text-base font-semibold text-gray-900">Tambah Kategori Baru</h3>
             <input
               type="text"
@@ -1045,7 +1045,7 @@ export function ProductFormDialog({
               <button
                 type="button"
                 onClick={() => setShowNewCategory(false)}
-                className="h-11 rounded-lg px-4 text-sm text-gray-600 hover:bg-gray-100"
+                className="h-11 rounded-lg px-4 text-sm text-gray-600 hover:bg-[#ece8df]"
               >
                 Batal
               </button>

@@ -162,7 +162,7 @@ export function RiwayatPage() {
 
       {/* Ringkasan */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <div className="rounded-xl border border-gray-200 bg-white p-4">
+        <div className="rounded-xl border border-gray-200 bg-[#fdfbf7] p-4">
           <div className="mb-2 flex items-center gap-2">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-100">
               <Receipt className="h-4 w-4 text-blue-600" />
@@ -174,7 +174,7 @@ export function RiwayatPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-4">
+        <div className="rounded-xl border border-gray-200 bg-[#fdfbf7] p-4">
           <div className="mb-2 flex items-center gap-2">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-green-100">
               <Wallet className="h-4 w-4 text-green-600" />
@@ -186,7 +186,7 @@ export function RiwayatPage() {
           </p>
         </div>
 
-        <div className="col-span-2 rounded-xl border border-gray-200 bg-white p-4 lg:col-span-1">
+        <div className="col-span-2 rounded-xl border border-gray-200 bg-[#fdfbf7] p-4 lg:col-span-1">
           <div className="mb-2 flex items-center gap-2">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-100">
               <Users className="h-4 w-4 text-purple-600" />
@@ -203,7 +203,7 @@ export function RiwayatPage() {
 
       {/* Rincian per kasir (owner/admin) */}
       {canSeeAll && kasirOptions.length > 0 && (
-        <div className="rounded-xl border border-gray-200 bg-white">
+        <div className="rounded-xl border border-gray-200 bg-[#fdfbf7]">
           <div className="border-b border-gray-200 px-4 py-3">
             <h2 className="text-sm font-semibold text-gray-900">Transaksi per Kasir</h2>
             <p className="mt-0.5 text-xs text-gray-500">
@@ -224,13 +224,13 @@ export function RiwayatPage() {
                   className={`flex min-h-[44px] min-w-0 flex-col items-start rounded-lg border p-3 text-left transition-colors ${
                     active
                       ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
-                      : 'border-gray-200 hover:bg-gray-50'
+                      : 'border-gray-200 hover:bg-[#f5f2ec]'
                   }`}
                 >
                   <div className="flex w-full min-w-0 items-center justify-between gap-2">
                     <span className="truncate text-sm font-medium text-gray-900">{k.nama}</span>
                     {k.role && (
-                      <span className="flex-shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-600">
+                      <span className="flex-shrink-0 rounded bg-[#ece8df] px-1.5 py-0.5 text-[10px] font-medium text-gray-600">
                         {k.role}
                       </span>
                     )}
@@ -249,7 +249,7 @@ export function RiwayatPage() {
       )}
 
       {/* Filter */}
-      <div className="rounded-lg border border-gray-200 bg-white p-3 sm:p-4">
+      <div className="rounded-lg border border-gray-200 bg-[#fdfbf7] p-3 sm:p-4">
         <div className="space-y-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
@@ -296,7 +296,7 @@ export function RiwayatPage() {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="min-h-[44px] rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="min-h-[44px] rounded-lg border border-gray-300 bg-[#fdfbf7] px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="">Semua Status</option>
               <option value="SELESAI">Selesai</option>
@@ -310,7 +310,7 @@ export function RiwayatPage() {
                   setKasirFilter(e.target.value);
                   setPage(1);
                 }}
-                className="min-h-[44px] min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className="min-h-[44px] min-w-0 rounded-lg border border-gray-300 bg-[#fdfbf7] px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               >
                 <option value="">Semua Kasir</option>
                 {kasirOptions.map((k) => (
@@ -348,12 +348,12 @@ export function RiwayatPage() {
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       ) : isError ? (
-        <div className="rounded-lg border border-gray-200 bg-white p-8 text-center">
+        <div className="rounded-lg border border-gray-200 bg-[#fdfbf7] p-8 text-center">
           <Receipt className="mx-auto mb-3 h-12 w-12 text-gray-300" />
           <p className="text-gray-500">Gagal memuat riwayat transaksi</p>
         </div>
       ) : transactions.length === 0 ? (
-        <div className="rounded-lg border border-gray-200 bg-white p-8 text-center">
+        <div className="rounded-lg border border-gray-200 bg-[#fdfbf7] p-8 text-center">
           <Receipt className="mx-auto mb-3 h-12 w-12 text-gray-300" />
           <p className="text-gray-500">Belum ada transaksi</p>
           <p className="mt-1 text-sm text-gray-400">
@@ -373,7 +373,7 @@ export function RiwayatPage() {
                 key={trx.id}
                 type="button"
                 onClick={() => setDetail(trx)}
-                className="flex w-full min-h-[44px] items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm active:bg-gray-50"
+                className="flex w-full min-h-[44px] items-center gap-3 rounded-xl border border-gray-200 bg-[#fdfbf7] p-3 text-left shadow-sm active:bg-[#f5f2ec]"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
@@ -382,7 +382,7 @@ export function RiwayatPage() {
                     </p>
                     <span
                       className={`flex-shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                        statusStyle[trx.status] || 'bg-gray-100 text-gray-700'
+                        statusStyle[trx.status] || 'bg-[#ece8df] text-gray-700'
                       }`}
                     >
                       {trx.status}
@@ -415,11 +415,11 @@ export function RiwayatPage() {
           </div>
 
           {/* Desktop: tabel */}
-          <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-white md:block">
+          <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-[#fdfbf7] md:block">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50">
+                  <tr className="border-b border-gray-200 bg-[#f5f2ec]">
                     <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
                       Nomor
                     </th>
@@ -451,7 +451,7 @@ export function RiwayatPage() {
                     <tr
                       key={trx.id}
                       onClick={() => setDetail(trx)}
-                      className="cursor-pointer hover:bg-gray-50"
+                      className="cursor-pointer hover:bg-[#f5f2ec]"
                       title="Tekan untuk melihat detail transaksi"
                     >
                       <td className="px-4 py-3 font-mono text-xs font-medium text-gray-900">
@@ -476,14 +476,14 @@ export function RiwayatPage() {
                         {trx.pelanggan?.nama ?? 'Umum'}
                       </td>
                       <td className="px-4 py-3">
-                        <span className="rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700">
+                        <span className="rounded-full bg-[#ece8df] px-2 py-1 text-xs font-medium text-gray-700">
                           {metodeLabel[trx.metodeBayar] || trx.metodeBayar}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-center">
                         <span
                           className={`rounded-full px-2 py-1 text-xs font-medium ${
-                            statusStyle[trx.status] || 'bg-gray-100 text-gray-700'
+                            statusStyle[trx.status] || 'bg-[#ece8df] text-gray-700'
                           }`}
                         >
                           {trx.status}
@@ -528,8 +528,8 @@ export function RiwayatPage() {
       {detail && (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
           <div className="fixed inset-0 bg-black/50" onClick={() => setDetail(null)} />
-          <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white shadow-xl sm:rounded-xl">
-            <div className="sticky top-0 flex items-start justify-between gap-3 border-b border-gray-200 bg-white px-5 py-4">
+          <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-[#fdfbf7] shadow-xl sm:rounded-xl">
+            <div className="sticky top-0 flex items-start justify-between gap-3 border-b border-gray-200 bg-[#fdfbf7] px-5 py-4">
               <div className="min-w-0">
                 <p className="truncate font-mono text-sm font-semibold text-gray-900">
                   {detail.nomor}
@@ -548,7 +548,7 @@ export function RiwayatPage() {
                 type="button"
                 onClick={() => setDetail(null)}
                 aria-label="Tutup"
-                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100"
+                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-[#ece8df]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -556,23 +556,23 @@ export function RiwayatPage() {
 
             <div className="space-y-4 px-5 py-4">
               <div className="grid grid-cols-2 gap-2 text-sm">
-                <div className="rounded-lg bg-gray-50 p-2.5">
+                <div className="rounded-lg bg-[#f5f2ec] p-2.5">
                   <p className="text-xs text-gray-500">Kasir</p>
                   <p className="truncate font-medium text-gray-900">{activeKasirName}</p>
                 </div>
-                <div className="rounded-lg bg-gray-50 p-2.5">
+                <div className="rounded-lg bg-[#f5f2ec] p-2.5">
                   <p className="text-xs text-gray-500">Pelanggan</p>
                   <p className="truncate font-medium text-gray-900">
                     {detail.pelanggan?.nama ?? 'Umum'}
                   </p>
                 </div>
-                <div className="rounded-lg bg-gray-50 p-2.5">
+                <div className="rounded-lg bg-[#f5f2ec] p-2.5">
                   <p className="text-xs text-gray-500">Metode Bayar</p>
                   <p className="font-medium text-gray-900">
                     {metodeLabel[detail.metodeBayar] || detail.metodeBayar}
                   </p>
                 </div>
-                <div className="rounded-lg bg-gray-50 p-2.5">
+                <div className="rounded-lg bg-[#f5f2ec] p-2.5">
                   <p className="text-xs text-gray-500">Status</p>
                   <p className="font-medium text-gray-900">{detail.status}</p>
                 </div>
@@ -603,7 +603,7 @@ export function RiwayatPage() {
                 </div>
               </div>
 
-              <div className="space-y-1.5 rounded-lg bg-gray-50 p-3 text-sm">
+              <div className="space-y-1.5 rounded-lg bg-[#f5f2ec] p-3 text-sm">
                 <div className="flex justify-between text-gray-600">
                   <span>Subtotal</span>
                   <span className="tabular-nums">{formatRupiah(Number(detail.subtotal))}</span>

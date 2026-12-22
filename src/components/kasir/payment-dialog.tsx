@@ -90,14 +90,14 @@ export function PaymentDialog({ open, onClose, total, onConfirm, settings }: Pay
     <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto p-4 sm:items-center">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
 
-      <div className="relative w-full max-w-md overflow-hidden rounded-xl bg-white shadow-xl">
+      <div className="relative w-full max-w-md overflow-hidden rounded-xl bg-[#fdfbf7] shadow-xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
           <h2 className="text-lg font-semibold text-gray-900">Pembayaran</h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+            className="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-[#ece8df] hover:text-gray-600"
             aria-label="Tutup"
           >
             <X className="h-5 w-5" />
@@ -176,7 +176,7 @@ export function PaymentDialog({ open, onClose, total, onConfirm, settings }: Pay
                         'rounded-lg px-2 py-2 text-sm font-medium tabular-nums transition-colors',
                         add === 0
                           ? 'bg-primary/10 text-primary hover:bg-primary/20'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                          : 'bg-[#ece8df] text-gray-700 hover:bg-gray-200'
                       )}
                     >
                       {add === 0 ? 'Uang Pas' : `+${formatRupiah(add, { showSymbol: false })}`}
@@ -196,7 +196,7 @@ export function PaymentDialog({ open, onClose, total, onConfirm, settings }: Pay
                       'rounded-lg py-3 text-lg font-semibold transition-colors active:bg-gray-300',
                       key === 'C' || key === '⌫'
                         ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                        : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
+                        : 'bg-[#ece8df] text-gray-900 hover:bg-gray-200'
                     )}
                   >
                     {key}
@@ -228,7 +228,7 @@ export function PaymentDialog({ open, onClose, total, onConfirm, settings }: Pay
           {metodeBayar === 'QRIS' && (
             <div className="py-2 text-center">
               {settings?.qrisImage ? (
-                <div className="mx-auto mb-4 w-64 max-w-full overflow-hidden rounded-xl border border-gray-200 bg-white p-3">
+                <div className="mx-auto mb-4 w-64 max-w-full overflow-hidden rounded-xl border border-gray-200 bg-[#fdfbf7] p-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={settings.qrisImage}
@@ -258,7 +258,7 @@ export function PaymentDialog({ open, onClose, total, onConfirm, settings }: Pay
             <div className="space-y-3">
               {rekeningList.length > 0 ? (
                 rekeningList.map((rek, idx) => (
-                  <div key={rek.id || idx} className="flex items-center gap-3 rounded-lg bg-gray-50 p-4">
+                  <div key={rek.id || idx} className="flex items-center gap-3 rounded-lg bg-[#f5f2ec] p-4">
                     <Building2 className="h-6 w-6 shrink-0 text-gray-400" />
                     <div>
                       <p className="text-sm font-medium text-gray-500">{bankNameOf(rek)}</p>
@@ -287,11 +287,11 @@ export function PaymentDialog({ open, onClose, total, onConfirm, settings }: Pay
         </div>
 
         {/* Footer */}
-        <div className="flex gap-3 border-t border-gray-200 bg-gray-50 px-6 py-4">
+        <div className="flex gap-3 border-t border-gray-200 bg-[#f5f2ec] px-6 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+            className="flex-1 rounded-lg border border-gray-300 bg-[#fdfbf7] px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-[#f5f2ec]"
           >
             Batal
           </button>

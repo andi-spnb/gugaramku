@@ -127,7 +127,7 @@ export function PelangganPage() {
   const getKategoriBadge = (kategori: string) => {
     const opt = KATEGORI_OPTIONS.find((k) => k.value === kategori);
     return (
-      <span className={`px-2 py-1 text-xs font-medium rounded-full ${opt?.color || 'bg-gray-100 text-gray-700'}`}>
+      <span className={`px-2 py-1 text-xs font-medium rounded-full ${opt?.color || 'bg-[#ece8df] text-gray-700'}`}>
         {opt?.label || kategori}
       </span>
     );
@@ -154,7 +154,7 @@ export function PelangganPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg border border-gray-200 p-4">
+      <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-4">
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
@@ -176,7 +176,7 @@ export function PelangganPage() {
               setKategoriFilter(e.target.value);
               setPage(1);
             }}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-white min-w-[160px]"
+            className="px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-[#fdfbf7] min-w-[160px]"
           >
             <option value="">Semua Kategori</option>
             {KATEGORI_OPTIONS.map((opt) => (
@@ -190,12 +190,12 @@ export function PelangganPage() {
       {isLoading ? (
         <TableSkeleton rows={6} />
       ) : isError ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
           <Users className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">Gagal memuat data pelanggan</p>
         </div>
       ) : !data?.customers.length ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
           <Users className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">Belum ada pelanggan</p>
           <button
@@ -208,11 +208,11 @@ export function PelangganPage() {
           </button>
         </div>
       ) : (
-        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="bg-gray-50 border-b border-gray-200">
+                <tr className="bg-[#f5f2ec] border-b border-gray-200">
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Pelanggan</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kontak</th>
                   <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Kategori</th>
@@ -223,7 +223,7 @@ export function PelangganPage() {
               </thead>
               <tbody className="divide-y divide-gray-200">
                 {data.customers.map((customer) => (
-                  <tr key={customer.id} className="hover:bg-gray-50">
+                  <tr key={customer.id} className="hover:bg-[#f5f2ec]">
                     <td className="px-4 py-3">
                       <p className="font-medium text-gray-900">{customer.nama}</p>
                       {customer.catatan && (
@@ -298,7 +298,7 @@ export function PelangganPage() {
       {isFormOpen && (
         <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto">
           <div className="fixed inset-0 bg-black/50" onClick={() => !isFormLoading && setIsFormOpen(false)} />
-          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-lg">
+          <div className="relative bg-[#fdfbf7] rounded-xl shadow-xl w-full max-w-lg">
             <div className="px-6 py-4 border-b border-gray-200">
               <h3 className="text-lg font-semibold text-gray-900">
                 {editingCustomer ? 'Edit Pelanggan' : 'Tambah Pelanggan'}
@@ -335,7 +335,7 @@ export function PelangganPage() {
                   <select
                     value={formKategori}
                     onChange={(e) => setFormKategori(e.target.value as typeof formKategori)}
-                    className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-white"
+                    className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-[#fdfbf7]"
                   >
                     {KATEGORI_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -381,12 +381,12 @@ export function PelangganPage() {
                 />
               </div>
             </div>
-            <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-xl">
+            <div className="px-6 py-4 border-t border-gray-200 bg-[#f5f2ec] flex justify-end gap-3 rounded-b-xl">
               <button
                 type="button"
                 onClick={() => setIsFormOpen(false)}
                 disabled={isFormLoading}
-                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-[#ece8df] rounded-lg transition-colors"
               >
                 Batal
               </button>

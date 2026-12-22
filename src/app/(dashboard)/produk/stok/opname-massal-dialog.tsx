@@ -93,7 +93,7 @@ export function OpnameMassalDialog({ open, onClose }: OpnameMassalDialogProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
       <div className="fixed inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-white shadow-xl sm:max-w-2xl sm:rounded-xl">
+      <div className="relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-[#fdfbf7] shadow-xl sm:max-w-2xl sm:rounded-xl">
         {/* Header */}
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-gray-200 px-4 py-3 sm:px-6 sm:py-4">
           <div className="flex min-w-0 items-center gap-3">
@@ -111,7 +111,7 @@ export function OpnameMassalDialog({ open, onClose }: OpnameMassalDialogProps) {
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="-mr-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100"
+            className="-mr-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-[#ece8df]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -197,7 +197,7 @@ export function OpnameMassalDialog({ open, onClose }: OpnameMassalDialogProps) {
                 type="button"
                 onClick={onClose}
                 disabled={bulkOpnameMutation.isPending}
-                className="min-h-[44px] rounded-lg px-4 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+                className="min-h-[44px] rounded-lg px-4 text-sm font-medium text-gray-700 hover:bg-[#ece8df] disabled:opacity-50"
               >
                 Batal
               </button>

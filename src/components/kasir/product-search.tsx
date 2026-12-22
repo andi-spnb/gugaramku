@@ -68,7 +68,7 @@ export function ProductSearch({
   };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+    <div className="flex h-full flex-col overflow-hidden rounded-lg border border-gray-200 bg-[#fdfbf7] shadow-sm">
       {/* Search Input */}
       <div className="shrink-0 border-b border-gray-200 p-4">
         <div className="flex gap-2">
@@ -104,7 +104,7 @@ export function ProductSearch({
           <button
             type="button"
             onClick={onCameraScan}
-            className="flex items-center gap-2 rounded-lg bg-gray-100 px-4 py-2.5 text-gray-700 transition-colors hover:bg-gray-200"
+            className="flex items-center gap-2 rounded-lg bg-[#ece8df] px-4 py-2.5 text-gray-700 transition-colors hover:bg-gray-200"
             title="Scan barcode via kamera"
           >
             <Camera className="h-5 w-5" />
@@ -152,7 +152,7 @@ export function ProductSearch({
         ) : (
           <>
             {/* Header kolom list */}
-            <div className="sticky top-0 z-10 hidden items-center gap-3 border-b border-gray-200 bg-gray-50 px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-gray-500 sm:flex">
+            <div className="sticky top-0 z-10 hidden items-center gap-3 border-b border-gray-200 bg-[#f5f2ec] px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-gray-500 sm:flex">
               <span className="min-w-0 flex-1">Produk</span>
               <span className="w-28 text-right">Harga</span>
               <span className="w-20 text-right">Stok</span>
@@ -204,7 +204,7 @@ export function ProductSearch({
                       className={cn(
                         'group flex w-full items-center gap-3 px-3 py-3 text-left transition-colors sm:px-4 sm:py-2.5',
                         isOut
-                          ? 'cursor-not-allowed bg-gray-50 opacity-60'
+                          ? 'cursor-not-allowed bg-[#f5f2ec] opacity-60'
                           : 'active:bg-primary/10 sm:hover:bg-primary/5'
                       )}
                     >

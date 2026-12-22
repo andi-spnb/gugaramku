@@ -40,7 +40,7 @@ function KategoriDetailDialog({ kategori, onClose }: KategoriDetailProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
       <div className="fixed inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:rounded-xl">
+      <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-[#fdfbf7] shadow-xl sm:rounded-xl">
         <div className="flex items-start justify-between gap-3 border-b border-gray-200 px-5 py-4">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
@@ -55,14 +55,14 @@ function KategoriDetailDialog({ kategori, onClose }: KategoriDetailProps) {
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100"
+            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-[#ece8df]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         <div className="space-y-4 overflow-y-auto px-5 py-4">
-          <div className="rounded-lg bg-gray-50 p-3">
+          <div className="rounded-lg bg-[#f5f2ec] p-3">
             <p className="text-xs text-gray-500">Deskripsi</p>
             <p className="mt-0.5 text-sm text-gray-900">{kategori.deskripsi || 'Belum ada deskripsi'}</p>
           </div>
@@ -92,7 +92,7 @@ function KategoriDetailDialog({ kategori, onClose }: KategoriDetailProps) {
                       </p>
                     </div>
                     {!produk.isActive && (
-                      <span className="flex-shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-500">
+                      <span className="flex-shrink-0 rounded-full bg-[#ece8df] px-2 py-0.5 text-[10px] font-medium text-gray-500">
                         Nonaktif
                       </span>
                     )}
@@ -258,13 +258,13 @@ export function KategoriPage() {
           <Loader2 className="h-8 w-8 text-primary animate-spin" />
         </div>
       ) : isError ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
           <FolderOpen className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">Gagal memuat data kategori</p>
           <p className="text-sm text-gray-400 mt-1">Silakan coba lagi nanti</p>
         </div>
       ) : !kategoris?.length ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
           <FolderOpen className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">Belum ada kategori</p>
           <p className="text-sm text-gray-400 mt-1">
@@ -292,7 +292,7 @@ export function KategoriPage() {
                 key={kategori.id}
                 type="button"
                 onClick={() => setDetailKategori(kategori)}
-                className="flex w-full min-h-[44px] items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm active:bg-gray-50"
+                className="flex w-full min-h-[44px] items-center gap-3 rounded-xl border border-gray-200 bg-[#fdfbf7] p-3 text-left shadow-sm active:bg-[#f5f2ec]"
               >
                 <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
                   <FolderOpen className="h-4 w-4 text-primary" />
@@ -310,11 +310,11 @@ export function KategoriPage() {
           </div>
 
           {/* Desktop: tabel */}
-        <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-white md:block">
+        <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-[#fdfbf7] md:block">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="bg-gray-50 border-b border-gray-200">
+                <tr className="bg-[#f5f2ec] border-b border-gray-200">
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-12">
                     #
                   </th>
@@ -337,7 +337,7 @@ export function KategoriPage() {
                   <tr
                     key={kategori.id}
                     onClick={() => setDetailKategori(kategori)}
-                    className="cursor-pointer hover:bg-gray-50"
+                    className="cursor-pointer hover:bg-[#f5f2ec]"
                     title="Tekan untuk melihat detail kategori"
                   >
                     <td className="px-4 py-3 text-sm text-gray-500">
@@ -368,7 +368,7 @@ export function KategoriPage() {
                           type="button"
                           onClick={() => handleMoveUp(index)}
                           disabled={index === 0 || reorderMutation.isPending}
-                          className="flex h-9 w-9 items-center justify-center rounded text-gray-400 hover:bg-gray-100 hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-30"
+                          className="flex h-9 w-9 items-center justify-center rounded text-gray-400 hover:bg-[#ece8df] hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-30"
                           title="Pindah ke atas"
                         >
                           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -379,7 +379,7 @@ export function KategoriPage() {
                           type="button"
                           onClick={() => handleMoveDown(index)}
                           disabled={index === kategoris.length - 1 || reorderMutation.isPending}
-                          className="flex h-9 w-9 items-center justify-center rounded text-gray-400 hover:bg-gray-100 hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-30"
+                          className="flex h-9 w-9 items-center justify-center rounded text-gray-400 hover:bg-[#ece8df] hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-30"
                           title="Pindah ke bawah"
                         >
                           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -433,7 +433,7 @@ export function KategoriPage() {
       {canManage && isFormOpen && (
         <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto">
           <div className="fixed inset-0 bg-black/50" onClick={() => !isFormLoading && setIsFormOpen(false)} />
-          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md">
+          <div className="relative bg-[#fdfbf7] rounded-xl shadow-xl w-full max-w-md">
             <div className="px-6 py-4 border-b border-gray-200">
               <h3 className="text-lg font-semibold text-gray-900">
                 {editingCategory ? 'Edit Kategori' : 'Tambah Kategori'}
@@ -466,12 +466,12 @@ export function KategoriPage() {
                 />
               </div>
             </div>
-            <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-xl">
+            <div className="px-6 py-4 border-t border-gray-200 bg-[#f5f2ec] flex justify-end gap-3 rounded-b-xl">
               <button
                 type="button"
                 onClick={() => setIsFormOpen(false)}
                 disabled={isFormLoading}
-                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-[#ece8df] rounded-lg transition-colors"
               >
                 Batal
               </button>

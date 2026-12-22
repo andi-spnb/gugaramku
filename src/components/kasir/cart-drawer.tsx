@@ -124,7 +124,7 @@ export function CartDrawer({
         aria-label="Keranjang belanja"
         aria-hidden={!open}
         className={cn(
-          'flex flex-col border-gray-200 bg-white',
+          'flex flex-col border-gray-200 bg-[#fdfbf7]',
           // Mobile: overlay penuh dari kanan + slide
           'fixed inset-y-0 right-0 z-50 shadow-2xl transition-transform duration-300 ease-out',
           'w-full sm:w-[24rem] sm:max-w-[94vw]',
@@ -139,7 +139,7 @@ export function CartDrawer({
         )}
       >
         {/* Header */}
-        <div className="relative shrink-0 rounded-t-xl border-b border-gray-200 bg-white px-4 py-3 pr-14 lg:pr-4">
+        <div className="relative shrink-0 rounded-t-xl border-b border-gray-200 bg-[#fdfbf7] px-4 py-3 pr-14 lg:pr-4">
           <div className="flex items-center gap-2">
             <ShoppingCart className="h-5 w-5 text-primary" />
             <h2 className="text-base font-bold text-gray-900">Keranjang</h2>
@@ -169,7 +169,7 @@ export function CartDrawer({
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="absolute right-3 top-3 rounded-lg p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/30 lg:right-2"
+            className="absolute right-3 top-3 rounded-lg p-2 text-gray-400 transition-colors hover:bg-[#ece8df] hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/30 lg:right-2"
             aria-label="Kembali ke daftar produk"
           >
             <X className="h-5 w-5 lg:hidden" />
@@ -209,7 +209,7 @@ export function CartDrawer({
               {pendingOfflineItems.map((pending) => (
                 <li
                   key={pending.id ?? pending.createdAt}
-                  className="flex items-center justify-between gap-2 rounded-md bg-white/70 px-2 py-1.5"
+                  className="flex items-center justify-between gap-2 rounded-md bg-[#fdfbf7]/70 px-2 py-1.5"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-xs font-medium text-amber-900">
@@ -242,7 +242,7 @@ export function CartDrawer({
         <div className="flex-1 overflow-y-auto scrollbar-thin">
           {items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 px-6 py-10 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gray-100">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#ece8df]">
                 <ShoppingCart className="h-6 w-6 text-gray-400" />
               </div>
               <div>
@@ -254,7 +254,7 @@ export function CartDrawer({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 lg:hidden"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-[#f5f2ec] lg:hidden"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Lihat produk
@@ -326,7 +326,7 @@ export function CartTriggerButton({ itemCount, total, onClick }: CartTriggerButt
     >
       <ShoppingCart className="h-4 w-4 shrink-0" />
       <span className="hidden sm:inline">Keranjang</span>
-      <span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-primary">
+      <span className="rounded-full bg-[#fdfbf7] px-2 py-0.5 text-xs font-bold tabular-nums text-primary">
         {itemCount}
       </span>
       {total > 0 && (

@@ -63,7 +63,7 @@ export function ConfirmDialog({
       />
       
       {/* Dialog */}
-      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-sm overflow-hidden animate-fade-in">
+      <div className="relative bg-[#fdfbf7] rounded-xl shadow-xl w-full max-w-sm overflow-hidden animate-fade-in">
         <div className="p-6">
           {/* Icon */}
           <div className={cn(
@@ -85,12 +85,12 @@ export function ConfirmDialog({
         </div>
 
         {/* Actions */}
-        <div className="px-6 py-4 bg-gray-50 flex gap-3">
+        <div className="px-6 py-4 bg-[#f5f2ec] flex gap-3">
           <button
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="flex-1 px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 px-4 py-2.5 text-sm font-medium text-gray-700 bg-[#fdfbf7] border border-gray-300 rounded-lg hover:bg-[#f5f2ec] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {cancelText}
           </button>

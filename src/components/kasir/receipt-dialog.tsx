@@ -392,7 +392,7 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
       <div className="fixed inset-0 bg-black/50" onClick={onClose} />
 
       {/* Dialog */}
-      <div className="relative flex w-full max-w-sm flex-col overflow-hidden rounded-xl bg-white shadow-xl">
+      <div className="relative flex w-full max-w-sm flex-col overflow-hidden rounded-xl bg-[#fdfbf7] shadow-xl">
         {/* Header (hidden on print) */}
         <div className="print:hidden flex items-center justify-between border-b border-gray-200 px-5 py-4">
           <div className="flex items-center gap-2">
@@ -408,7 +408,7 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+            className="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-[#ece8df] hover:text-gray-600"
           >
             <X className="h-5 w-5" />
           </button>
@@ -542,7 +542,7 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
         </div>
 
         {/* Actions (hidden on print) */}
-        <div className="print:hidden flex flex-col gap-3 border-t border-gray-200 bg-gray-50 px-5 py-4">
+        <div className="print:hidden flex flex-col gap-3 border-t border-gray-200 bg-[#f5f2ec] px-5 py-4">
           <p className="text-xs text-gray-600" role="status">{printerState}</p>
           {nativeAvailable && (
             <div className="flex gap-2">
@@ -550,7 +550,7 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
                 type="button"
                 onClick={handleDiscoverPrinters}
                 disabled={isDiscovering || isPrintingNative}
-                className="flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+                className="flex-1 rounded-lg border border-gray-300 bg-[#fdfbf7] px-3 py-2 text-sm font-medium text-gray-700 hover:bg-[#ece8df] disabled:opacity-50"
               >
                 {isDiscovering ? 'Memindai...' : 'Cari Printer'}
               </button>
@@ -559,7 +559,7 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
                   aria-label="Pilih printer thermal"
                   defaultValue=""
                   onChange={(event) => { if (event.target.value) void handleSelectPrinter(event.target.value); }}
-                  className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-2 py-2 text-sm text-gray-700"
+                  className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-[#fdfbf7] px-2 py-2 text-sm text-gray-700"
                 >
                   <option value="" disabled>Pilih printer</option>
                   {discoveredPrinters.map((printer) => (
@@ -578,7 +578,7 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+              className="flex-1 rounded-lg border border-gray-300 bg-[#fdfbf7] px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-[#f5f2ec]"
             >
               Tutup
             </button>
@@ -604,7 +604,7 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
           <button
             type="button"
             onClick={handlePrint}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-[#fdfbf7] px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-[#f5f2ec]"
           >
             <Printer className="h-4 w-4" />
             Cetak Browser / PDF

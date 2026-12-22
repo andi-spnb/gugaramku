@@ -84,7 +84,7 @@ export default function RootLayout({
           toastOptions={{
             duration: 2500,
             classNames: {
-              toast: 'bg-white border shadow-lg',
+              toast: 'bg-[#fdfbf7] border shadow-lg',
               title: 'text-gray-900 font-medium',
               description: 'text-gray-500',
               success: 'border-green-200 bg-green-50',

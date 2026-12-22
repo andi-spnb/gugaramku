@@ -17,7 +17,7 @@ export function Pagination({ page, totalPages, total, limit, label = 'data', onP
   const to = Math.min(page * limit, total);
 
   return (
-    <div className="flex items-center justify-between bg-white rounded-lg border border-gray-200 px-4 py-3">
+    <div className="flex items-center justify-between bg-[#fdfbf7] rounded-lg border border-gray-200 px-4 py-3">
       <p className="text-sm text-gray-500">
         Menampilkan {from} - {to} dari {total} {label}
       </p>
@@ -26,7 +26,7 @@ export function Pagination({ page, totalPages, total, limit, label = 'data', onP
           type="button"
           onClick={() => onPage(page - 1)}
           disabled={page === 1}
-          className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-[#f5f2ec] disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Sebelumnya
         </button>
@@ -37,7 +37,7 @@ export function Pagination({ page, totalPages, total, limit, label = 'data', onP
           type="button"
           onClick={() => onPage(page + 1)}
           disabled={page >= totalPages}
-          className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-[#f5f2ec] disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Selanjutnya
         </button>

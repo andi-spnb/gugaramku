@@ -113,9 +113,9 @@ export function QuickSaleDialog({ open, onClose, onConfirm }: QuickSaleDialogPro
       />
       
       {/* Dialog */}
-      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden animate-fade-in">
+      <div className="relative bg-[#fdfbf7] rounded-xl shadow-xl w-full max-w-md overflow-hidden animate-fade-in">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-[#f5f2ec]">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
               <Plus className="h-5 w-5 text-primary" />
@@ -128,7 +128,7 @@ export function QuickSaleDialog({ open, onClose, onConfirm }: QuickSaleDialogPro
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-[#ece8df] rounded-lg transition-colors"
           >
             <X className="h-5 w-5" />
           </button>
@@ -170,7 +170,7 @@ export function QuickSaleDialog({ open, onClose, onConfirm }: QuickSaleDialogPro
               id="qs-satuan"
               value={satuan}
               onChange={(e) => setSatuan(e.target.value)}
-              className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white"
+              className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-[#fdfbf7]"
             >
               {commonUnits.map((unit) => (
                 <option key={unit.kode} value={unit.kode}>
@@ -237,7 +237,7 @@ export function QuickSaleDialog({ open, onClose, onConfirm }: QuickSaleDialogPro
 
           {/* Preview */}
           {nama && hargaNum > 0 && jumlahNum > 0 && (
-            <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+            <div className="p-4 bg-[#f5f2ec] rounded-lg border border-gray-200">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-lg bg-gray-200 flex items-center justify-center flex-shrink-0">
                   <Package className="h-5 w-5 text-gray-400" />
@@ -259,11 +259,11 @@ export function QuickSaleDialog({ open, onClose, onConfirm }: QuickSaleDialogPro
         </form>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-gray-50 border-t border-gray-200 flex gap-3">
+        <div className="px-6 py-4 bg-[#f5f2ec] border-t border-gray-200 flex gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            className="flex-1 px-4 py-2.5 text-sm font-medium text-gray-700 bg-[#fdfbf7] border border-gray-300 rounded-lg hover:bg-[#f5f2ec] transition-colors"
           >
             Batal
           </button>

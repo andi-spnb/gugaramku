@@ -63,7 +63,7 @@ export function Header({ onMenuClick }: HeaderProps) {
   const displayCabang = user?.cabangNama || '';
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-3 border-b border-gray-200 bg-white px-3 shadow-sm sm:gap-x-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-3 border-b border-gray-200 bg-[#fdfbf7] px-3 shadow-sm sm:gap-x-4 sm:px-6 lg:px-8">
       {/* Mobile menu button */}
       <button
         type="button"
@@ -114,14 +114,14 @@ export function Header({ onMenuClick }: HeaderProps) {
           <div className="relative">
             {isLoading ? (
               <div className="flex items-center gap-x-3 p-1.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#ece8df]">
                   <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
                 </div>
               </div>
             ) : (
               <button
                 type="button"
-                className="flex items-center gap-x-3 rounded-lg p-1.5 hover:bg-gray-50"
+                className="flex items-center gap-x-3 rounded-lg p-1.5 hover:bg-[#f5f2ec]"
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                 data-testid="user-menu"
               >
@@ -145,14 +145,14 @@ export function Header({ onMenuClick }: HeaderProps) {
                   className="fixed inset-0 z-10"
                   onClick={() => setIsUserMenuOpen(false)}
                 />
-                <div className="absolute right-0 z-20 mt-2 w-56 origin-top-right rounded-lg bg-white py-2 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                <div className="absolute right-0 z-20 mt-2 w-56 origin-top-right rounded-lg bg-[#fdfbf7] py-2 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                   <div className="border-b border-gray-100 px-4 py-2 lg:hidden">
                     <p className="text-sm font-medium text-gray-900">{displayName}</p>
                     <p className="text-xs text-gray-500">{user?.email}</p>
                   </div>
                   <Link
                     href="/pengaturan/profil"
-                    className="flex items-center gap-x-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                    className="flex items-center gap-x-3 px-4 py-2 text-sm text-gray-700 hover:bg-[#f5f2ec]"
                     onClick={() => setIsUserMenuOpen(false)}
                   >
                     <User className="h-4 w-4 text-gray-400" />
@@ -160,7 +160,7 @@ export function Header({ onMenuClick }: HeaderProps) {
                   </Link>
                   <Link
                     href="/pengaturan"
-                    className="flex items-center gap-x-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                    className="flex items-center gap-x-3 px-4 py-2 text-sm text-gray-700 hover:bg-[#f5f2ec]"
                     onClick={() => setIsUserMenuOpen(false)}
                   >
                     <Settings className="h-4 w-4 text-gray-400" />

@@ -58,7 +58,7 @@ export function KeyboardBlockedHint() {
     <div className="fixed inset-0 z-[80] flex flex-col justify-end sm:items-center sm:justify-center sm:p-4">
       <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
 
-      <div className="relative flex max-h-full w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:max-w-md sm:rounded-xl">
+      <div className="relative flex max-h-full w-full flex-col overflow-hidden rounded-t-2xl bg-[#fdfbf7] shadow-xl sm:max-w-md sm:rounded-xl">
         {/* Isi bisa digulir, tombol tetap terlihat */}
         <div className="min-h-0 flex-1 overflow-y-auto p-5">
           <div className="flex items-start gap-3">
@@ -77,13 +77,13 @@ export function KeyboardBlockedHint() {
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Tutup"
-              className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100"
+              className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-[#ece8df]"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
 
-          <div className="mt-4 rounded-lg bg-gray-50 p-3">
+          <div className="mt-4 rounded-lg bg-[#f5f2ec] p-3">
             <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
               Cara mengatasi
             </p>
@@ -103,7 +103,7 @@ export function KeyboardBlockedHint() {
           <button
             type="button"
             onClick={dismissForever}
-            className="min-h-[44px] rounded-lg border border-gray-300 px-4 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="min-h-[44px] rounded-lg border border-gray-300 px-4 text-sm font-medium text-gray-700 hover:bg-[#f5f2ec]"
           >
             Jangan tampilkan lagi
           </button>

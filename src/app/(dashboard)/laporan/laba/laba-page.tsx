@@ -46,7 +46,7 @@ export function LabaPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg border border-gray-200 p-4">
+      <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-4">
         <div className="flex flex-col lg:flex-row gap-4">
           {/* Periode Buttons */}
           <div className="flex flex-wrap gap-2">
@@ -61,7 +61,7 @@ export function LabaPage() {
                 className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
                   periode === p && !useCustomDate
                     ? 'bg-primary text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    : 'bg-[#ece8df] text-gray-600 hover:bg-gray-200'
                 }`}
               >
                 {p.charAt(0).toUpperCase() + p.slice(1)}
@@ -120,7 +120,7 @@ export function LabaPage() {
           <Loader2 className="h-8 w-8 text-primary animate-spin" />
         </div>
       ) : isError ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-8 text-center">
           <BarChart3 className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">Gagal memuat laporan laba</p>
         </div>
@@ -129,7 +129,7 @@ export function LabaPage() {
           {/* Main Profit Card */}
           <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-8 text-white">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center">
+              <div className="w-14 h-14 bg-[#fdfbf7]/20 rounded-xl flex items-center justify-center">
                 <TrendingUp className="h-7 w-7" />
               </div>
               <div>
@@ -159,7 +159,7 @@ export function LabaPage() {
 
           {/* Breakdown Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
+            <div className="bg-[#fdfbf7] rounded-xl border border-gray-200 p-6">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
                   <ShoppingCart className="h-6 w-6 text-blue-600" />
@@ -174,7 +174,7 @@ export function LabaPage() {
               </p>
             </div>
 
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
+            <div className="bg-[#fdfbf7] rounded-xl border border-gray-200 p-6">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center">
                   <DollarSign className="h-6 w-6 text-amber-600" />
@@ -187,7 +187,7 @@ export function LabaPage() {
               <p className="text-xs text-gray-400 mt-2">Potongan yang diberikan</p>
             </div>
 
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
+            <div className="bg-[#fdfbf7] rounded-xl border border-gray-200 p-6">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
                   <Percent className="h-6 w-6 text-green-600" />
@@ -201,7 +201,7 @@ export function LabaPage() {
 
           {/* Profit Chart */}
           {data?.chartData && data.chartData.length > 0 && (
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
+            <div className="bg-[#fdfbf7] rounded-xl border border-gray-200 p-6">
               <h2 className="font-semibold text-gray-900 mb-4">Grafik Laba Harian</h2>
               <div className="space-y-3">
                 {data.chartData.map((item) => {
@@ -216,7 +216,7 @@ export function LabaPage() {
                           month: 'short',
                         })}
                       </span>
-                      <div className="flex-1 h-8 bg-gray-100 rounded-lg overflow-hidden relative">
+                      <div className="flex-1 h-8 bg-[#ece8df] rounded-lg overflow-hidden relative">
                         <div
                           className={`h-full rounded-lg transition-all duration-500 ${
                             isProfit
@@ -245,7 +245,7 @@ export function LabaPage() {
 
           {/* Laba by Payment Method */}
           {data?.byPaymentMethod && data.byPaymentMethod.length > 0 && (
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
+            <div className="bg-[#fdfbf7] rounded-xl border border-gray-200 p-6">
               <h2 className="font-semibold text-gray-900 mb-4">Penjualan per Metode Pembayaran</h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {data.byPaymentMethod.map((method) => {
@@ -254,7 +254,7 @@ export function LabaPage() {
                       ? ((method.total / data.summary.totalPenjualan) * 100).toFixed(1)
                       : '0';
                   return (
-                    <div key={method.method} className="bg-gray-50 rounded-lg p-4">
+                    <div key={method.method} className="bg-[#f5f2ec] rounded-lg p-4">
                       <div className="flex items-center justify-between mb-2">
                         <p className="text-sm font-medium text-gray-700">{method.method}</p>
                         <span className="text-xs text-gray-400">{methodPercentage}%</span>
@@ -275,7 +275,7 @@ export function LabaPage() {
           )}
 
           {/* Summary Info */}
-          <div className="bg-gray-50 rounded-lg p-4">
+          <div className="bg-[#f5f2ec] rounded-lg p-4">
             <p className="text-sm text-gray-600">
               <strong>Catatan:</strong> Laba dihitung berdasarkan selisih harga jual dan harga modal
               yang tercatat di setiap transaksi. Pastikan harga modal produk selalu ter-update untuk

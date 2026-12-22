@@ -41,11 +41,11 @@ export function ProductTable({
       </div>
 
       {/* ===== DESKTOP: tabel, baris bisa diklik ===== */}
-      <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-white md:block">
+      <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-[#fdfbf7] md:block">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="border-b border-gray-200 bg-gray-50">
+              <tr className="border-b border-gray-200 bg-[#f5f2ec]">
                 <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
                   Produk
                 </th>
@@ -173,11 +173,11 @@ function ProductCard({
               }
             }
       }
-      className={`flex w-full items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm transition-colors ${
-        readOnly ? '' : 'active:bg-gray-50'
+      className={`flex w-full items-center gap-3 rounded-xl border border-gray-200 bg-[#fdfbf7] p-3 text-left shadow-sm transition-colors ${
+        readOnly ? '' : 'active:bg-[#f5f2ec]'
       } ${!product.isActive ? 'opacity-60' : ''}`}
     >
-      <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-gray-100">
+      <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-[#ece8df]">
         <span className="text-xs font-semibold text-gray-500">
           {product.nama.substring(0, 2).toUpperCase()}
         </span>
@@ -292,7 +292,7 @@ function ProductRow({
     >
       <td className="px-4 py-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-gray-100">
+          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-[#ece8df]">
             <span className="text-xs font-medium text-gray-500">
               {product.nama.substring(0, 2).toUpperCase()}
             </span>
@@ -316,7 +316,7 @@ function ProductRow({
             <span
               key={satuan.id}
               className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-medium ${
-                satuan.isDefault ? 'bg-primary/10 text-primary' : 'bg-gray-100 text-gray-600'
+                satuan.isDefault ? 'bg-primary/10 text-primary' : 'bg-[#ece8df] text-gray-600'
               }`}
             >
               {satuan.namaSatuan.toUpperCase()}
@@ -380,7 +380,7 @@ function ProductRow({
           <button
             type="button"
             onClick={() => setMenuOpen(!menuOpen)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-gray-100"
+            className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-[#ece8df]"
             aria-label={`Aksi untuk ${product.nama}`}
           >
             <MoreHorizontal className="h-5 w-5 text-gray-400" />
@@ -388,7 +388,7 @@ function ProductRow({
 
           {menuOpen && (
             <div
-              className={`absolute right-0 z-20 mt-1 w-40 rounded-lg border border-gray-200 bg-white py-1 shadow-lg ${
+              className={`absolute right-0 z-20 mt-1 w-40 rounded-lg border border-gray-200 bg-[#fdfbf7] py-1 shadow-lg ${
                 isLastRow ? 'bottom-full mb-1' : 'top-full'
               }`}
             >
@@ -398,7 +398,7 @@ function ProductRow({
                   onEdit(product);
                   setMenuOpen(false);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                className="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-[#f5f2ec]"
               >
                 <Pencil className="h-4 w-4" />
                 Edit
@@ -409,7 +409,7 @@ function ProductRow({
                   onDuplicate(product);
                   setMenuOpen(false);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                className="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-[#f5f2ec]"
               >
                 <Copy className="h-4 w-4" />
                 Salin

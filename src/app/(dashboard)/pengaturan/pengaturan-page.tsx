@@ -253,7 +253,7 @@ export function PengaturanPage() {
       </div>
 
       {/* Tab Content */}
-      <div className="rounded-xl border border-gray-200 bg-white pb-4">
+      <div className="rounded-xl border border-gray-200 bg-[#fdfbf7] pb-4">
         {/* Profil Toko Tab */}
         {activeTab === 'toko' && (
           <div className="p-6 space-y-6">
@@ -440,7 +440,7 @@ export function PengaturanPage() {
                 }`}
               >
                 <span
-                  className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                  className={`inline-block h-5 w-5 transform rounded-full bg-[#fdfbf7] shadow transition-transform ${
                     autoPrintStruk ? 'translate-x-[22px]' : 'translate-x-0.5'
                   }`}
                 />
@@ -469,8 +469,8 @@ export function PengaturanPage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Preview Struk
               </label>
-              <div className="bg-gray-100 rounded-lg p-4 max-w-[300px]">
-                <div className="bg-white p-4 font-mono text-xs shadow">
+              <div className="bg-[#ece8df] rounded-lg p-4 max-w-[300px]">
+                <div className="bg-[#fdfbf7] p-4 font-mono text-xs shadow">
                   <div className="text-center mb-3">
                     <p className="font-bold text-sm">{namaToko || 'Nama Toko'}</p>
                     {alamat && <p className="text-[10px]">{alamat}</p>}
@@ -522,7 +522,7 @@ export function PengaturanPage() {
               </div>
 
               {rekeningBank.length === 0 ? (
-                <div className="bg-gray-50 rounded-lg p-6 text-center">
+                <div className="bg-[#f5f2ec] rounded-lg p-6 text-center">
                   <CreditCard className="mx-auto mb-2 h-10 w-10 text-gray-400" />
                   <p className="text-sm text-gray-500">Belum ada rekening bank</p>
                 </div>
@@ -531,7 +531,7 @@ export function PengaturanPage() {
                   {rekeningBank.map((rek) => (
                     <div
                       key={rek.id}
-                      className="flex items-center justify-between p-4 bg-gray-50 rounded-lg"
+                      className="flex items-center justify-between p-4 bg-[#f5f2ec] rounded-lg"
                     >
                       <div>
                         <p className="font-medium text-gray-900">{rek.bank}</p>
@@ -553,7 +553,7 @@ export function PengaturanPage() {
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteRek(null)}
-                            className="rounded-lg px-2 py-1.5 text-xs text-gray-500 hover:bg-gray-100"
+                            className="rounded-lg px-2 py-1.5 text-xs text-gray-500 hover:bg-[#ece8df]"
                           >
                             Batal
                           </button>
@@ -575,7 +575,7 @@ export function PengaturanPage() {
 
               {/* Add Rekening Form */}
               {showAddRekening && (
-                <div className="mt-4 p-4 border border-gray-200 rounded-lg bg-white">
+                <div className="mt-4 p-4 border border-gray-200 rounded-lg bg-[#fdfbf7]">
                   <h4 className="font-medium text-gray-900 mb-3">Tambah Rekening Baru</h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
@@ -618,7 +618,7 @@ export function PengaturanPage() {
                     <button
                       type="button"
                       onClick={() => setShowAddRekening(false)}
-                      className="px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-lg"
+                      className="px-3 py-1.5 text-sm text-gray-600 hover:bg-[#ece8df] rounded-lg"
                     >
                       Batal
                     </button>
@@ -638,7 +638,7 @@ export function PengaturanPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Gambar QRIS</label>
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                <div className="relative flex h-44 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 sm:h-40 sm:w-40">
+                <div className="relative flex h-44 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-gray-300 bg-[#f5f2ec] sm:h-40 sm:w-40">
                   {qrisImage ? (
                     <Image src={qrisImage} alt="QRIS" fill className="object-contain p-2" unoptimized />
                   ) : (
@@ -681,7 +681,7 @@ export function PengaturanPage() {
                       <button
                         type="button"
                         onClick={() => setQrisImage(null)}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-[#f5f2ec]"
                       >
                         <Trash2 className="h-4 w-4" />
                         Hapus

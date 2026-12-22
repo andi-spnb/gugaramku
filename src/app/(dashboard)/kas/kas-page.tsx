@@ -167,7 +167,7 @@ export function KasPage() {
         {/* Saldo Kas */}
         <div className="bg-gradient-to-br from-primary to-primary/80 rounded-xl p-6 text-white">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+            <div className="w-10 h-10 bg-[#fdfbf7]/20 rounded-lg flex items-center justify-center">
               <Wallet className="h-5 w-5" />
             </div>
             <span className="text-white/80 text-sm font-medium">Saldo Kas</span>
@@ -180,7 +180,7 @@ export function KasPage() {
         </div>
 
         {/* Kas Masuk Hari Ini */}
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
+        <div className="bg-[#fdfbf7] rounded-xl border border-gray-200 p-6">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
               <TrendingUp className="h-5 w-5 text-green-600" />
@@ -191,7 +191,7 @@ export function KasPage() {
         </div>
 
         {/* Kas Keluar Hari Ini */}
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
+        <div className="bg-[#fdfbf7] rounded-xl border border-gray-200 p-6">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
               <TrendingDown className="h-5 w-5 text-red-600" />
@@ -203,7 +203,7 @@ export function KasPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg border border-gray-200 p-4">
+      <div className="bg-[#fdfbf7] rounded-lg border border-gray-200 p-4">
         <div className="flex flex-col lg:flex-row gap-4">
           <div className="flex flex-wrap items-center gap-3 flex-1">
             {/* Jenis Filter */}
@@ -213,7 +213,7 @@ export function KasPage() {
                 setJenisFilter(e.target.value as typeof jenisFilter);
                 setPage(1);
               }}
-              className="px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-white min-w-[150px]"
+              className="px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-[#fdfbf7] min-w-[150px]"
             >
               <option value="">Semua Jenis</option>
               <option value="MASUK">Kas Masuk</option>
@@ -253,7 +253,7 @@ export function KasPage() {
             <button
               type="button"
               onClick={handleClearFilters}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-[#ece8df] rounded-lg transition-colors"
             >
               <Filter className="h-4 w-4" />
               Reset Filter
@@ -263,7 +263,7 @@ export function KasPage() {
       </div>
 
       {/* Mutations List */}
-      <div className="bg-white rounded-lg border border-gray-200">
+      <div className="bg-[#fdfbf7] rounded-lg border border-gray-200">
         <div className="px-4 py-3 border-b border-gray-200">
           <h2 className="font-semibold text-gray-900">Riwayat Mutasi</h2>
         </div>
@@ -285,7 +285,7 @@ export function KasPage() {
         ) : (
           <div className="divide-y divide-gray-100">
             {mutationsData.mutations.map((mutation) => (
-              <div key={mutation.id} className="px-4 py-3 hover:bg-gray-50 transition-colors">
+              <div key={mutation.id} className="px-4 py-3 hover:bg-[#f5f2ec] transition-colors">
                 <div className="flex items-center gap-4">
                   {/* Icon */}
                   <div
@@ -363,7 +363,7 @@ export function KasPage() {
                 type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-[#f5f2ec] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Sebelumnya
               </button>
@@ -371,7 +371,7 @@ export function KasPage() {
                 type="button"
                 onClick={() => setPage((p) => p + 1)}
                 disabled={page >= mutationsData.meta!.totalPages}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-[#f5f2ec] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Selanjutnya
               </button>
@@ -384,7 +384,7 @@ export function KasPage() {
       {dialogType && (
         <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto">
           <div className="fixed inset-0 bg-black/50" onClick={handleCloseDialog} />
-          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md">
+          <div className="relative bg-[#fdfbf7] rounded-xl shadow-xl w-full max-w-md">
             {/* Header */}
             <div
               className={`px-6 py-4 border-b border-gray-200 rounded-t-xl ${
@@ -424,7 +424,7 @@ export function KasPage() {
                 <select
                   value={kategori}
                   onChange={(e) => setKategori(e.target.value)}
-                  className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-white"
+                  className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-[#fdfbf7]"
                 >
                   <option value="">Pilih kategori</option>
                   {(dialogType === 'masuk' ? KAS_MASUK_CATEGORIES : KAS_KELUAR_CATEGORIES).map(
@@ -461,7 +461,7 @@ export function KasPage() {
                       key={amount}
                       type="button"
                       onClick={() => setNominal(amount)}
-                      className="px-3 py-1 text-xs bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200"
+                      className="px-3 py-1 text-xs bg-[#ece8df] text-gray-600 rounded-lg hover:bg-gray-200"
                     >
                       {formatRupiah(amount)}
                     </button>
@@ -484,7 +484,7 @@ export function KasPage() {
               </div>
 
               {/* Current Balance Info */}
-              <div className="bg-gray-50 rounded-lg p-3">
+              <div className="bg-[#f5f2ec] rounded-lg p-3">
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-500">Saldo saat ini</span>
                   <span className="font-medium">{formatRupiah(kasBalance?.saldo || 0)}</span>
@@ -514,12 +514,12 @@ export function KasPage() {
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 rounded-b-xl">
+            <div className="px-6 py-4 border-t border-gray-200 bg-[#f5f2ec] flex justify-end gap-3 rounded-b-xl">
               <button
                 type="button"
                 onClick={handleCloseDialog}
                 disabled={isPending}
-                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-[#ece8df] rounded-lg transition-colors"
               >
                 Batal
               </button>

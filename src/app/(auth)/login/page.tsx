@@ -105,15 +105,15 @@ function LoginForm() {
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+    <div className="bg-[#fdfbf7] rounded-xl shadow-sm border border-gray-200 p-8">
       {/* Mode Toggle */}
-      <div className="flex rounded-lg bg-gray-100 p-1 mb-6">
+      <div className="flex rounded-lg bg-[#ece8df] p-1 mb-6">
         <button
           type="button"
           onClick={() => setMode('password')}
           className={`flex-1 py-2 px-4 text-sm font-medium rounded-md transition-colors ${
             mode === 'password'
-              ? 'bg-white text-gray-900 shadow-sm'
+              ? 'bg-[#fdfbf7] text-gray-900 shadow-sm'
               : 'text-gray-600 hover:text-gray-900'
           }`}
         >
@@ -124,7 +124,7 @@ function LoginForm() {
           onClick={() => setMode('pin')}
           className={`flex-1 py-2 px-4 text-sm font-medium rounded-md transition-colors ${
             mode === 'pin'
-              ? 'bg-white text-gray-900 shadow-sm'
+              ? 'bg-[#fdfbf7] text-gray-900 shadow-sm'
               : 'text-gray-600 hover:text-gray-900'
           }`}
         >
@@ -275,7 +275,7 @@ function LoginForm() {
       </form>
 
       {/* Demo Credentials */}
-      <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+      <div className="mt-6 p-4 bg-[#f5f2ec] rounded-lg">
         <p className="text-xs font-medium text-gray-500 mb-2">Akun Demo:</p>
         <div className="text-xs text-gray-600 space-y-1">
           <p>
@@ -292,7 +292,7 @@ function LoginForm() {
 
 function LoginFormFallback() {
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+    <div className="bg-[#fdfbf7] rounded-xl shadow-sm border border-gray-200 p-8">
       <div className="flex items-center justify-center h-64">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>

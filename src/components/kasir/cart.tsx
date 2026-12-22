@@ -40,7 +40,7 @@ export function Cart({
   if (items.length === 0) {
     return (
       <div className="flex h-full flex-col items-center justify-center px-6 py-12">
-        <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-gray-100">
+        <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-[#ece8df]">
           <ShoppingCart className="h-10 w-10 text-gray-300" />
         </div>
         <p className="text-base font-semibold text-gray-600">Keranjang masih kosong</p>
@@ -55,7 +55,7 @@ export function Cart({
 
   return (
     <div>
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-200 bg-white/95 px-4 py-2 text-xs text-gray-500 backdrop-blur">
+      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-200 bg-[#fdfbf7]/95 px-4 py-2 text-xs text-gray-500 backdrop-blur">
         <span className="font-medium">Daftar belanja</span>
         <span className="tabular-nums">
           {items.length} jenis · {totalQty} qty
@@ -198,7 +198,7 @@ function CartItemRow({
     <div
       className={cn(
         'px-4 py-2 transition-colors',
-        isOverStock ? 'bg-red-50/70 hover:bg-red-50' : 'hover:bg-gray-50'
+        isOverStock ? 'bg-red-50/70 hover:bg-red-50' : 'hover:bg-[#f5f2ec]'
       )}
     >
       {/* Item Header */}
@@ -266,7 +266,7 @@ function CartItemRow({
             type="button"
             className={cn(
               'flex min-h-9 items-center gap-1 rounded-md px-2.5 py-1.5 text-sm font-medium text-gray-700 transition-colors sm:min-h-0',
-              hasMultipleUnits ? 'cursor-pointer bg-gray-100 hover:bg-gray-200' : 'cursor-default bg-gray-100'
+              hasMultipleUnits ? 'cursor-pointer bg-[#ece8df] hover:bg-gray-200' : 'cursor-default bg-[#ece8df]'
             )}
             onClick={() => hasMultipleUnits && setIsUnitDropdownOpen(!isUnitDropdownOpen)}
             disabled={!hasMultipleUnits}
@@ -280,7 +280,7 @@ function CartItemRow({
           </button>
 
           {isUnitDropdownOpen && hasMultipleUnits && (
-            <div className="absolute left-0 top-full z-20 mt-1 w-56 animate-fade-in rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
+            <div className="absolute left-0 top-full z-20 mt-1 w-56 animate-fade-in rounded-lg border border-gray-200 bg-[#fdfbf7] py-1 shadow-lg">
               <div className="border-b border-gray-100 px-3 py-1.5">
                 <p className="text-xs font-medium text-gray-500">Pilih Satuan</p>
               </div>
@@ -294,7 +294,7 @@ function CartItemRow({
                     type="button"
                     onClick={() => handleSelectUnit(unit)}
                     className={cn(
-                      'flex w-full items-center justify-between px-3 py-2 text-sm transition-colors hover:bg-gray-50',
+                      'flex w-full items-center justify-between px-3 py-2 text-sm transition-colors hover:bg-[#f5f2ec]',
                       isSelected && 'bg-primary/5'
                     )}
                   >
@@ -353,7 +353,7 @@ function CartItemRow({
           </button>
 
           {isLevelDropdownOpen && (
-            <div className="absolute left-0 top-full z-20 mt-1 w-48 animate-fade-in rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
+            <div className="absolute left-0 top-full z-20 mt-1 w-48 animate-fade-in rounded-lg border border-gray-200 bg-[#fdfbf7] py-1 shadow-lg">
               <div className="border-b border-gray-100 px-3 py-1.5">
                 <p className="text-xs font-medium text-gray-500">Tingkat Harga Item Ini</p>
               </div>
@@ -373,7 +373,7 @@ function CartItemRow({
                       setIsLevelDropdownOpen(false);
                     }}
                     className={cn(
-                      'flex w-full items-center justify-between px-3 py-2 text-sm transition-colors hover:bg-gray-50',
+                      'flex w-full items-center justify-between px-3 py-2 text-sm transition-colors hover:bg-[#f5f2ec]',
                       isSelected && 'bg-primary/5'
                     )}
                   >
@@ -409,7 +409,7 @@ function CartItemRow({
           <button
             type="button"
             onClick={() => onUpdateQuantity(item.id, item.jumlah - 1)}
-            className="flex h-10 w-10 items-center justify-center text-gray-600 transition-colors hover:bg-gray-100 active:bg-gray-200 sm:h-9 sm:w-9"
+            className="flex h-10 w-10 items-center justify-center text-gray-600 transition-colors hover:bg-[#ece8df] active:bg-gray-200 sm:h-9 sm:w-9"
             aria-label="Kurangi jumlah"
           >
             <Minus className="h-4 w-4" />
@@ -435,7 +435,7 @@ function CartItemRow({
             type="button"
             onClick={() => onUpdateQuantity(item.id, item.jumlah + 1)}
             disabled={remainingQty !== undefined && remainingQty <= 0}
-            className="flex h-10 w-10 items-center justify-center text-gray-600 transition-colors hover:bg-gray-100 active:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-30 sm:h-9 sm:w-9"
+            className="flex h-10 w-10 items-center justify-center text-gray-600 transition-colors hover:bg-[#ece8df] active:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-30 sm:h-9 sm:w-9"
             aria-label="Tambah jumlah"
           >
             <Plus className="h-4 w-4" />

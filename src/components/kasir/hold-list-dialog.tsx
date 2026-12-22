@@ -44,20 +44,20 @@ export function HoldListDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto">
       <div className="fixed inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative flex w-full max-w-lg max-h-[85vh] flex-col overflow-hidden rounded-xl bg-white shadow-xl">
+      <div className="relative flex w-full max-w-lg max-h-[85vh] flex-col overflow-hidden rounded-xl bg-[#fdfbf7] shadow-xl">
         {/* Header */}
         <div className="flex shrink-0 items-center justify-between border-b border-gray-200 px-5 py-4">
           <div className="flex items-center gap-2">
             <Clock className="h-5 w-5 text-primary" />
             <h3 className="text-lg font-semibold text-gray-900">Transaksi Tertahan</h3>
-            <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
+            <span className="rounded-full bg-[#ece8df] px-2 py-0.5 text-xs font-medium text-gray-600">
               {heldTransactions.length}
             </span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            className="rounded-lg p-2 text-gray-400 hover:bg-[#ece8df] hover:text-gray-600"
           >
             <X className="h-5 w-5" />
           </button>
@@ -93,7 +93,7 @@ export function HoldListDialog({
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
                           disabled={isDeleting}
-                          className="flex-1 rounded-lg bg-gray-100 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 disabled:opacity-50"
+                          className="flex-1 rounded-lg bg-[#ece8df] px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 disabled:opacity-50"
                         >
                           Batal
                         </button>
@@ -148,7 +148,7 @@ export function HoldListDialog({
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(trx.id)}
-                          className="flex items-center justify-center gap-1.5 rounded-lg bg-gray-100 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50"
+                          className="flex items-center justify-center gap-1.5 rounded-lg bg-[#ece8df] px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50"
                         >
                           <Trash2 className="h-4 w-4" />
                           Hapus

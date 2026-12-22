@@ -10,9 +10,9 @@ export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivEl
  */
 export function TableSkeleton({ rows = 6, className }: { rows?: number; className?: string }) {
   return (
-    <div className={cn('bg-white rounded-lg border border-gray-200 overflow-hidden', className)} aria-hidden="true">
+    <div className={cn('bg-[#fdfbf7] rounded-lg border border-gray-200 overflow-hidden', className)} aria-hidden="true">
       {/* Header */}
-      <div className="bg-gray-50 border-b border-gray-200 px-4 py-3">
+      <div className="bg-[#f5f2ec] border-b border-gray-200 px-4 py-3">
         <div className="flex gap-4">
           <Skeleton className="h-3 w-1/4" />
           <Skeleton className="h-3 w-1/6" />

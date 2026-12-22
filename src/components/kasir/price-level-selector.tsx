@@ -25,7 +25,7 @@ export function PriceLevelSelector({
   // F2 sebelumnya dipakai dua kali (fokus pencarian + ganti ke harga Grosir) sehingga
   // kasir bisa mengubah harga tanpa sadar. Ganti tingkatan harga cukup via klik.
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-1.5 shadow-sm sm:p-2">
+    <div className="rounded-lg border border-gray-200 bg-[#fdfbf7] p-1.5 shadow-sm sm:p-2">
       <div className="mb-1 flex items-center justify-between px-0.5">
         <h3 className="text-[11px] font-medium uppercase tracking-wide text-gray-500 sm:text-xs sm:normal-case sm:tracking-normal sm:text-gray-700">
           Tingkatan Harga
@@ -53,7 +53,7 @@ export function PriceLevelSelector({
                 'focus:outline-none focus:ring-2 focus:ring-offset-1',
                 isActive
                   ? 'text-white shadow-sm'
-                  : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300',
+                  : 'border-gray-200 bg-[#fdfbf7] text-gray-700 hover:border-gray-300',
                 disabled && 'cursor-not-allowed opacity-50'
               )}
               style={

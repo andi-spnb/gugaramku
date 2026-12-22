@@ -161,7 +161,7 @@ export function PengaturanHargaTab() {
       )}
 
       {canAdd && showAddForm && (
-        <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+        <div className="rounded-lg border border-gray-200 bg-[#f5f2ec] p-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
             <div className="w-full sm:w-24">
               <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-500">
@@ -206,7 +206,7 @@ export function PengaturanHargaTab() {
               <button
                 type="button"
                 onClick={() => setShowAddForm(false)}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-gray-300 px-3 text-sm font-medium text-gray-600 hover:bg-gray-100"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-gray-300 px-3 text-sm font-medium text-gray-600 hover:bg-[#ece8df]"
               >
                 <Trash2 className="h-4 w-4" />
                 Batal
