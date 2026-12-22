@@ -1,16 +1,14 @@
 'use client';
 
-import { Trash2, Tag, Clock, CreditCard } from 'lucide-react';
+import { Trash2, Clock, CreditCard } from 'lucide-react';
 import { cn, formatRupiah } from '@/lib/utils';
 
 interface CartSummaryProps {
   subtotal: number;
-  diskon: number;
   total: number;
   itemCount: number;
   onClearCart: () => void;
   onCheckout: () => void;
-  onEditTotalDiscount: () => void;
   onHold?: () => void;
   heldCount?: number;
   onShowHeld?: () => void;
@@ -18,12 +16,10 @@ interface CartSummaryProps {
 
 export function CartSummary({
   subtotal,
-  diskon,
   total,
   itemCount,
   onClearCart,
   onCheckout,
-  onEditTotalDiscount,
   onHold,
   heldCount = 0,
   onShowHeld,
@@ -59,29 +55,6 @@ export function CartSummary({
           <span className="font-semibold text-gray-900 tabular-nums">{formatRupiah(subtotal)}</span>
         </div>
 
-        {/* Diskon Total Row */}
-        <div className="flex items-center justify-between text-sm">
-          <button
-            type="button"
-            onClick={onEditTotalDiscount}
-            disabled={isCartEmpty}
-            className={cn(
-              'flex min-h-10 items-center gap-1.5 text-sm transition-colors',
-              diskon > 0 ? 'text-green-600 hover:text-green-700' : 'text-gray-600 hover:text-primary',
-              isCartEmpty && 'cursor-not-allowed opacity-50'
-            )}
-          >
-            <Tag className="h-3.5 w-3.5" />
-            <span className="underline decoration-dotted underline-offset-2">
-              {diskon > 0 ? 'Diskon Total' : 'Tambah Diskon'}
-            </span>
-          </button>
-          {diskon > 0 ? (
-            <span className="font-semibold text-green-600 tabular-nums">-{formatRupiah(diskon)}</span>
-          ) : (
-            <span className="hidden text-xs text-gray-400 sm:inline">Opsional</span>
-          )}
-        </div>
       </div>
 
       {/* Total: besar supaya terbaca dari jarak kasir */}

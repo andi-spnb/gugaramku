@@ -10,10 +10,6 @@ import { CartDrawer, CartTriggerButton } from '@/components/kasir/cart-drawer';
 import { PaymentDialog } from '@/components/kasir/payment-dialog';
 import { QuickSaleDialog } from '@/components/kasir/quick-sale-dialog';
 import type { QuickSaleItem } from '@/components/kasir/quick-sale-dialog';
-import { ItemDiscountDialog } from '@/components/kasir/item-discount-dialog';
-import type { ItemDiscountData } from '@/components/kasir/item-discount-dialog';
-import { TotalDiscountDialog } from '@/components/kasir/total-discount-dialog';
-import type { TotalDiscountData } from '@/components/kasir/total-discount-dialog';
 import { HoldListDialog } from '@/components/kasir/hold-list-dialog';
 import {
   enqueueTransaction,
@@ -62,9 +58,6 @@ export function KasirPage() {
   const [diskonTotal, setDiskonTotal] = useState(0);
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
   const [isQuickSaleOpen, setIsQuickSaleOpen] = useState(false);
-  const [isItemDiscountOpen, setIsItemDiscountOpen] = useState(false);
-  const [selectedItemForDiscount, setSelectedItemForDiscount] = useState<CartItem | null>(null);
-  const [isTotalDiscountOpen, setIsTotalDiscountOpen] = useState(false);
 
   // Produk yang sedang dipilih: tampilkan dialog satuan sebelum masuk keranjang
   const [productForUnit, setProductForUnit] = useState<ProdukWithDetails | null>(null);
@@ -639,65 +632,7 @@ export function KasirPage() {
   }, []);
 
   // Open item discount dialog
-  const handleEditDiscount = useCallback((item: CartItem) => {
-    setSelectedItemForDiscount(item);
-    setIsItemDiscountOpen(true);
-  }, []);
-
-  // Apply item discount
-  const handleApplyItemDiscount = useCallback(
-    (discountData: ItemDiscountData) => {
-      if (!selectedItemForDiscount) return;
-
-      setCartItems((prevItems) =>
-        prevItems.map((item) => {
-          if (item.id !== selectedItemForDiscount.id) return item;
-          const subtotalBeforeDiscount = item.hargaJual * item.jumlah;
-          const newDiskon = Math.min(discountData.calculatedDiscount, subtotalBeforeDiscount);
-          return {
-            ...item,
-            diskon: newDiskon,
-            subtotal: subtotalBeforeDiscount - newDiskon,
-          };
-        })
-      );
-
-      const nama = selectedItemForDiscount.nama;
-      setIsItemDiscountOpen(false);
-      setSelectedItemForDiscount(null);
-
-      toast.success(
-        discountData.calculatedDiscount > 0 ? `Diskon diterapkan pada ${nama}` : `Diskon dihapus dari ${nama}`,
-        { duration: 1500 }
-      );
-    },
-    [selectedItemForDiscount]
-  );
-
-  // Apply total discount (dibatasi subtotal agar total tidak negatif)
-  const handleApplyTotalDiscount = useCallback(
-    (discountData: TotalDiscountData) => {
-      const capped = Math.min(discountData.calculatedDiscount, subtotal);
-      let finalDiscount = capped;
-      // Jangan sampai diskon total + diskon item melebihi subtotal
-      const maxTotalDiscount = subtotal;
-      if (finalDiscount > maxTotalDiscount) finalDiscount = maxTotalDiscount;
-
-      setDiskonTotal(finalDiscount);
-      setIsTotalDiscountOpen(false);
-
-      if (finalDiscount < discountData.calculatedDiscount) {
-        toast.warning('Diskon total dibatasi sesuai subtotal', { duration: 2000 });
-      } else if (discountData.calculatedDiscount > 0) {
-        toast.success('Diskon total diterapkan', { duration: 1500 });
-      } else {
-        toast.info('Diskon total dihapus', { duration: 1500 });
-      }
-    },
-    [subtotal]
-  );
-
-  /**
+    /**
    * Susun struk sementara dari entri antrean offline. Dipakai saat transaksi
    * baru tersimpan lokal maupun saat kasir mencetak ulang dari daftar antrean.
    */
@@ -1278,7 +1213,6 @@ export function KasirPage() {
           priceLevelName={activeLevel?.nama || 'Eceran'}
           priceLevelColor={activeLevel?.warna || '#3498db'}
           subtotal={subtotal}
-          diskon={diskonTotal}
           total={total}
           getMaxQty={getMaxQty}
           pendingOfflineCount={pendingOffline.length}
@@ -1288,7 +1222,6 @@ export function KasirPage() {
           onUpdateQuantity={handleUpdateQuantity}
           onRemoveItem={handleRemoveItem}
           onChangeUnit={handleChangeUnit}
-          onEditDiscount={handleEditDiscount}
           onChangeItemPriceLevel={handleItemPriceLevelChange}
           priceLevels={priceLevels}
           onClearCart={handleClearCart}
@@ -1296,7 +1229,6 @@ export function KasirPage() {
             if (cartItems.length === 0) return;
             setIsPaymentOpen(true);
           }}
-          onEditTotalDiscount={() => setIsTotalDiscountOpen(true)}
           onHold={handleHoldTransaction}
           onShowHeld={() => setIsHoldListOpen(true)}
           onRetryPending={handleRetryPending}
@@ -1341,27 +1273,8 @@ export function KasirPage() {
       />
 
       {/* Item Discount Dialog */}
-      <ItemDiscountDialog
-        open={isItemDiscountOpen}
-        onClose={() => {
-          setIsItemDiscountOpen(false);
-          setSelectedItemForDiscount(null);
-        }}
-        onConfirm={handleApplyItemDiscount}
-        itemName={selectedItemForDiscount?.nama || ''}
-        itemPrice={selectedItemForDiscount?.hargaJual || 0}
-        itemQuantity={selectedItemForDiscount?.jumlah || 0}
-        currentDiscount={selectedItemForDiscount?.diskon || 0}
-      />
 
       {/* Total Discount Dialog */}
-      <TotalDiscountDialog
-        open={isTotalDiscountOpen}
-        onClose={() => setIsTotalDiscountOpen(false)}
-        onConfirm={handleApplyTotalDiscount}
-        subtotal={subtotal}
-        currentDiscount={diskonTotal}
-      />
 
       {/* Confirm Price Level Change Dialog */}
       <ConfirmDialog

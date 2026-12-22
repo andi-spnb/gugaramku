@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { ShoppingCart, Minus, Plus, Trash2, ChevronDown, Check, Tag, AlertTriangle } from 'lucide-react';
+import { ShoppingCart, Minus, Plus, Trash2, ChevronDown, Check, AlertTriangle } from 'lucide-react';
 import { cn, formatRupiah } from '@/lib/utils';
 import { getH2Price } from '@/lib/constants/price-levels';
 import type { CartItem, CartItemUnit } from '@/types';
@@ -19,7 +19,6 @@ interface CartProps {
   onUpdateQuantity: (itemId: string, newQuantity: number) => void;
   onRemoveItem: (itemId: string) => void;
   onChangeUnit: (itemId: string, newUnit: CartItemUnit) => void;
-  onEditDiscount: (item: CartItem) => void;
   /** Ganti tingkat harga untuk SATU item saja */
   onChangeItemPriceLevel: (itemId: string, tingkat: number) => void;
   /** Batas stok dalam satuan item (qty dasar / konversi). undefined = tanpa batas (quick sale). */
@@ -33,7 +32,6 @@ export function Cart({
   onUpdateQuantity,
   onRemoveItem,
   onChangeUnit,
-  onEditDiscount,
   onChangeItemPriceLevel,
   getMaxQty,
 }: CartProps) {
@@ -73,7 +71,6 @@ export function Cart({
             onUpdateQuantity={onUpdateQuantity}
             onRemoveItem={onRemoveItem}
             onChangeUnit={onChangeUnit}
-            onEditDiscount={onEditDiscount}
             onChangeItemPriceLevel={onChangeItemPriceLevel}
           />
         ))}
@@ -91,7 +88,6 @@ interface CartItemRowProps {
   onUpdateQuantity: (itemId: string, newQuantity: number) => void;
   onRemoveItem: (itemId: string) => void;
   onChangeUnit: (itemId: string, newUnit: CartItemUnit) => void;
-  onEditDiscount: (item: CartItem) => void;
   onChangeItemPriceLevel: (itemId: string, tingkat: number) => void;
 }
 
@@ -104,7 +100,6 @@ function CartItemRow({
   onUpdateQuantity,
   onRemoveItem,
   onChangeUnit,
-  onEditDiscount,
   onChangeItemPriceLevel,
 }: CartItemRowProps) {
   const [isUnitDropdownOpen, setIsUnitDropdownOpen] = useState(false);
@@ -169,7 +164,6 @@ function CartItemRow({
   };
 
   const hasMultipleUnits = item.availableUnits && item.availableUnits.length > 1;
-  const subtotalBeforeDiscount = item.hargaJual * item.jumlah;
 
   // Status stok: berapa lagi yang masih bisa ditambahkan dalam satuan item ini
   const remainingQty = maxQty === undefined ? undefined : maxQty - item.jumlah;
@@ -232,20 +226,6 @@ function CartItemRow({
           )}
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <button
-            type="button"
-            onClick={() => onEditDiscount(item)}
-            className={cn(
-              'flex h-9 w-9 items-center justify-center rounded-lg transition-colors sm:h-8 sm:w-8',
-              item.diskon > 0
-                ? 'bg-green-50 text-green-600 hover:bg-green-100'
-                : 'text-gray-400 hover:bg-primary/10 hover:text-primary'
-            )}
-            title="Tambah/Edit Diskon"
-            aria-label={`Diskon ${item.nama}`}
-          >
-            <Tag className="h-4 w-4" />
-          </button>
           <button
             type="button"
             onClick={() => onRemoveItem(item.id)}
@@ -453,21 +433,6 @@ function CartItemRow({
         </div>
       </div>
 
-      {/* Discount (if any) */}
-      {item.diskon > 0 && (
-        <div className="ml-8 mt-2 flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => onEditDiscount(item)}
-            className="rounded bg-green-50 px-2 py-0.5 text-xs text-green-600 transition-colors hover:bg-green-100"
-          >
-            Diskon: -{formatRupiah(item.diskon)}
-          </button>
-          <span className="text-xs text-gray-400 tabular-nums line-through">
-            {formatRupiah(subtotalBeforeDiscount)}
-          </span>
-        </div>
-      )}
     </div>
   );
 }

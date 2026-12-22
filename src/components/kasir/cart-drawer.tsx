@@ -26,7 +26,6 @@ interface CartDrawerProps {
   priceLevelName: string;
   priceLevelColor: string;
   subtotal: number;
-  diskon: number;
   total: number;
   getMaxQty: (item: CartItem) => number | undefined;
   pendingOfflineCount: number;
@@ -36,12 +35,10 @@ interface CartDrawerProps {
   onUpdateQuantity: (itemId: string, newQuantity: number) => void;
   onRemoveItem: (itemId: string) => void;
   onChangeUnit: (itemId: string, newUnit: CartItemUnit) => void;
-  onEditDiscount: (item: CartItem) => void;
   onChangeItemPriceLevel: (itemId: string, tingkat: number) => void;
   priceLevels: PriceLevelOption[];
   onClearCart: () => void;
   onCheckout: () => void;
-  onEditTotalDiscount: () => void;
   onHold: () => void;
   onShowHeld: () => void;
   onRetryPending: () => void;
@@ -63,7 +60,6 @@ export function CartDrawer({
   priceLevelName,
   priceLevelColor,
   subtotal,
-  diskon,
   total,
   getMaxQty,
   pendingOfflineCount,
@@ -73,12 +69,10 @@ export function CartDrawer({
   onUpdateQuantity,
   onRemoveItem,
   onChangeUnit,
-  onEditDiscount,
   onChangeItemPriceLevel,
   priceLevels,
   onClearCart,
   onCheckout,
-  onEditTotalDiscount,
   onHold,
   onShowHeld,
   onRetryPending,
@@ -269,8 +263,7 @@ export function CartDrawer({
               onUpdateQuantity={onUpdateQuantity}
               onRemoveItem={onRemoveItem}
               onChangeUnit={onChangeUnit}
-              onEditDiscount={onEditDiscount}
-              onChangeItemPriceLevel={onChangeItemPriceLevel}
+                onChangeItemPriceLevel={onChangeItemPriceLevel}
             />
           )}
         </div>
@@ -291,12 +284,10 @@ export function CartDrawer({
         <div className="shrink-0">
           <CartSummary
             subtotal={subtotal}
-            diskon={diskon}
             total={total}
             itemCount={items.length}
             onClearCart={onClearCart}
             onCheckout={onCheckout}
-            onEditTotalDiscount={onEditTotalDiscount}
             onHold={onHold}
             heldCount={heldCount}
             onShowHeld={onShowHeld}
