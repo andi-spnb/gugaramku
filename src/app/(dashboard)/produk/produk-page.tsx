@@ -84,7 +84,7 @@ export function ProdukPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-gray-900">Produk</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-base text-gray-600 mt-1">
             Kelola data produk, satuan, dan harga
           </p>
         </div>
@@ -140,7 +140,7 @@ export function ProdukPage() {
             </div>
 
             {/* Show Inactive Toggle */}
-            <label className="flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-gray-300 px-3 text-xs text-gray-600">
+            <label className="flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-gray-300 px-3 text-sm text-gray-700">
               <input
                 type="checkbox"
                 checked={showInactive}
@@ -155,7 +155,7 @@ export function ProdukPage() {
           </div>
 
           {!isLoading && data?.meta && (
-            <p className="text-xs text-gray-500">
+            <p className="text-sm text-gray-600">
               {data.meta.total} produk{search ? ` cocok dengan "${search}"` : ' terdaftar'}
             </p>
           )}

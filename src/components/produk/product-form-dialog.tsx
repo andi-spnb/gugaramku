@@ -111,7 +111,7 @@ function ProfitIndicator({
   fallbackLabel?: string;
 }) {
   if (isFallback) {
-    return <span className="text-[11px] text-gray-400">{fallbackLabel ?? '-'}</span>;
+    return <span className="text-xs text-gray-600">{fallbackLabel ?? '-'}</span>;
   }
 
   if (!price || !cost) {
@@ -124,7 +124,7 @@ function ProfitIndicator({
   if (margin < 0) {
     return (
       <span
-        className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-red-600"
+        className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-medium text-red-600"
         title={`Harga jual di bawah modal (${formatRupiah(cost)})`}
       >
         <X className="h-3 w-3 shrink-0" /> Rugi {formatRupiah(Math.abs(margin))} ({percent}%)
@@ -134,7 +134,7 @@ function ProfitIndicator({
 
   return (
     <span
-      className="whitespace-nowrap text-[11px] font-medium text-green-700"
+      className="whitespace-nowrap text-xs font-medium text-green-700"
       title={`Untung ${formatRupiah(margin)} dari modal ${formatRupiah(cost)}`}
     >
       Untung {formatRupiah(margin)} ({percent}%)
@@ -591,7 +591,7 @@ export function ProductFormDialog({
             <h2 className="truncate text-base font-semibold text-gray-900 sm:text-lg">
               {isEdit ? 'Edit Produk' : duplicateFrom ? 'Salin Produk' : 'Tambah Produk Baru'}
             </h2>
-            <p className="mt-0.5 text-xs text-gray-500">
+            <p className="mt-0.5 text-sm text-gray-600">
               Kolom bertanda <span className="text-red-500">*</span> wajib diisi
             </p>
           </div>
@@ -676,7 +676,7 @@ export function ProductFormDialog({
                     {barcodeError}
                   </p>
                 ) : (
-                  <p className="mt-1 text-xs text-gray-400">
+                  <p className="mt-1 text-sm text-gray-600">
                     Kosongkan jika tanpa barcode, atau tekan ikon tongkat untuk membuat barcode internal
                   </p>
                 )}
@@ -730,7 +730,7 @@ export function ProductFormDialog({
                     placeholder="Kosongkan bila belum ada stok"
                     className={inputClass}
                   />
-                  <p className="mt-1 text-xs text-gray-400">
+                  <p className="mt-1 text-sm text-gray-600">
                     Kosong/0 = stok tidak terbatas: kasir tetap bisa jual, dan stok
                     mulai dipantau setelah Anda input stok pertama kali (stok awal/opname).
                   </p>
@@ -756,7 +756,7 @@ export function ProductFormDialog({
                   <p className="text-sm font-semibold text-gray-900">
                     Satuan &amp; Harga Jual <span className="text-red-500">*</span>
                   </p>
-                  <p className="mt-0.5 text-xs text-gray-500">
+                  <p className="mt-0.5 text-sm text-gray-600">
                     Satu produk bisa punya beberapa satuan (contoh: kg dan gram)
                   </p>
                 </div>
@@ -783,7 +783,7 @@ export function ProductFormDialog({
                       {/* Baris 1: nama satuan, konversi, default, hapus */}
                       <div className="grid grid-cols-2 gap-2 sm:grid-cols-12 sm:items-end">
                         <div className="col-span-2 sm:col-span-5">
-                          <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">
                             Nama satuan <span className="text-red-500">*</span>
                           </label>
                           <input
@@ -796,7 +796,7 @@ export function ProductFormDialog({
                         </div>
 
                         <div className="sm:col-span-2">
-                          <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">
                             Konversi
                           </label>
                           <input
@@ -813,7 +813,7 @@ export function ProductFormDialog({
                         </div>
 
                         <div className="sm:col-span-3">
-                          <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">
                             Satuan default kasir
                           </label>
                           <label
@@ -867,7 +867,7 @@ export function ProductFormDialog({
                       {/* Baris 2: modal satuan + tingkatan harga (jumlah mengikuti pengaturan) */}
                       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
                         <div>
-                          <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">
                             Harga Modal <span className="text-red-500">*</span>
                           </label>
                           <PriceInput
@@ -876,7 +876,7 @@ export function ProductFormDialog({
                             ariaLabel={`Harga modal ${s.namaSatuan || 'satuan'}`}
                             className="w-full rounded-lg border border-gray-300 px-2 py-2.5 text-right text-sm tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                           />
-                          <p className="mt-1 text-[11px] text-gray-400">
+                          <p className="mt-1 text-xs text-gray-600">
                             beli per {s.namaSatuan || 'satuan'}
                           </p>
                         </div>
@@ -903,7 +903,7 @@ export function ProductFormDialog({
 
                           return (
                             <div key={level.tingkat}>
-                              <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">
                                 {level.nama}
                                 {tingkatNum === 1 ? (
                                   <span className="text-red-500"> *</span>
@@ -947,7 +947,7 @@ export function ProductFormDialog({
                                   Kosong = fallback ke H2 Normal. */}
                               {tingkatNum === 2 && (
                                 <>
-                                  <label className="mt-2 mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                                  <label className="mt-2 mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">
                                     H2 Grosir
                                     <span className="ml-1 font-normal normal-case text-gray-400">
                                       (5 pcs ke atas, opsional)
@@ -982,7 +982,7 @@ export function ProductFormDialog({
 
                       {/* Penjelasan konversi dalam bahasa awam */}
                       {s.konversi > 1 && baseSatuanName && (
-                        <p className="mt-2 text-[11px] text-gray-500">
+                        <p className="mt-2 text-xs text-gray-600">
                           1 {s.namaSatuan || 'satuan'} = {formatAngka(s.konversi)}{' '}
                           {baseSatuanName}, jadi stok otomatis dihitung ulang.
                         </p>
@@ -992,7 +992,7 @@ export function ProductFormDialog({
                 })}
               </div>
 
-              <div className="mt-3 flex items-start gap-2 rounded-lg bg-blue-50 p-3 text-xs text-blue-800">
+              <div className="mt-3 flex items-start gap-2 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">
                 <Info className="mt-0.5 h-4 w-4 shrink-0" />
                 <p>
                   Satuan dengan <strong>konversi 1</strong> menjadi satuan dasar. Contoh: jual per

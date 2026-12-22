@@ -55,6 +55,12 @@
 }
 
 @layer base {
+  /* Font dasar sedikit lebih besar agar mudah dibaca customer (usia 50+).
+     Semua ukuran text-sm/text-xs Tailwind ikut naik proporsional. */
+  html {
+    font-size: 17.5px;
+  }
+
   * {
     @apply border-border;
   }

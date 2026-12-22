@@ -46,28 +46,28 @@ export function ProductTable({
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-200 bg-[#f5f2ec]">
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-left text-sm font-semibold uppercase tracking-wider text-gray-700">
                   Produk
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-left text-sm font-semibold uppercase tracking-wider text-gray-700">
                   Kategori
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-left text-sm font-semibold uppercase tracking-wider text-gray-700">
                   Satuan
                 </th>
-                <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-right text-sm font-semibold uppercase tracking-wider text-gray-700">
                   Harga Modal
                 </th>
-                <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-right text-sm font-semibold uppercase tracking-wider text-gray-700">
                   H1 (Eceran)
                 </th>
-                <th className="px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-center text-sm font-semibold uppercase tracking-wider text-gray-700">
                   Stok
                 </th>
-                <th className="px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-center text-sm font-semibold uppercase tracking-wider text-gray-700">
                   Status
                 </th>
-                <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-right text-sm font-semibold uppercase tracking-wider text-gray-700">
                   Aksi
                 </th>
               </tr>
@@ -115,7 +115,7 @@ function TotalStokBadge({
     return (
       <span
         className={`inline-flex items-center rounded-full bg-blue-100 font-medium text-blue-700 ${
-          compact ? 'px-2 py-0.5 text-[11px]' : 'px-2 py-1 text-xs'
+          compact ? 'px-2 py-0.5 text-sm' : 'px-2 py-1 text-sm'
         }`}
         title="Stok tidak terbatas: belum ada input stok awal. Kasir tetap bisa menjual."
       >
@@ -126,7 +126,7 @@ function TotalStokBadge({
   return (
     <span
       className={`inline-flex items-center rounded-full font-medium ${
-        compact ? 'px-2 py-0.5 text-[11px]' : 'px-2 py-1 text-xs'
+        compact ? 'px-2 py-0.5 text-sm' : 'px-2 py-1 text-sm'
       } ${
         total <= 0
           ? 'bg-red-100 text-red-700'
@@ -185,14 +185,14 @@ function ProductCard({
 
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <p className="truncate text-sm font-semibold text-gray-900">{product.nama}</p>
+          <p className="truncate text-base font-semibold text-gray-900">{product.nama}</p>
           <span className="flex-shrink-0 text-sm font-bold tabular-nums text-gray-900">
             {defaultSatuan ? formatRupiah(Number(defaultSatuan.harga1)) : '-'}
           </span>
         </div>
 
         <div className="mt-0.5 flex items-center justify-between gap-2">
-          <p className="truncate text-xs text-gray-500">
+          <p className="truncate text-sm text-gray-600">
             {product.kategori?.nama || 'Tanpa kategori'}
             {defaultSatuan ? ` · per ${defaultSatuan.namaSatuan}` : ''}
           </p>
@@ -206,10 +206,10 @@ function ProductCard({
 
         <div className="mt-1 flex items-center gap-2">
           {product.barcode && (
-            <span className="truncate font-mono text-[11px] text-gray-400">{product.barcode}</span>
+            <span className="truncate font-mono text-sm text-gray-600">{product.barcode}</span>
           )}
           {!product.isActive && (
-            <span className="inline-flex items-center gap-1 text-[11px] text-gray-400">
+            <span className="inline-flex items-center gap-1 text-sm text-gray-600">
               <EyeOff className="h-3 w-3" /> Nonaktif
             </span>
           )}
@@ -286,7 +286,7 @@ function ProductRow({
     <tr
       onClick={readOnly ? undefined : () => onEdit(product)}
       className={`transition-colors ${
-        readOnly ? '' : 'cursor-pointer hover:bg-primary/5'
+        readOnly ? '' : 'cursor-pointer hover:bg-[#ece8df]/60'
       } ${!product.isActive ? 'opacity-60' : ''}`}
       title={readOnly ? undefined : 'Klik untuk edit produk'}
     >
@@ -298,16 +298,16 @@ function ProductRow({
             </span>
           </div>
           <div className="min-w-0">
-            <p className="truncate font-medium text-gray-900">{product.nama}</p>
+            <p className="truncate text-base font-semibold text-gray-900">{product.nama}</p>
             {product.barcode && (
-              <p className="font-mono text-xs text-gray-500">{product.barcode}</p>
+              <p className="font-mono text-sm text-gray-600">{product.barcode}</p>
             )}
           </div>
         </div>
       </td>
 
       <td className="px-4 py-3">
-        <span className="text-sm text-gray-600">{product.kategori?.nama || '-'}</span>
+        <span className="text-base text-gray-700">{product.kategori?.nama || '-'}</span>
       </td>
 
       <td className="px-4 py-3">
@@ -315,7 +315,7 @@ function ProductRow({
           {product.produkSatuan?.map((satuan) => (
             <span
               key={satuan.id}
-              className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-medium ${
+              className={`inline-flex items-center rounded px-2 py-0.5 text-sm font-semibold ${
                 satuan.isDefault ? 'bg-primary/10 text-primary' : 'bg-[#ece8df] text-gray-600'
               }`}
             >
@@ -329,13 +329,13 @@ function ProductRow({
       </td>
 
       <td className="px-4 py-3 text-right">
-        <span className="text-sm tabular-nums text-gray-600">
+        <span className="text-base tabular-nums text-gray-700">
           {formatRupiah(Number(product.hargaModal))}
         </span>
       </td>
 
       <td className="px-4 py-3 text-right">
-        <span className="text-sm font-medium tabular-nums text-gray-900">
+        <span className="text-base font-semibold tabular-nums text-gray-900">
           {defaultSatuan ? formatRupiah(Number(defaultSatuan.harga1)) : '-'}
         </span>
         {defaultSatuan && (
