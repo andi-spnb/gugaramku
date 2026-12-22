@@ -199,7 +199,7 @@ export function CartDrawer({
               </button>
             </div>
 
-            <ul className="mt-2 max-h-32 space-y-1 overflow-y-auto">
+            <ul className="mt-2 max-h-48 space-y-1 overflow-y-auto">
               {pendingOfflineItems.map((pending) => (
                 <li
                   key={pending.id ?? pending.createdAt}

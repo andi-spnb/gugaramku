@@ -48,25 +48,21 @@ export function CartSummary({
         </button>
       )}
 
-      {/* Summary */}
-      <div className="space-y-2 px-4 pb-2 pt-3">
-        <div className="flex justify-between text-sm">
-          <span className="text-gray-600">Subtotal</span>
-          <span className="font-semibold text-gray-900 tabular-nums">{formatRupiah(subtotal)}</span>
+      {/* Summary ringkas: subtotal & total dalam 1 baris agar daftar item lebih lega */}
+      <div className="flex items-end justify-between px-4 pb-2 pt-2">
+        <div>
+          <p className="text-[11px] leading-tight text-gray-500">
+            Subtotal <span className="font-semibold text-gray-700 tabular-nums">{formatRupiah(subtotal)}</span>
+          </p>
+          <p className="text-xs font-semibold text-gray-700">TOTAL</p>
         </div>
-
-      </div>
-
-      {/* Total: besar supaya terbaca dari jarak kasir */}
-      <div className="mx-4 mb-3 flex items-end justify-between rounded-xl bg-primary/5 px-4 py-2.5">
-        <span className="text-sm font-semibold text-gray-700">TOTAL</span>
-        <span className="text-2xl font-extrabold leading-none text-primary tabular-nums">
+        <span className="text-xl font-extrabold leading-none text-primary tabular-nums">
           {formatRupiah(total)}
         </span>
       </div>
 
       {/* Actions */}
-      <div className="flex gap-2 px-4 pb-4">
+      <div className="flex gap-2 px-4 pb-3">
         <button
           type="button"
           onClick={onClearCart}

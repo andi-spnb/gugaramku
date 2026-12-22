@@ -191,7 +191,7 @@ function CartItemRow({
   return (
     <div
       className={cn(
-        'px-4 py-2 transition-colors',
+        'px-4 py-1.5 transition-colors',
         isOverStock ? 'bg-red-50/70 hover:bg-red-50' : 'hover:bg-[#f5f2ec]'
       )}
     >
@@ -389,7 +389,7 @@ function CartItemRow({
           <button
             type="button"
             onClick={() => onUpdateQuantity(item.id, item.jumlah - 1)}
-            className="flex h-10 w-10 items-center justify-center text-gray-600 transition-colors hover:bg-[#ece8df] active:bg-gray-200 sm:h-9 sm:w-9"
+            className="flex h-10 w-10 items-center justify-center text-gray-600 transition-colors hover:bg-[#ece8df] active:bg-gray-200 sm:h-8 sm:w-8"
             aria-label="Kurangi jumlah"
           >
             <Minus className="h-4 w-4" />
@@ -427,7 +427,7 @@ function CartItemRow({
           <p className="whitespace-nowrap text-[11px] leading-tight text-gray-500 tabular-nums">
             @{formatRupiah(item.hargaJual)} /{item.satuan}
           </p>
-          <p className="whitespace-nowrap text-[15px] font-bold leading-tight text-gray-900 tabular-nums">
+          <p className="whitespace-nowrap text-sm font-bold leading-tight text-gray-900 tabular-nums">
             {formatRupiah(item.subtotal)}
           </p>
         </div>
