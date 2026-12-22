@@ -26,15 +26,6 @@ export function PriceLevelSelector({
   // kasir bisa mengubah harga tanpa sadar. Ganti tingkatan harga cukup via klik.
   return (
     <div className="rounded-lg border border-gray-200 bg-[#fdfbf7] p-1.5 shadow-sm sm:p-2">
-      <div className="mb-1 flex items-center justify-between px-0.5">
-        <h3 className="text-[11px] font-medium uppercase tracking-wide text-gray-500 sm:text-xs sm:normal-case sm:tracking-normal sm:text-gray-700">
-          Tingkatan Harga
-        </h3>
-        <span className="hidden text-[11px] text-gray-400 sm:inline">
-          Harga jual mengikuti tingkat aktif
-        </span>
-      </div>
-
       {/* Mobile: satu baris bisa digeser; Desktop: wrap */}
       <div className="-mx-0.5 flex gap-1.5 overflow-x-auto px-0.5 pb-0.5 sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden">
         {levels.map((level) => {
