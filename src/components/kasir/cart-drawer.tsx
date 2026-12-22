@@ -34,7 +34,6 @@ interface CartDrawerProps {
   heldCount: number;
   onUpdateQuantity: (itemId: string, newQuantity: number) => void;
   onRemoveItem: (itemId: string) => void;
-  onChangeUnit: (itemId: string, newUnit: CartItemUnit) => void;
   onChangeItemPriceLevel: (itemId: string, tingkat: number) => void;
   priceLevels: PriceLevelOption[];
   onClearCart: () => void;
@@ -68,7 +67,6 @@ export function CartDrawer({
   heldCount,
   onUpdateQuantity,
   onRemoveItem,
-  onChangeUnit,
   onChangeItemPriceLevel,
   priceLevels,
   onClearCart,
@@ -262,7 +260,6 @@ export function CartDrawer({
               getMaxQty={getMaxQty}
               onUpdateQuantity={onUpdateQuantity}
               onRemoveItem={onRemoveItem}
-              onChangeUnit={onChangeUnit}
                 onChangeItemPriceLevel={onChangeItemPriceLevel}
             />
           )}

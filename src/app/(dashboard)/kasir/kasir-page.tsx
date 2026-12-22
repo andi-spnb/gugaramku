@@ -542,55 +542,6 @@ export function KasirPage() {
   );
 
   // Change item unit
-  const handleChangeUnit = useCallback(
-    (itemId: string, newUnit: CartItemUnit) => {
-      setCartItems((prevItems) =>
-        prevItems.map((item) => {
-          if (item.id !== itemId) return item;
-
-          // H2: evaluasi grosir berdasarkan qty dasar satuan baru; tingkat lain biasa.
-          const newHarga =
-            tingkatHarga === 2
-              ? getH2Price(newUnit, item.jumlah * (newUnit.konversi || 1))
-              : getPriceByLevel(newUnit, tingkatHarga);
-
-          // Batasi qty dengan stok jika diketahui (stok dalam satuan dasar / konversi baru)
-          let newJumlah = item.jumlah;
-          if (item.stokTersedia !== undefined && item.stokTersedia >= 0) {
-            const reserved = pendingReservedByProduk.get(item.produkId) ?? 0;
-            const stokEfektif = Math.max(0, item.stokTersedia - reserved);
-            const maxQty = Math.floor(stokEfektif / (newUnit.konversi || 1));
-            if (maxQty <= 0) {
-              toast.error(`Stok tidak cukup untuk satuan ${newUnit.namaSatuan}`, { duration: 2000 });
-              return item;
-            }
-            if (newJumlah > maxQty) {
-              toast.warning(`Jumlah disesuaikan ke ${maxQty} ${newUnit.namaSatuan}`, { duration: 2000 });
-              newJumlah = maxQty;
-            }
-          }
-
-          const maxSubtotal = newJumlah * newHarga;
-          const newDiskon = Math.min(item.diskon, maxSubtotal);
-
-          return {
-            ...item,
-            produkSatuanId: newUnit.id,
-            satuan: newUnit.namaSatuan,
-            konversi: newUnit.konversi,
-            // Modal ikut satuan baru (modal per satuan, bukan modal dasar).
-            hargaModal: newUnit.hargaModal,
-            hargaJual: newHarga,
-            jumlah: newJumlah,
-            diskon: newDiskon,
-            subtotal: maxSubtotal - newDiskon,
-          };
-        })
-      );
-    },
-    [tingkatHarga]
-  );
-
   // Clear cart (konfirmasi bila ada isi berharga)
   const doClearCart = useCallback(() => {
     setCartItems([]);
@@ -1221,7 +1172,6 @@ export function KasirPage() {
           heldCount={heldTransactions.length}
           onUpdateQuantity={handleUpdateQuantity}
           onRemoveItem={handleRemoveItem}
-          onChangeUnit={handleChangeUnit}
           onChangeItemPriceLevel={handleItemPriceLevelChange}
           priceLevels={priceLevels}
           onClearCart={handleClearCart}
