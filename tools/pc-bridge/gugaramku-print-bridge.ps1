@@ -29,13 +29,13 @@ function Get-AuthToken {
 }
 
 function ConvertTo-EscPosBytes {
-    param([string]$PayloadJson, [int]$Columns = 42)
+    param([string]$PayloadJson, [int]$Columns = 34)
     $allItems = $PayloadJson | ConvertFrom-Json
     # Item pertama bisa berupa meta (type: 'meta', paper: '58mm'|'80mm') yang
     # memberi tahu jumlah kolom printer dari konfigurasi server. Lewati saat cetak.
     $items = $allItems
     if ($allItems.Count -gt 0 -and $allItems[0].type -eq "meta") {
-        if ($allItems[0].paper -eq "58mm") { $Columns = 32 } else { $Columns = 42 }
+        if ($allItems[0].paper -eq "58mm") { $Columns = 32 } else { $Columns = 34 }
         $items = $allItems | Select-Object -Skip 1
     }
     $bytes = New-Object System.Collections.Generic.List[byte]
@@ -144,7 +144,7 @@ function Send-ToPrinter {
 }
 
 function Get-PrinterColumns {
-    # TM-U220: 42 kolom font A (76mm). Default 42.
+    # TM-U220 diukur: 34 kolom font A muat pada kertas 80mm (mode lebar sempit). Default 34.
     return 42
 }
 

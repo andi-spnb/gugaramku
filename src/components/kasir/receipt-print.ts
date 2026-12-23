@@ -64,7 +64,7 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   validateReceiptPrintJob(receipt, settings);
   const centered = { align: 'center' as const };
   const items: PrintItem[] = [];
-  // Lebar kolom dari konfigurasi bersama: 58mm = 32 kolom, 80mm = 42 kolom (font A).
+  // Lebar kolom dari konfigurasi bersama: 58mm = 32 kolom, 80mm = 34 kolom (font A, diukur langsung).
   const paper: ReceiptPaper = settings?.printerSize === '80mm' ? '80mm' : '58mm';
   const cols = PRINTER_COLUMNS[paper];
 
@@ -98,10 +98,10 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
     nameItem.style.heightMultiplier = 2;
   }
   if (settings?.alamat) {
-    // Alamat panjang: pecah per ~40 char agar tidak terpotong di printer 42 kolom.
+    // Alamat panjang: pecah per `cols` karakter agar tidak wrap di printer.
     const alamat = cleanText(settings.alamat);
-    for (let i = 0; i < alamat.length; i += 40) {
-      items.push(text(alamat.slice(i, i + 40), centered));
+    for (let i = 0; i < alamat.length; i += cols) {
+      items.push(text(alamat.slice(i, i + cols), centered));
     }
   }
   if (settings?.telepon) items.push(text(cleanText(settings.telepon), centered));
@@ -118,7 +118,7 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
     day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
   }).format(receipt.tanggal);
   // Preview menampilkan No dan tanggal di baris flex yang sama; di printer pecah 2 baris
-  // agar tidak pernah wrap di 42 kolom dan tampilannya konsisten dengan preview.
+  // agar tidak pernah wrap dan tampilannya konsisten dengan preview.
   items.push(text(`No: ${cleanText(receipt.nomor)}`));
   items.push(text(tgl));
   if (receipt.kasirNama) items.push(text(`Kasir: ${cleanText(receipt.kasirNama)}`));

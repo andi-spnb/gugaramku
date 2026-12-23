@@ -31,7 +31,10 @@ export const PAPER_BODY_PADDING_MM: Record<ReceiptPaper, number> = {
 
 /** Jumlah kolom karakter font A printer thermal (ESC/POS). */
 export const PRINTER_COLUMNS: Record<ReceiptPaper, number> = {
-  '80mm': 42, // TM-U220 76mm: 42 kolom font A
+  // Diukur langsung 23 Des 2026 di printer user (TM-U220, kertas 80mm):
+  // 34 kolom font A terakhir yang muat 1 baris; 35+ patah ke baris kedua
+  // (lebar cetak efektif ~54mm, printer beroperasi dalam mode lebar sempit).
+  '80mm': 34,
   '58mm': 32,
 };
 

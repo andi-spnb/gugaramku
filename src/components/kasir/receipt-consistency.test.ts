@@ -1,3 +1,4 @@
+import { PRINTER_COLUMNS } from './receipt-config';
 import { describe, expect, it } from 'vitest';
 import type { ReceiptData, ReceiptStoreSettings } from './receipt-dialog';
 import { createReceiptPrintJob } from './receipt-print';
@@ -38,7 +39,7 @@ describe('konsistensi 3 jalur cetak', () => {
     const twoColLines = job.items
       .map((i) => (i as { value?: string }).value ?? '')
       .filter((v) => v.includes('Subtotal') || v.includes('TOTAL') || v.includes('Kembalian'));
-    for (const line of twoColLines) expect(line.length).toBe(42);
+    for (const line of twoColLines) expect(line.length).toBe(PRINTER_COLUMNS['80mm']);
   });
 
   it('nama toko tetap besar (2x2) meski scale berubah', () => {
@@ -56,7 +57,7 @@ describe('konsistensi 3 jalur cetak', () => {
     // qty line utk item kedua: "3 pack x Rp 12.500" + "Rp 37.000" = muat 42 kolom
     const qtyLine = values.find((v) => v.startsWith('3 pack x'));
     expect(qtyLine).toBeDefined();
-    expect(qtyLine!.length).toBe(42);
+    expect(qtyLine!.length).toBe(PRINTER_COLUMNS['80mm']);
     expect(qtyLine!.endsWith('Rp 37.000')).toBe(true);
   });
 
