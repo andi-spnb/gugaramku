@@ -71,15 +71,6 @@ export function PaymentDialog({ open, onClose, total, onConfirm, settings }: Pay
     setJumlahBayar(String(total + addition));
   };
 
-  const handleKeypad = (key: string) => {
-    setJumlahBayar((prev) => {
-      if (key === 'C') return '';
-      if (key === '⌫') return prev.slice(0, -1);
-      const next = (prev + key).replace(/^0+(?=\d)/, '');
-      return next.slice(0, 12); // batasi panjang
-    });
-  };
-
   if (!open) return null;
 
   const rekeningList = (settings?.rekeningBank || []).filter(
@@ -148,17 +139,20 @@ export function PaymentDialog({ open, onClose, total, onConfirm, settings }: Pay
                 </label>
                 <input
                   type="text"
-                  inputMode="none"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
                   enterKeyHint="done"
                   autoComplete="off"
-                  readOnly
-                  onFocus={(e) => e.currentTarget.blur()}
+                  autoFocus
                   value={jumlahBayar ? formatRupiah(jumlahBayarNum, { showSymbol: false }) : ''}
                   onChange={(e) => setJumlahBayar(e.target.value.replace(/\D/g, '').slice(0, 12))}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && isValid && !isProcessing) handleSubmit();
+                    if (e.key === 'Enter' && isValid && !isProcessing) {
+                      e.currentTarget.blur();
+                      handleSubmit();
+                    }
                   }}
-                  className="w-full cursor-default rounded-lg border border-gray-300 px-4 py-3 text-center text-2xl font-bold tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full rounded-lg border border-gray-300 px-4 py-3 text-center text-2xl font-bold tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                   placeholder="0"
                 />
               </div>
@@ -183,25 +177,6 @@ export function PaymentDialog({ open, onClose, total, onConfirm, settings }: Pay
                     </button>
                   ))}
                 </div>
-              </div>
-
-              {/* Keypad (tanpa mouse keyboard) */}
-              <div className="grid grid-cols-3 gap-2">
-                {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'].map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => handleKeypad(key)}
-                    className={cn(
-                      'rounded-lg py-3 text-lg font-semibold transition-colors active:bg-gray-300',
-                      key === 'C' || key === '⌫'
-                        ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                        : 'bg-[#ece8df] text-gray-900 hover:bg-gray-200'
-                    )}
-                  >
-                    {key}
-                  </button>
-                ))}
               </div>
 
               {/* Kembalian */}
