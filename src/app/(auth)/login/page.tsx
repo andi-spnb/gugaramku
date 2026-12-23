@@ -274,18 +274,6 @@ function LoginForm() {
         </button>
       </form>
 
-      {/* Demo Credentials */}
-      <div className="mt-6 p-4 bg-[#f5f2ec] rounded-lg">
-        <p className="text-xs font-medium text-gray-500 mb-2">Akun Demo:</p>
-        <div className="text-xs text-gray-600 space-y-1">
-          <p>
-            <span className="font-medium">Owner:</span> owner@gugaramku.com / owner123
-          </p>
-          <p>
-            <span className="font-medium">Kasir:</span> kasir@gugaramku.com / kasir123
-          </p>
-        </div>
-      </div>
     </div>
   );
 }
