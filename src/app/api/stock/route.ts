@@ -34,8 +34,8 @@ export async function GET(request: NextRequest) {
 
     if (search) {
       productWhere.OR = [
-        { nama: { contains: search } },
-        { barcode: { contains: search } },
+        { nama: { contains: search, mode: 'insensitive' } },
+        { barcode: { contains: search, mode: 'insensitive' } },
       ];
     }
 

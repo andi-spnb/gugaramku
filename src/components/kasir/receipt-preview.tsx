@@ -2,6 +2,7 @@
 
 import { formatRupiah } from '@/lib/utils';
 import type { ReceiptData, ReceiptStoreSettings } from './receipt-dialog';
+import { RECEIPT_FONT_CSS, STORE_NAME_FONT_EM, clampReceiptTextScale, receiptBaseFontSizePx } from './receipt-config';
 
 const METODE_LABEL: Record<string, string> = {
   TUNAI: 'Tunai',
@@ -40,12 +41,8 @@ export function ReceiptPreview({ data, settings, width = '76mm', className = '' 
       className={`receipt-print-area mx-auto my-4 overflow-y-auto bg-white text-gray-900 ${className}`}
       style={{
         width,
-        fontFamily: settings?.receiptFont === 'sans'
-          ? "'Roboto', 'Arial', sans-serif"
-          : settings?.receiptFont === 'serif'
-            ? "'Tinos', 'Times New Roman', serif"
-            : "'Courier New', monospace",
-        fontSize: `${12 * (Math.min(2, Math.max(0.75, Number(settings?.receiptTextScale)) || 1))}px`,
+        fontFamily: RECEIPT_FONT_CSS[settings?.receiptFont ?? 'monospace'] ?? RECEIPT_FONT_CSS.monospace,
+        fontSize: `${receiptBaseFontSizePx(settings?.receiptTextScale)}px`,
         lineHeight: 1.25,
       }}
     >
@@ -59,7 +56,7 @@ export function ReceiptPreview({ data, settings, width = '76mm', className = '' 
             className="mx-auto mb-2 h-14 w-auto max-w-full object-contain"
           />
         )}
-        <p className="font-bold uppercase" style={{ fontSize: '1.6em', lineHeight: 1.15 }}>{settings?.namaToko || 'TK.HAMZAH'}</p>
+        <p className="font-bold uppercase" style={{ fontSize: `${STORE_NAME_FONT_EM}em`, lineHeight: 1.15 }}>{settings?.namaToko || 'TK.HAMZAH'}</p>
         {settings?.alamat && <p className="mt-0.5">{settings.alamat}</p>}
         {settings?.telepon && <p>{settings.telepon}</p>}
       </div>

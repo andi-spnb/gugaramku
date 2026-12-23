@@ -30,39 +30,44 @@ function Get-AuthToken {
 
 function ConvertTo-EscPosBytes {
     param([string]$PayloadJson, [int]$Columns = 42)
-    $items = $PayloadJson | ConvertFrom-Json
+    $allItems = $PayloadJson | ConvertFrom-Json
+    # Item pertama bisa berupa meta (type: 'meta', paper: '58mm'|'80mm') yang
+    # memberi tahu jumlah kolom printer dari konfigurasi server. Lewati saat cetak.
+    $items = $allItems
+    if ($allItems.Count -gt 0 -and $allItems[0].type -eq "meta") {
+        if ($allItems[0].paper -eq "58mm") { $Columns = 32 } else { $Columns = 42 }
+        $items = $allItems | Select-Object -Skip 1
+    }
     $bytes = New-Object System.Collections.Generic.List[byte]
+    # ESC @: reset printer ke kondisi awal di awal setiap struk.
+    $bytes.AddRange([byte[]](0x1B, 0x40))
 
     function Add-Text([string]$s, [bool]$bold = $false, [bool]$center = $false, [int]$w = 1, [int]$h = 1) {
+        # Ukuran + bold memakai SATU perintah ESC ! n (0x1B 0x21) — printer
+        # TM-U220 ini TIDAK merespons GS ! (0x1D 0x21) untuk ukuran font,
+        # dan ESC E (bold) yang dikirim sebelum/ sesudah GS ! membuat ukuran
+        # diabaikan. ESC ! menggabungkan semuanya dalam satu byte:
+        #   bit 3 (0x08) emphasized/bold, bit 4 (0x10) double-height,
+        #   bit 5 (0x20) double-width, bit 7 (0x80) underline.
         if ($center) { $bytes.AddRange([byte[]](0x1B, 0x61, 0x01)) } else { $bytes.AddRange([byte[]](0x1B, 0x61, 0x00)) }
-        if ($bold) { $bytes.AddRange([byte[]](0x1B, 0x45, 0x01)) } else { $bytes.AddRange([byte[]](0x1B, 0x45, 0x00)) }
-        if ($w -gt 1 -or $h -gt 1) {
-            $ww = [Math]::Min(8, [Math]::Max(1, $w))
-            $hh = [Math]::Min(8, [Math]::Max(1, $h))
-            $n = ($hh - 1) * 16 + ($ww - 1)
-            $bytes.AddRange([byte[]](0x1D, 0x21, [byte]$n))
-        }
+        $n = 0
+        if ($bold) { $n = $n -bor 0x08 }
+        if ($h -gt 1) { $n = $n -bor 0x10 }
+        if ($w -gt 1) { $n = $n -bor 0x20 }
+        $bytes.AddRange([byte[]](0x1B, 0x21, [byte]$n))
         $enc = [System.Text.Encoding]::GetEncoding(858)
         $bytes.AddRange($enc.GetBytes(($s -replace "`r?`n", " ") + "`n"))
-        $bytes.AddRange([byte[]](0x1B, 0x45, 0x00))
-        $bytes.AddRange([byte[]](0x1D, 0x21, 0x00))
+        # Reset penuh setelah tiap baris: ESC ! 0 (ukuran+bold normal).
+        $bytes.AddRange([byte[]](0x1B, 0x21, 0x00))
         $bytes.AddRange([byte[]](0x1B, 0x61, 0x00))
     }
 
     function Add-Divider {
-        # Panjang garis mengikuti baris teks terpanjang yang sudah dibuat
-        # server (job dibuat dengan kolom sesuai pengaturan printerSize).
-        $maxLen = 0
-        foreach ($it in $items) {
-            if ($it.type -eq "text" -and $it.value) {
-                foreach ($ln in ($it.value -split "`n")) {
-                    if ($ln.Length -gt $maxLen) { $maxLen = $ln.Length }
-                }
-            }
-        }
-        if ($maxLen -lt 16) { $maxLen = 16 }
-        if ($maxLen -gt 48) { $maxLen = 48 }
-        $line = "-" * $maxLen
+        # Garis pemisah selebar area cetak (jumlah kolom font A printer),
+        # konsisten dengan garis putus-putus selebar penuh di preview kasir.
+        # $Columns diambil dari param ConvertTo-EscPosBytes (42 utk 80mm,
+        # 32 utk 58mm) — sama dengan sumber konfigurasi receipt-config.ts.
+        $line = "-" * $Columns
         $enc = [System.Text.Encoding]::GetEncoding(858)
         $bytes.AddRange($enc.GetBytes($line + "`n"))
     }

@@ -220,12 +220,12 @@ export async function GET(request: NextRequest) {
     };
 
     // Search by name or barcode
-    // SQLite tidak mendukung `mode: 'insensitive'`; LIKE di SQLite sudah
-    // case-insensitive untuk ASCII, jadi cukup `contains`.
+    // PostgreSQL: `contains` bersifat case-sensitive, jadi wajib
+    // `mode: 'insensitive'` agar "gg" tetap menemukan "GG".
     if (search) {
       where.OR = [
-        { nama: { contains: search } },
-        { barcode: { contains: search } },
+        { nama: { contains: search, mode: 'insensitive' } },
+        { barcode: { contains: search, mode: 'insensitive' } },
       ];
     }
 

@@ -1,5 +1,7 @@
 import type { DiscoveredPrinter } from '@delicity/capacitor-thermal-printer';
 import type { PrintTextOptions } from '@delicity/capacitor-thermal-printer';
+import type { ReceiptPaper } from './receipt-config';
+import { PRINTER_COLUMNS, clampReceiptTextScale } from './receipt-config';
 import { formatRupiah } from '@/lib/utils';
 import type { ReceiptData, ReceiptStoreSettings } from './receipt-dialog';
 
@@ -11,7 +13,7 @@ const CONTROL_CHARACTERS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 type ReceiptLine = ReceiptData['items'][number];
 type PrintItem = PrintTextOptions['items'][number];
 
-export type ReceiptPaper = '58mm' | '80mm';
+export type { ReceiptPaper } from './receipt-config';
 export type ReceiptPrintJob = { paper: ReceiptPaper; items: PrintItem[] };
 
 export function validateReceiptPrintJob(receipt: ReceiptData, settings: ReceiptStoreSettings | null): void {
@@ -62,13 +64,14 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   validateReceiptPrintJob(receipt, settings);
   const centered = { align: 'center' as const };
   const items: PrintItem[] = [];
-  // Lebar kolom sesuai kertas: 58mm = 32 kolom, 80mm = 42 kolom (font A).
-  const cols = settings?.printerSize === '80mm' ? 42 : 32;
+  // Lebar kolom dari konfigurasi bersama: 58mm = 32 kolom, 80mm = 42 kolom (font A).
+  const paper: ReceiptPaper = settings?.printerSize === '80mm' ? '80mm' : '58mm';
+  const cols = PRINTER_COLUMNS[paper];
 
   // Skala teks dari pengaturan (0.75-2). ESC/POS hanya mendukung multiplier
   // bilangan bulat 1..8: <1.5 -> 1x, >=1.5 -> 2x. Nama toko (2x2) tetap 2x
   // kecuali scale >= 1.5 lalu jadi 2x lebar & 2x tinggi tetap (max 2 agar muat).
-  const scale = Math.min(2, Math.max(0.75, Number(settings?.receiptTextScale) || 1));
+  const scale = clampReceiptTextScale(settings?.receiptTextScale);
   const mul = scale >= 1.5 ? 2 : 1;
 
   /** Terapkan skala ke style text item (tinggi x, lebar tetap agar tidak terpotong). */
@@ -97,6 +100,13 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   }
 
   items.push(text(cleanText(settings?.namaToko, 'TK.HAMZAH').toLocaleUpperCase('id-ID'), { ...centered, bold: true, widthMultiplier: 2, heightMultiplier: 2 }));
+  // Nama toko tidak boleh melebihi 2x tinggi (2x2 max): pada scale >= 1.5,
+  // scaled() akan menggandakan heightMultiplier menjadi 4 yang membuat struk
+  // terlalu tinggi & tidak proporsional dengan preview. Cegah di sini:
+  const nameItem = items[items.length - 1] as PrintItem & { style?: Record<string, unknown> };
+  if (nameItem.style && typeof nameItem.style === 'object') {
+    nameItem.style.heightMultiplier = 2;
+  }
   if (settings?.alamat) {
     // Alamat panjang: pecah per ~40 char agar tidak terpotong di printer 42 kolom.
     const alamat = cleanText(settings.alamat);
@@ -154,7 +164,7 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   }
 
   items.push({ type: 'feed', lines: 3 }, { type: 'cut', mode: 'partial', feedBefore: 3 });
-  return { paper: settings?.printerSize === '80mm' ? '80mm' : '58mm', items };
+  return { paper, items };
 }
 
 export function createReceiptPrintItems(receipt: ReceiptData, settings: ReceiptStoreSettings | null): PrintItem[] {

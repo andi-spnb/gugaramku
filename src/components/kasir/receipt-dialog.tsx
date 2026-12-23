@@ -5,6 +5,7 @@ import { X, Printer, CheckCircle2, CloudOff } from 'lucide-react';
 import { createPrintJob } from '@/lib/api';
 import { validateDiscoveredPrinter } from './receipt-print';
 import { ReceiptPreview } from './receipt-preview';
+import { PAPER_BODY_PADDING_MM, PAPER_CONTENT_WIDTH_MM, PAPER_PAGE_WIDTH_MM, RECEIPT_FONT_CSS, clampReceiptTextScale, receiptBaseFontSizePx } from './receipt-config';
 import type { DiscoveredPrinter } from '@delicity/capacitor-thermal-printer';
 
 export interface ReceiptStoreSettings {
@@ -225,7 +226,7 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
       const response = await createPrintJob({
         transaksiId: data.transaksiId ?? null,
         nomor: data.nomor,
-        payload: job.items,
+        payload: [{ type: 'meta', paper: job.paper }, ...job.items],
       });
       if (!response.success) throw new Error(response.error?.message || 'Gagal membuat job cetak');
       // Server mengembalikan job yang sudah ada bila transaksi ini masih
@@ -276,7 +277,7 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
   if (!open || !data) return null;
 
   const printerSize = settings?.printerSize === '80mm' ? '80mm' : '58mm';
-  const paperWidth = printerSize === '80mm' ? '76mm' : '48mm'; // area cetak efektif
+  const paperWidth = `${PAPER_CONTENT_WIDTH_MM[printerSize]}mm`; // area cetak efektif
 
   const handlePrint = () => {
     // Cetak hanya area struk lewat iframe tersembunyi.
@@ -303,14 +304,10 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
       return;
     }
 
-    const width = printerSize === '80mm' ? '80mm' : '58mm';
-    const font = settings?.receiptFont === 'sans'
-      ? "'Roboto', 'Arial', sans-serif"
-      : settings?.receiptFont === 'serif'
-        ? "'Tinos', 'Times New Roman', serif"
-        : "'Courier New', monospace";
-    const scale = Math.min(2, Math.max(0.75, Number(settings?.receiptTextScale) || 1));
-    const scalePx = 12 * scale;
+    const width = `${PAPER_PAGE_WIDTH_MM[printerSize]}mm`;
+    const font = RECEIPT_FONT_CSS[settings?.receiptFont ?? 'monospace'] ?? RECEIPT_FONT_CSS.monospace;
+    const scalePx = receiptBaseFontSizePx(settings?.receiptTextScale);
+    const bodyPadding = PAPER_BODY_PADDING_MM[printerSize];
 
     // Salin computed style dari pratinjau supaya tampilan print persis sama
     // dengan yang terlihat di dialog (font, ukuran, lebar, perataan).
@@ -345,6 +342,9 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
         `align-items:${cs.alignItems}`,
         `gap:${cs.gap}`,
         `white-space:${cs.whiteSpace}`,
+        `word-break:${cs.wordBreak}`,
+        `overflow-wrap:${cs.overflowWrap}`,
+        `text-overflow:${cs.textOverflow}`,
         `overflow:${index === 0 ? 'visible' : cs.overflow}`,
       ].join(';');
       return `.rp-${index}{${rule}}`;
@@ -361,7 +361,12 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
       <style>
         @page { size: ${width} auto; margin: 0; }
         html, body { margin: 0; padding: 0; background: #fff; }
-        body { width: ${width}; padding: 2mm; font-family: ${font}; font-size: ${scalePx}px; line-height: 1.25; color: #000; }
+        /* box-sizing: border-box agar padding TIDAK menambah lebar total:
+           konten efektif = ${PAPER_CONTENT_WIDTH_MM[printerSize]}mm, sama persis
+           dengan lebar Preview di dialog (mencegah teks turun baris karena
+           area cetak lebih sempit dari preview). */
+        *, *::before, *::after { box-sizing: border-box; }
+        body { width: ${width}; padding: ${bodyPadding}mm; font-family: ${font}; font-size: ${scalePx}px; line-height: 1.25; color: #000; }
         .print-area-root { display: block !important; margin: 0 !important; padding: 0 !important; }
         .receipt-print-area { width: 100% !important; max-width: 100% !important; margin: 0 !important; overflow: visible !important; }
         ${inlineRules.join('\n')}
