@@ -91,9 +91,12 @@ function ConvertTo-EscPosBytes {
                 for ($i = 0; $i -lt $n; $i++) { $bytes.AddRange([byte[]](0x0A)) }
             }
             "cut" {
-                # TM-U220 tidak punya autocut: feed saja agar struk bisa dirobek.
+                # Potong kertas: feed dulu, lalu perintah potong parsial
+                # (GS V 1). TM-U220B punya autocutter; model tanpa cutter
+                # mengabaikan perintah ini dengan aman (struk tetap bisa dirobek).
                 $n = if ($item.feedBefore) { [int]$item.feedBefore } else { 3 }
                 for ($i = 0; $i -lt $n; $i++) { $bytes.AddRange([byte[]](0x0A)) }
+                $bytes.AddRange([byte[]](0x1D, 0x56, 0x01))
             }
             "barcode" {
                 # CODE128 native TM-U220 (GS k). HRI di bawah.
