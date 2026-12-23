@@ -79,14 +79,21 @@ export interface ReceiptData {
   transaksiId?: string | null;
 }
 
+export interface ReceiptPriceLevel {
+  tingkat: number;
+  nama: string;
+}
+
 interface ReceiptDialogProps {
   open: boolean;
   onClose: () => void;
   data: ReceiptData | null;
   settings: ReceiptStoreSettings | null;
+  /** Daftar tingkat harga (nama tampil di depan nama barang di struk). */
+  priceLevels?: ReceiptPriceLevel[];
 }
 
-export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogProps) {
+export function ReceiptDialog({ open, onClose, data, settings, priceLevels = [] }: ReceiptDialogProps) {
   const printRef = useRef<HTMLDivElement>(null);
   const [nativeAvailable, setNativeAvailable] = useState(false);
   // Override cetak otomatis per perangkat: null = ikut pengaturan toko.
@@ -202,7 +209,7 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
       if (!nativeAvailable) throw new Error('Cetak thermal native hanya tersedia di aplikasi Android. Gunakan Cetak Browser / PDF.');
       const { ThermalPrinter } = await import('@delicity/capacitor-thermal-printer');
       const { createReceiptPrintJob } = await import('./receipt-print');
-      const job = createReceiptPrintJob(data, settings);
+      const job = createReceiptPrintJob(data, settings, priceLevels);
       const { profile } = await ThermalPrinter.getDefaultPrinter();
       if (!profile) throw new Error('Belum ada printer tersimpan. Opsi hubungkan dan pilih printer sedang disiapkan.');
       await ThermalPrinter.printText({ printerId: profile.id, items: job.items, paperWidthMm: job.paper === '80mm' ? 80 : 58, encoding: 'CP858', timeoutMs: 20000 });
@@ -222,7 +229,7 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
     setIsPrintingBridge(true);
     try {
       const { createReceiptPrintJob } = await import('./receipt-print');
-      const job = createReceiptPrintJob(data, settings);
+      const job = createReceiptPrintJob(data, settings, priceLevels);
       const response = await createPrintJob({
         transaksiId: data.transaksiId ?? null,
         nomor: data.nomor,
@@ -445,7 +452,7 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
             putih terlihat jelas & tidak memakan ruang tombol pada layar pendek */}
         <div className="print:hidden max-h-[45vh] overflow-y-auto border-y border-gray-200 bg-[#ece8df]/60 px-3 py-4">
           <div ref={printRef} className="print-area-root mx-auto w-fit rounded-lg bg-white shadow-sm ring-1 ring-black/5">
-            <ReceiptPreview data={data} settings={settings} width={paperWidth} />
+            <ReceiptPreview data={data} settings={settings} width={paperWidth} priceLevels={priceLevels} />
           </div>
         </div>
 

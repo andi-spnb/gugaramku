@@ -32,12 +32,12 @@ function cleanText(value: unknown, fallback = ''): string {
   return String(value ?? fallback).replace(CONTROL_CHARACTERS, '').replace(/\r?\n/g, ' ').slice(0, MAX_TEXT_LENGTH);
 }
 
-function lineItems(item: ReceiptLine, cols: number, twoCol: (label: string, value: string) => PrintItem, text: (value: string, style?: Record<string, unknown>) => PrintItem): PrintItem[] {
-  // Format sesuai template kasir: nama item (tanpa bold, mengikuti preview),
-  // lalu "2 x Rp harga" kiri dan subtotal kanan pada baris yang sama.
+function lineItems(item: ReceiptLine, cols: number, twoCol: (label: string, value: string) => PrintItem, text: (value: string, style?: Record<string, unknown>) => PrintItem, priceLevels: ReceiptPriceLevel[] = []): PrintItem[] {
+  // Format sesuai template kasir: nama item dengan prefix kode tingkat harga
+  // (mis. "E • GG DELUX"), lalu "2 x Rp harga" kiri dan subtotal kanan.
   const qty = `${item.jumlah} ${cleanText(item.satuan)} x ${formatRupiah(item.hargaJual)}`;
   const sub = formatRupiah(item.subtotal);
-  const lines: PrintItem[] = [text(cleanText(item.namaBarang))];
+  const lines: PrintItem[] = [text(cleanText(itemDisplayName(item, priceLevels)))];
   if (qty.length + sub.length + 1 > cols) {
     // Terlalu panjang utk 1 baris: qty di baris sendiri, subtotal rata kanan.
     lines.push(text(qty));
@@ -60,7 +60,33 @@ const METODE_LABEL: Record<string, string> = {
   SPLIT: 'Split',
 };
 
-export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptStoreSettings | null): ReceiptPrintJob {
+export interface ReceiptPriceLevel {
+  tingkat: number;
+  nama: string;
+}
+
+/** Kode 1 huruf dari nama tingkat harga: "Ekonomi" -> "E", "Grosir" -> "G". */
+function levelCode(nama: string): string {
+  const clean = nama.trim();
+  return clean ? clean.charAt(0).toLocaleUpperCase('id-ID') : '?';
+}
+
+/** Nama barang dengan prefix kode tingkat: "E • GG DELUX". */
+export function itemDisplayName(
+  item: Pick<ReceiptLine, 'namaBarang' | 'tingkatHarga'>,
+  priceLevels: ReceiptPriceLevel[]
+): string {
+  const level = item.tingkatHarga != null
+    ? priceLevels.find((l) => l.tingkat === item.tingkatHarga)
+    : undefined;
+  return level ? `${levelCode(level.nama)} • ${item.namaBarang}` : item.namaBarang;
+}
+
+export function createReceiptPrintJob(
+  receipt: ReceiptData,
+  settings: ReceiptStoreSettings | null,
+  priceLevels: ReceiptPriceLevel[] = []
+): ReceiptPrintJob {
   validateReceiptPrintJob(receipt, settings);
   const centered = { align: 'center' as const };
   const items: PrintItem[] = [];
@@ -133,7 +159,7 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   if (receipt.kasirNama) items.push(text(`Kasir: ${cleanText(receipt.kasirNama)}`));
   if (receipt.kodeHarga) items.push(text(`KODE: ${cleanText(receipt.kodeHarga)}`));
   items.push({ type: 'divider', char: '-' });
-  for (const line of receipt.items) items.push(...lineItems(line, cols, twoCol, text));
+  for (const line of receipt.items) items.push(...lineItems(line, cols, twoCol, text, priceLevels));
   items.push({ type: 'divider', char: '-' });
   items.push(twoCol('Subtotal', formatRupiah(receipt.subtotal)));
   if (receipt.diskon > 0) items.push(twoCol('Diskon', `-${formatRupiah(receipt.diskon)}`));
@@ -167,8 +193,12 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   return { paper, items };
 }
 
-export function createReceiptPrintItems(receipt: ReceiptData, settings: ReceiptStoreSettings | null): PrintItem[] {
-  return createReceiptPrintJob(receipt, settings).items;
+export function createReceiptPrintItems(
+  receipt: ReceiptData,
+  settings: ReceiptStoreSettings | null,
+  priceLevels: ReceiptPriceLevel[] = []
+): PrintItem[] {
+  return createReceiptPrintJob(receipt, settings, priceLevels).items;
 }
 
 export function validateDiscoveredPrinter(value: unknown): value is DiscoveredPrinter {

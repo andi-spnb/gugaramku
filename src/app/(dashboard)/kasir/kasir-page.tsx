@@ -1274,6 +1274,7 @@ export function KasirPage() {
         }}
         data={lastReceipt}
         settings={storeSettings ?? null}
+        priceLevels={priceLevels}
       />
 
       {/* Camera Scan Dialog */}

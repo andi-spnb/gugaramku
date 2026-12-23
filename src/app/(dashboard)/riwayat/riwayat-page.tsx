@@ -658,6 +658,7 @@ export function RiwayatPage() {
         onClose={() => setReprint(null)}
         data={reprint}
         settings={storeSettings ?? null}
+        priceLevels={[...levelNameByTingkat].map(([tingkat, nama]) => ({ tingkat, nama }))}
       />
     </div>
   );

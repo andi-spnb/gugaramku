@@ -1,7 +1,8 @@
 'use client';
 
 import { formatRupiah } from '@/lib/utils';
-import type { ReceiptData, ReceiptStoreSettings } from './receipt-dialog';
+import type { ReceiptData, ReceiptStoreSettings, ReceiptPriceLevel } from './receipt-dialog';
+import { itemDisplayName } from './receipt-print';
 import { RECEIPT_FONT_CSS, STORE_NAME_FONT_EM, clampReceiptTextScale, receiptBaseFontSizePx } from './receipt-config';
 
 const METODE_LABEL: Record<string, string> = {
@@ -18,6 +19,8 @@ interface ReceiptPreviewProps {
   /** Lebar area cetak efektif (76mm untuk 80mm, 48mm untuk 58mm). */
   width?: string;
   className?: string;
+  /** Tingkat harga untuk prefix kode di nama barang (mis. "E • GG DELUX"). */
+  priceLevels?: ReceiptPriceLevel[];
 }
 
 /**
@@ -26,7 +29,7 @@ interface ReceiptPreviewProps {
  * Style-nya harus sama persis dengan style yang disalin ke iframe cetak
  * browser/PDF di receipt-dialog.tsx (handlePrint).
  */
-export function ReceiptPreview({ data, settings, width = '76mm', className = '' }: ReceiptPreviewProps) {
+export function ReceiptPreview({ data, settings, width = '76mm', className = '', priceLevels = [] }: ReceiptPreviewProps) {
   const formatTanggal = (date: Date) =>
     new Date(date).toLocaleString('id-ID', {
       day: '2-digit',
@@ -88,7 +91,7 @@ export function ReceiptPreview({ data, settings, width = '76mm', className = '' 
       <div className="space-y-1.5">
         {data.items.map((item, idx) => (
           <div key={idx}>
-            <p className="font-medium">{item.namaBarang}</p>
+            <p className="font-medium">{itemDisplayName(item, priceLevels)}</p>
             <div className="flex justify-between tabular-nums">
               <span>
                 {item.jumlah} {item.satuan} x {formatRupiah(item.hargaJual)}
