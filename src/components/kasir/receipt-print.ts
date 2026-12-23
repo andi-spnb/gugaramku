@@ -98,11 +98,20 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
     nameItem.style.heightMultiplier = 2;
   }
   if (settings?.alamat) {
-    // Alamat panjang: pecah per `cols` karakter agar tidak wrap di printer.
-    const alamat = cleanText(settings.alamat);
-    for (let i = 0; i < alamat.length; i += cols) {
-      items.push(text(alamat.slice(i, i + cols), centered));
+    // Alamat panjang: pecah di batas kata (word wrap) agar tidak ada kata
+    // terpotong di tengah (mis. "sin / jai"), lebar max `cols` karakter.
+    const words = cleanText(settings.alamat).split(/\s+/).filter(Boolean);
+    let line = '';
+    for (const w of words) {
+      const next = line ? line + ' ' + w : w;
+      if (next.length > cols && line) {
+        items.push(text(line, centered));
+        line = w;
+      } else {
+        line = next;
+      }
     }
+    if (line) items.push(text(line, centered));
   }
   if (settings?.telepon) items.push(text(cleanText(settings.telepon), centered));
   items.push({ type: 'divider', char: '-' });
