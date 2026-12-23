@@ -39,7 +39,7 @@ describe('konsistensi 3 jalur cetak', () => {
     const twoColLines = job.items
       .map((i) => (i as { value?: string }).value ?? '')
       .filter((v) => v.includes('Subtotal') || v.includes('TOTAL') || v.includes('Kembalian'));
-    for (const line of twoColLines) expect(line.length).toBe(PRINTER_COLUMNS['80mm']);
+    for (const line of twoColLines) expect(line.length).toBe(PRINTER_COLUMNS['80mm'] - 1);
   });
 
   it('nama toko tetap besar (2x2) meski scale berubah', () => {
@@ -57,7 +57,7 @@ describe('konsistensi 3 jalur cetak', () => {
     // qty line utk item kedua: "3 pack x Rp 12.500" + "Rp 37.000" = muat 42 kolom
     const qtyLine = values.find((v) => v.startsWith('3 pack x'));
     expect(qtyLine).toBeDefined();
-    expect(qtyLine!.length).toBe(PRINTER_COLUMNS['80mm']);
+    expect(qtyLine!.length).toBe(PRINTER_COLUMNS['80mm'] - 1);
     expect(qtyLine!.endsWith('Rp 37.000')).toBe(true);
   });
 
@@ -72,6 +72,6 @@ describe('konsistensi 3 jalur cetak', () => {
     expect(job.paper).toBe('58mm');
     const values = job.items.map((i) => (i as { value?: string }).value ?? '');
     const total = values.find((v) => v.startsWith('TOTAL'));
-    expect(total!.length).toBe(32);
+    expect(total!.length).toBe(31);
   });
 });

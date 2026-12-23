@@ -41,10 +41,10 @@ function lineItems(item: ReceiptLine, cols: number, twoCol: (label: string, valu
   if (qty.length + sub.length + 1 > cols) {
     // Terlalu panjang utk 1 baris: qty di baris sendiri, subtotal rata kanan.
     lines.push(text(qty));
-    const gap = Math.max(1, cols - sub.length);
+    const gap = Math.max(1, cols - 1 - sub.length);
     lines.push(text(`${' '.repeat(gap)}${sub}`));
   } else {
-    const gap = Math.max(1, cols - qty.length - sub.length);
+    const gap = Math.max(1, cols - 1 - qty.length - sub.length);
     lines.push(text(`${qty}${' '.repeat(gap)}${sub}`));
   }
   if (item.diskon > 0) lines.push(twoCol('Diskon', `-${formatRupiah(item.diskon)}`));
@@ -77,7 +77,7 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
 
   // Baris dua kolom: label kiri, nilai kanan (rata kanan) sesuai template kasir.
   const twoCol = (label: string, value: string, bold = false): PrintItem =>
-    text(`${label}${' '.repeat(Math.max(1, cols - label.length - value.length))}${value}`,
+    text(`${label}${' '.repeat(Math.max(1, cols - 1 - label.length - value.length))}${value}`,
       bold ? { bold: true } : undefined);
 
   // Logo toko (gambar hitam-putih, dipusatkan) bila sudah diunggah di pengaturan.
