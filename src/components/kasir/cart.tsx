@@ -136,7 +136,12 @@ function CartItemRow({
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1">
-            <h4 className="truncate text-sm font-semibold text-gray-900">{item.nama}</h4>
+            <h4
+              className="line-clamp-2 break-words text-sm font-semibold leading-tight text-gray-900"
+              title={item.nama}
+            >
+              {item.nama}
+            </h4>
             <button
               type="button"
               onClick={() => setIsLevelMenuOpen((v) => !v)}
