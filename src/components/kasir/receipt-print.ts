@@ -1,7 +1,7 @@
 import type { DiscoveredPrinter } from '@delicity/capacitor-thermal-printer';
 import type { PrintTextOptions } from '@delicity/capacitor-thermal-printer';
 import type { ReceiptPaper } from './receipt-config';
-import { PRINTER_COLUMNS, clampReceiptTextScale } from './receipt-config';
+import { PRINTER_COLUMNS } from './receipt-config';
 import { formatRupiah } from '@/lib/utils';
 import type { ReceiptData, ReceiptStoreSettings } from './receipt-dialog';
 
@@ -68,22 +68,12 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
   const paper: ReceiptPaper = settings?.printerSize === '80mm' ? '80mm' : '58mm';
   const cols = PRINTER_COLUMNS[paper];
 
-  // Skala teks dari pengaturan (0.75-2). ESC/POS hanya mendukung multiplier
-  // bilangan bulat 1..8: <1.5 -> 1x, >=1.5 -> 2x. Nama toko (2x2) tetap 2x
-  // kecuali scale >= 1.5 lalu jadi 2x lebar & 2x tinggi tetap (max 2 agar muat).
-  const scale = clampReceiptTextScale(settings?.receiptTextScale);
-  const mul = scale >= 1.5 ? 2 : 1;
-
-  /** Terapkan skala ke style text item (tinggi x, lebar tetap agar tidak terpotong). */
-  const scaled = (style?: Record<string, unknown>): Record<string, unknown> | undefined => {
-    if (mul === 1) return style;
-    const base = { ...(style ?? {}) };
-    base.heightMultiplier = Math.min(8, Math.max(1, Number(base.heightMultiplier) || 1) * mul);
-    return base;
-  };
-
+  // receiptTextScale (0.75-2) hanya berlaku di layar (preview/browser). Di
+  // printer, ESC/POS hanya punya multiplier bilangan bulat: 2x terlihat jauh
+  // lebih besar dari 1.5x di layar dan membuat struk tidak proporsional dengan
+  // preview. Karena itu teks isi struk selalu 1x (normal); nama toko tetap 2x2.
   const text = (value: string, style?: Record<string, unknown>): PrintItem =>
-    ({ type: 'text', value, style: scaled(style) });
+    ({ type: 'text', value, style });
 
   // Baris dua kolom: label kiri, nilai kanan (rata kanan) sesuai template kasir.
   const twoCol = (label: string, value: string, bold = false): PrintItem =>
