@@ -71,7 +71,7 @@ function levelCode(nama: string): string {
   return clean ? clean.charAt(0).toLocaleUpperCase('id-ID') : '?';
 }
 
-/** Nama barang dengan prefix kode tingkat: "E • GG DELUX". */
+/** Nama barang dengan prefix kode tingkat: "E - GG DELUX". */
 export function itemDisplayName(
   item: Pick<ReceiptLine, 'namaBarang' | 'tingkatHarga'>,
   priceLevels: ReceiptPriceLevel[]
@@ -79,7 +79,7 @@ export function itemDisplayName(
   const level = item.tingkatHarga != null
     ? priceLevels.find((l) => l.tingkat === item.tingkatHarga)
     : undefined;
-  return level ? `${levelCode(level.nama)} • ${item.namaBarang}` : item.namaBarang;
+  return level ? `${levelCode(level.nama)} - ${item.namaBarang}` : item.namaBarang;
 }
 
 export function createReceiptPrintJob(
