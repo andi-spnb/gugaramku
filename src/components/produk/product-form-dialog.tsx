@@ -948,7 +948,7 @@ export function ProductFormDialog({
                               {tingkatNum === 2 && (
                                 <>
                                   <label className="mt-2 mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">
-                                    H2 Grosir
+                                    H1 Grosir
                                     <span className="ml-1 font-normal normal-case text-gray-400">
                                       (5 pcs ke atas, opsional)
                                     </span>
