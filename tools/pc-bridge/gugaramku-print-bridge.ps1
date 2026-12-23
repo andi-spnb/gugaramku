@@ -67,7 +67,7 @@ function ConvertTo-EscPosBytes {
         # konsisten dengan garis putus-putus selebar penuh di preview kasir.
         # $Columns diambil dari param ConvertTo-EscPosBytes (42 utk 80mm,
         # 32 utk 58mm) — sama dengan sumber konfigurasi receipt-config.ts.
-        $line = "-" * $Columns
+        $line = "-" * ($Columns - 1)
         $enc = [System.Text.Encoding]::GetEncoding(858)
         $bytes.AddRange($enc.GetBytes($line + "`n"))
     }

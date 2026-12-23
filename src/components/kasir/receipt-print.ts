@@ -139,9 +139,10 @@ export function createReceiptPrintJob(receipt: ReceiptData, settings: ReceiptSto
     items.push(text(cleanText(settings.footerStruk), centered));
   }
   items.push(
-    text('Struk ini adalah bukti pembayaran yang sah.', centered),
-    text('Barang yang sudah dibeli tidak dapat', centered),
-    text('dikembalikan kecuali sesuai ketentuan toko.', centered),
+    text('Struk ini bukti pembayaran sah.', centered),
+    text('Barang yang sudah dibeli tidak', centered),
+    text('dapat dikembalikan kecuali', centered),
+    text('sesuai ketentuan toko.', centered),
   );
 
   // Barcode dihilangkan dari struk cetak: preview di layar tidak menampilkannya

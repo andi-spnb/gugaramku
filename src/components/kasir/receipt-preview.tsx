@@ -144,7 +144,7 @@ export function ReceiptPreview({ data, settings, width = '76mm', className = '' 
           <p className="mt-0.5 whitespace-pre-line">{settings.footerStruk}</p>
         )}
         <p className="mt-1 text-[10px] leading-snug">
-          Struk ini adalah bukti pembayaran yang sah.
+          Struk ini bukti pembayaran sah.
           <br />
           Barang yang sudah dibeli tidak dapat dikembalikan
           kecuali sesuai ketentuan toko.
