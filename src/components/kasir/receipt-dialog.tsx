@@ -412,12 +412,14 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-      {/* Backdrop */}
-      <div className="fixed inset-0 bg-black/50" onClick={onClose} />
-
-      {/* Dialog */}
-      <div className="relative flex w-full max-w-sm flex-col overflow-hidden rounded-xl bg-[#fdfbf7] shadow-xl">
+    <div className="fixed inset-0 z-50 overflow-y-auto" onClick={onClose}>
+      {/* Dialog: wrapper min-h-full + my-auto agar tetap terpusat TANPA
+          memotong bagian atas saat tinggi dialog melebihi layar. */}
+      <div className="flex min-h-full items-center justify-center p-4">
+        <div
+          className="relative flex max-h-[calc(100vh-2rem)] w-full max-w-sm flex-col overflow-hidden rounded-xl bg-[#fdfbf7] shadow-xl"
+          onClick={(e) => e.stopPropagation()}
+        >
         {/* Header (hidden on print) */}
         <div className="print:hidden flex items-center justify-between border-b border-gray-200 px-5 py-4">
           <div className="flex items-center gap-2">
@@ -545,6 +547,7 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
             </button>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );
