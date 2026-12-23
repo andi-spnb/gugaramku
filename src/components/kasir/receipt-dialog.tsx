@@ -439,9 +439,12 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
           </button>
         </div>
 
-        {/* Receipt preview */}
-        <div ref={printRef} className="print-area-root">
-          <ReceiptPreview data={data} settings={settings} width={paperWidth} />
+        {/* Receipt preview: panel scrollable dengan latar netral supaya struk
+            putih terlihat jelas & tidak memakan ruang tombol pada layar pendek */}
+        <div className="print:hidden max-h-[45vh] overflow-y-auto border-y border-gray-200 bg-[#ece8df]/60 px-3 py-4">
+          <div ref={printRef} className="print-area-root mx-auto w-fit rounded-lg bg-white shadow-sm ring-1 ring-black/5">
+            <ReceiptPreview data={data} settings={settings} width={paperWidth} />
+          </div>
         </div>
 
         {/* Actions (hidden on print) */}
@@ -503,41 +506,44 @@ export function ReceiptDialog({ open, onClose, data, settings }: ReceiptDialogPr
           {nativeAvailable && discoveredPrinters.length > 0 && (
             <p className="text-xs text-amber-700">Printer USB, Bluetooth SPP, BLE, dan Epson punya protokol berbeda. Hanya pilih perangkat yang model/protokolnya sesuai.</p>
           )}
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 rounded-lg border border-gray-300 bg-[#fdfbf7] px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-[#f5f2ec]"
-            >
-              Tutup
-            </button>
-            <button
-              type="button"
-              onClick={handleNativePrint}
-              disabled={isPrintingNative || !nativeAvailable}
-              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Printer className="h-4 w-4" />
-              {isPrintingNative ? 'Mengirim...' : 'Cetak Printer'}
-            </button>
+          <div className="flex flex-col gap-2">
             <button
               type="button"
               onClick={handleBridgePrint}
               disabled={isPrintingBridge}
-              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-base font-semibold text-white transition-colors hover:bg-primary/90 active:bg-primary disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Printer className="h-4 w-4" />
-              {isPrintingBridge ? 'Mengirim...' : 'Cetak via PC Printer'}
+              <Printer className="h-5 w-5" />
+              {isPrintingBridge ? 'Mengirim ke PC printer...' : 'Cetak via PC Printer'}
+            </button>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={handleNativePrint}
+                disabled={isPrintingNative || !nativeAvailable}
+                className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-primary/40 bg-[#fdfbf7] px-4 text-sm font-medium text-primary transition-colors hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#fdfbf7]"
+                title={nativeAvailable ? 'Cetak langsung ke printer thermal perangkat' : 'Cetak thermal native hanya tersedia di aplikasi Android'}
+              >
+                <Printer className="h-4 w-4" />
+                {isPrintingNative ? 'Mengirim...' : 'Cetak Printer'}
+              </button>
+              <button
+                type="button"
+                onClick={handlePrint}
+                className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-[#fdfbf7] px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-[#f5f2ec]"
+              >
+                <Printer className="h-4 w-4" />
+                Browser / PDF
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-11 w-full rounded-lg px-4 text-sm font-medium text-gray-500 transition-colors hover:bg-[#ece8df] hover:text-gray-700"
+            >
+              Tutup
             </button>
           </div>
-          <button
-            type="button"
-            onClick={handlePrint}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-[#fdfbf7] px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-[#f5f2ec]"
-          >
-            <Printer className="h-4 w-4" />
-            Cetak Browser / PDF
-          </button>
         </div>
       </div>
     </div>
