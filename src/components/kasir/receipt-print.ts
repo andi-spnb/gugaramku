@@ -76,12 +76,12 @@ export interface ReceiptPriceLevel {
  *  - Tingkat lain (5+) -> huruf pertama nama, seperti sebelumnya.
  */
 const LEVEL_DISPLAY_CODE: Record<string, string> = {
-  eceran: '1',
-  grosir: '2',
+  eceran: '1', e: '1',
+  grosir: '2', g: '2',
   h1: '3',
 };
 
-const LEVEL_NO_CODE = new Set(['reseller', 'distributor']);
+const LEVEL_NO_CODE = new Set(['reseller', 'distributor', 'r', 'd']);
 
 function levelCode(nama: string): string | null {
   const key = nama.trim().toLocaleLowerCase('id-ID');
