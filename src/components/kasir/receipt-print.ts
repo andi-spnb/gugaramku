@@ -66,32 +66,32 @@ export interface ReceiptPriceLevel {
 }
 
 /**
- * Kode yang ditulis di struk untuk tiap tingkat harga, berdasarkan NAMA
- * tingkat di database. Internal (tingkatHarga / harga di DB) TIDAK diubah,
- * hanya tampilan di struk & preview.
- *  - Eceran  -> 1
- *  - Grosir  -> 2
- *  - H1      -> 3
- *  - Reseller / Distributor -> tanpa kode (nama barang saja)
- *  - Tingkat lain (5+) -> huruf pertama nama, seperti sebelumnya.
+ * Kode yang ditulis di depan nama produk pada struk, berdasarkan NAMA
+ * tingkat di database (baik nama panjang maupun singkat).
+ * Internal (tingkatHarga / harga di DB) TIDAK diubah, hanya tampilan
+ * di struk & preview. Kode tingkat di header struk (E, G, H1, R, D)
+ * tidak terpengaruh.
+ *  - E / Eceran  -> .
+ *  - G / Grosir  -> :
+ *  - H1          -> <
+ *  - R / Reseller -> -
+ *  - D / Distributor -> /
+ *  - Tingkat lain (5+) -> tanpa prefix.
  */
 const LEVEL_DISPLAY_CODE: Record<string, string> = {
-  eceran: '1', e: '1',
-  grosir: '2', g: '2',
-  h1: '3',
+  eceran: '.', e: '.',
+  grosir: ':', g: ':',
+  h1: '<',
+  reseller: '-', r: '-',
+  d: '/', distributor: '/',
 };
-
-const LEVEL_NO_CODE = new Set(['reseller', 'distributor', 'r', 'd']);
 
 function levelCode(nama: string): string | null {
   const key = nama.trim().toLocaleLowerCase('id-ID');
-  if (LEVEL_NO_CODE.has(key)) return null; // R & D: tanpa prefix kode
-  if (LEVEL_DISPLAY_CODE[key]) return LEVEL_DISPLAY_CODE[key];
-  const clean = nama.trim();
-  return clean ? clean.charAt(0).toLocaleUpperCase('id-ID') : '?';
+  return LEVEL_DISPLAY_CODE[key] ?? null;
 }
 
-/** Nama barang dengan prefix kode tingkat: "1 - GG DELUX", "2 - GG Merah 16". */
+/** Nama barang dengan prefix kode tingkat: ". - GG DELUX", ": - GG Merah 16". */
 export function itemDisplayName(
   item: Pick<ReceiptLine, 'namaBarang' | 'tingkatHarga'>,
   priceLevels: ReceiptPriceLevel[]
