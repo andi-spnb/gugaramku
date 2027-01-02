@@ -104,10 +104,20 @@ export function itemDisplayName(
   return code ? `${code} - ${item.namaBarang}` : item.namaBarang;
 }
 
+/**
+ * Jarak kecil antar barang untuk TM-U220 lewat bridge PC: ESC J n memajukan
+ * kertas n/144 inci (11 = sekitar 2 mm, kurang dari setengah baris). Bridge
+ * meneruskan byte ini apa adanya. Jangan pakai n = 10 atau 13 (dibaca sebagai
+ * ganti baris oleh bridge).
+ */
+export const BRIDGE_ITEM_GAP = '\u001bJ\u000b';
+
 export function createReceiptPrintJob(
   receipt: ReceiptData,
   settings: ReceiptStoreSettings | null,
-  priceLevels: ReceiptPriceLevel[] = []
+  priceLevels: ReceiptPriceLevel[] = [],
+  /** Byte printer yang disisipkan sebelum barang ke-2 dst. (khusus bridge PC). */
+  itemGap = '',
 ): ReceiptPrintJob {
   validateReceiptPrintJob(receipt, settings);
   const centered = { align: 'center' as const };
@@ -181,7 +191,12 @@ export function createReceiptPrintJob(
   if (receipt.kasirNama) items.push(text(`Kasir: ${cleanText(receipt.kasirNama)}`));
   if (receipt.kodeHarga) items.push(text(`KODE: ${cleanText(receipt.kodeHarga)}`));
   items.push({ type: 'divider', char: '-' });
-  for (const line of receipt.items) items.push(...lineItems(line, cols, twoCol, text, priceLevels));
+  receipt.items.forEach((line, index) => {
+    const lines = lineItems(line, cols, twoCol, text, priceLevels);
+    const first = lines[0];
+    if (itemGap && index > 0 && first.type === 'text') lines[0] = { ...first, value: itemGap + first.value };
+    items.push(...lines);
+  });
   items.push({ type: 'divider', char: '-' });
   items.push(twoCol('Subtotal', formatRupiah(receipt.subtotal)));
   if (receipt.diskon > 0) items.push(twoCol('Diskon', `-${formatRupiah(receipt.diskon)}`));

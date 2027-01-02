@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ReceiptData, ReceiptStoreSettings } from './receipt-dialog';
-import { createReceiptPrintJob, createReceiptPrintItems, validateDiscoveredPrinter, validateReceiptPrintJob } from './receipt-print';
+import { BRIDGE_ITEM_GAP, createReceiptPrintJob, createReceiptPrintItems, validateDiscoveredPrinter, validateReceiptPrintJob } from './receipt-print';
 
 const receipt: ReceiptData = {
   nomor: 'TRX-001',
@@ -40,6 +40,18 @@ describe('receipt print job', () => {
     expect(JSON.stringify(job.items)).not.toContain('\\n');
     expect(() => validateReceiptPrintJob({ ...receipt, tanggal: new Date(Number.NaN) }, settings)).toThrow(/tanggal/i);
     expect(() => validateReceiptPrintJob({ ...receipt, nomor: 'x'.repeat(1001) }, settings)).toThrow(/teks/i);
+  });
+
+  it('memberi jarak kecil hanya di antara barang dan hanya untuk bridge', () => {
+    const [a, b] = receipt.items;
+    const data = { ...receipt, items: [a, b, b] };
+    const plain = createReceiptPrintJob(data, settings).items;
+    const bridge = createReceiptPrintJob(data, settings, [], BRIDGE_ITEM_GAP).items;
+    expect(JSON.stringify(plain)).not.toContain('\\u001b');
+    expect(bridge).toHaveLength(plain.length);
+    const gapped = bridge.flatMap((item) => (item.type === 'text' && item.value.startsWith(BRIDGE_ITEM_GAP) ? [item.value] : []));
+    expect(gapped).toEqual([`${BRIDGE_ITEM_GAP}Roti`, `${BRIDGE_ITEM_GAP}Roti`]);
+    expect([...BRIDGE_ITEM_GAP].map((c) => c.charCodeAt(0))).toEqual([0x1b, 0x4a, 11]);
   });
 
   it('accepts only well-formed discovered printer records', () => {

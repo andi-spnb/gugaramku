@@ -87,8 +87,8 @@ export function ReceiptPreview({ data, settings, width = '76mm', className = '',
 
       <div className="my-2 border-t border-dashed border-gray-400" />
 
-      {/* Items */}
-      <div className="space-y-1.5">
+      {/* Items: jarak sekitar setengah baris, setara BRIDGE_ITEM_GAP di cetakan */}
+      <div className="space-y-[0.6em]">
         {data.items.map((item, idx) => (
           <div key={idx}>
             <p className="font-medium">{itemDisplayName(item, priceLevels)}</p>

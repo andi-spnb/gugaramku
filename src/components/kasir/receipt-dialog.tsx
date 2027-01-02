@@ -228,8 +228,8 @@ export function ReceiptDialog({ open, onClose, data, settings, priceLevels = [] 
     if (!data || isPrintingBridge) return;
     setIsPrintingBridge(true);
     try {
-      const { createReceiptPrintJob } = await import('./receipt-print');
-      const job = createReceiptPrintJob(data, settings, priceLevels);
+      const { createReceiptPrintJob, BRIDGE_ITEM_GAP } = await import('./receipt-print');
+      const job = createReceiptPrintJob(data, settings, priceLevels, BRIDGE_ITEM_GAP);
       const response = await createPrintJob({
         transaksiId: data.transaksiId ?? null,
         nomor: data.nomor,
