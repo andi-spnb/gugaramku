@@ -322,3 +322,19 @@ Kredensial disimpan di `.env` sebagai `SUPERADMIN_EMAIL` dan
 - Sesi 8 jam, cookie httpOnly + secure.
 - Semua endpoint `/api/superadmin/*` menolak tanpa cookie valid.
 - Hanya perintah tetap (allowlist), tanpa shell dan tanpa input pengguna.
+
+## 14. Langganan aplikasi
+
+Owner membayar Rp600.000 per tahun di menu **Langganan** lewat QRIS SumoPod. Ini
+bukan potong saldo otomatis: owner tetap memindai QRIS, lalu masa aktif bertambah
+sendiri setelah SumoPod memanggil webhook.
+
+- Aktifkan dengan mengisi `SUMOPOD_API_KEY` dan `SUMOPOD_WEBHOOK_SECRET`. Alamat
+  webhook: `https://gugaramku.spnbdigital.id/api/langganan/webhook`.
+- Selama `langganan.aktif_sampai` kosong, tidak ada pengingat dan tidak ada yang
+  dikunci. Isi tanggalnya (`YYYY-MM-DD`) untuk mulai menghitung.
+- Pengingat hanya dilihat owner, pada 7, 3, dan 1 hari sebelum jatuh tempo.
+- Lewat jatuh tempo ada tenggang 7 hari. Setelah itu transaksi baru dan hold
+  ditolak (HTTP 402, `LANGGANAN_BERAKHIR`); data lama, retur, kas, dan pembayaran
+  hutang tetap jalan. Antrean offline di tablet terkirim sendiri setelah dibayar.
+- Harga ada di kolom `langganan.harga_tahunan`.

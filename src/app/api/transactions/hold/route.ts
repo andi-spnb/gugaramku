@@ -5,6 +5,7 @@ import type { ApiResponse, TransaksiWithDetails } from '@/types';
 import { MetodeBayar, StatusSync } from '@/types';
 import { requireAuth } from '@/lib/api-auth';
 import { logActivity } from '@/lib/audit-log';
+import { tolakBilaBerhenti } from '@/lib/langganan/data';
 import { parseBody } from '@/lib/validation/parse';
 import { holdTransactionSchema } from '@/lib/validation/schemas';
 
@@ -21,6 +22,9 @@ export async function POST(request: NextRequest) {
     const parsed = parseBody(holdTransactionSchema, rawBody);
     if (!parsed.ok) return parsed.response;
     const body = parsed.data;
+
+    const ditolak = await tolakBilaBerhenti();
+    if (ditolak) return ditolak;
 
     if (!user.cabangId || !user.id) {
       const response: ApiResponse<null> = {

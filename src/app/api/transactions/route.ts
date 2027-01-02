@@ -9,6 +9,7 @@ import { getH2Price } from '@/lib/constants/price-levels';
 import type { ApiResponse, TransaksiWithDetails } from '@/types';
 import { MetodeBayar, StatusTransaksi, StatusSync, Role, KategoriPelanggan } from '@/types';
 import { logActivity } from '@/lib/audit-log';
+import { tolakBilaBerhenti } from '@/lib/langganan/data';
 
 // Force dynamic rendering for API routes
 export const dynamic = 'force-dynamic';
@@ -72,6 +73,9 @@ export async function POST(request: NextRequest) {
     const parsed = parseBody(createTransactionSchema, rawBody);
     if (!parsed.ok) return parsed.response;
     const body = parsed.data;
+
+    const ditolak = await tolakBilaBerhenti(body.clientRef);
+    if (ditolak) return ditolak;
 
     // Ambil harga resmi dari database untuk item non-quick-sale
     const satuanIds = body.items

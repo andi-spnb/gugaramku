@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import { cn } from '@/lib/utils';
 import {
+  CreditCard,
   ShoppingCart,
   Package,
   BarChart3,
@@ -122,6 +123,12 @@ const navigation: NavItem[] = [
     href: '/pengaturan',
     icon: Settings,
     roles: ['OWNER', 'ADMIN_CABANG'],
+  },
+  {
+    title: 'Langganan',
+    href: '/langganan',
+    icon: CreditCard,
+    roles: ['OWNER'],
   },
 ];
 

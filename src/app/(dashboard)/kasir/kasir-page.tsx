@@ -839,6 +839,7 @@ export function KasirPage() {
       try {
         let berhasil = 0;
         let ditolak = 0;
+        let pesanLangganan = '';
         const nomorTersinkron: string[] = [];
         for (const pending of antrean) {
           if (silent && pending.id !== undefined && rejectedPendingRef.current.has(pending.id)) {
@@ -855,6 +856,12 @@ export function KasirPage() {
         } catch (error) {
           console.error('Retry gagal untuk transaksi offline:', error);
           const code = error instanceof ApiRequestError ? error.code : 'NETWORK_ERROR';
+          // Langganan berakhir: antrean tidak salah, cukup menunggu owner membayar.
+          // Setelah itu sinkron otomatis mengirimnya tanpa input ulang.
+          if (code === 'LANGGANAN_BERAKHIR') {
+            pesanLangganan = error instanceof Error ? error.message : 'Langganan berakhir';
+            break;
+          }
           const retryable =
             code === 'NETWORK_ERROR' || code === 'INTERNAL_ERROR' || code === 'UNKNOWN_ERROR';
           if (retryable) {
@@ -888,7 +895,9 @@ export function KasirPage() {
           );
         }
         if (!silent && berhasil === 0 && ditolak === 0) {
-          toast.error('Masih gagal mengirim transaksi offline. Coba lagi nanti.');
+          toast.error(
+            pesanLangganan || 'Masih gagal mengirim transaksi offline. Coba lagi nanti.'
+          );
         }
       } finally {
         isSyncingRef.current = false;

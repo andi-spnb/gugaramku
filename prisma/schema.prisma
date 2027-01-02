@@ -503,3 +503,34 @@ model PrintJob {
   @@index([status, createdAt])
   @@map("print_jobs")
 }
+
+// Langganan aplikasi GuGaramKu (dibayar owner ke penyedia aplikasi).
+// Satu database = satu toko, jadi hanya ada satu baris berid "utama".
+model Langganan {
+  id           String   @id @default("utama")
+  // Hari terakhir yang sudah dibayar, "YYYY-MM-DD" menurut jam toko (WITA).
+  // Kosong = langganan belum dijalankan: tidak ada pengingat, tidak ada kunci.
+  aktifSampai  String?  @map("aktif_sampai")
+  hargaTahunan Int      @default(600000) @map("harga_tahunan")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("langganan")
+}
+
+model TagihanLangganan {
+  id           String    @id @default(uuid())
+  nomor        String    @unique
+  jumlah       Int
+  status       String    @default("MENUNGGU") // MENUNGGU, LUNAS, GAGAL, KEDALUWARSA
+  paymentId    String?   @map("payment_id")
+  tautan       String?
+  kedaluwarsa  DateTime?
+  dibayarPada  DateTime? @map("dibayar_pada")
+  aktifSebelum String?   @map("aktif_sebelum")
+  aktifSampai  String?   @map("aktif_sampai")
+  catatan      String?
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("tagihan_langganan")
+}

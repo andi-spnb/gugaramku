@@ -29,7 +29,7 @@ const roleRoutes: Record<string, string[]> = {
 };
 
 // Routes khusus (misal OWNER-only, di luar roleRoutes umum)
-const ownerOnlyRoutes = ['/aktivitas'];
+const ownerOnlyRoutes = ['/aktivitas', '/langganan'];
 
 // Route yang boleh diakses semua role yang sudah login
 const sharedRoutes = ['/pengaturan/profil'];
