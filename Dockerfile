@@ -30,6 +30,7 @@ COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/next.config.js ./next.config.js
 COPY --from=builder /app/tsconfig.json ./tsconfig.json
 RUN mkdir -p /app/public/uploads && chown -R nextjs:nodejs /app/public/uploads
+RUN mkdir -p /app/.next/cache/images && chown nextjs:nodejs /app/.next/cache /app/.next/cache/images
 USER nextjs
 EXPOSE 3000
 ENV PORT=3000
